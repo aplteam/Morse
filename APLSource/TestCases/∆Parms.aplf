@@ -1,0 +1,4 @@
+ parms←∆Parms name
+⍝ Returns a parameter namespace whose folder is a fresh, empty sub-folder `name` of the test folder.
+ FilesAndDirs.RmDir GetTempPath name
+ parms←##.MorseWriter.CreateParms GetTempPath name

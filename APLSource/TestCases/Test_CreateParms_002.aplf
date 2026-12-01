@@ -1,0 +1,15 @@
+ R←Test_CreateParms_002(stopFlag batchFlag);⎕TRAP;parms
+⍝ CreateParms rejects a folder that is not a character vector with a DOMAIN ERROR.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ :Trap 11
+     parms←##.MorseWriter.CreateParms 1 2 3
+     →T.FailsIf 1
+ :EndTrap
+ :Trap 11
+     parms←##.MorseWriter.CreateParms''
+     →T.FailsIf 1
+ :EndTrap
+
+ R←T._OK

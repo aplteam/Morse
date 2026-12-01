@@ -1,0 +1,3 @@
+ r←GetTempPath add
+⍝ Returns the folder the test cases work in, with `add` appended.
+ r←FilesAndDirs.GetTempPath,'Morse_TestCases/',add

@@ -1,0 +1,5 @@
+ bytes←∆ReadBytes filename;tie
+⍝ Returns the content of `filename` as bytes: integers from 0 to 255.
+ tie←filename ⎕NTIE 0
+ bytes←256|⎕NREAD tie 83 ¯1
+ ⎕NUNTIE tie

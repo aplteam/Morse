@@ -1,0 +1,3 @@
+ Cleanup
+⍝ Removes the folder the test cases worked in.
+ FilesAndDirs.RmDir GetTempPath''

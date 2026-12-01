@@ -1,0 +1,4 @@
+ records←∆ReadRecords filename;bytes
+⍝ Returns the records in `filename` as namespaces, one per line.
+ bytes←∆ReadBytes filename
+ records←⎕JSON¨(⎕UCS 10)(≠⊆⊢)'UTF-8'⎕UCS bytes

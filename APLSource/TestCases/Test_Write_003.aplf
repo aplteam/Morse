@@ -1,0 +1,18 @@
+ R←Test_Write_003(stopFlag batchFlag);⎕TRAP;parms;record;filename;records
+⍝ Write leaves the caller's record unchanged and keeps a created that the record has already.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ parms←∆Parms'Test_Write_003'
+ record←∆Record'published' 'No created'
+ filename←parms ##.MorseWriter.Write record
+ →T.PassesIf 0=record.⎕NC'created'
+
+ record←∆Record'published' 'With created'
+ record.created←'2020-01-02T03:04:05'
+ filename←parms ##.MorseWriter.Write record
+ records←∆ReadRecords filename
+ →T.PassesIf'2020-01-02T03:04:05'≡(2⊃records).created
+ →T.PassesIf'2020-01-02T03:04:05'≢(1⊃records).created
+
+ R←T._OK

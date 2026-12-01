@@ -1,0 +1,5 @@
+ record←∆Record(type subject)
+⍝ Returns a record namespace with `type` and `subject`.
+ record←⎕NS''
+ record.type←type
+ record.subject←subject

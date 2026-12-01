@@ -1,0 +1,19 @@
+ R←Test_Filename_001(stopFlag batchFlag);⎕TRAP;parms;ts
+⍝ Filename names the file after the year, the month or the day, with the stem in front.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ parms←##.MorseWriter.CreateParms'/notifications'
+ ts←2026 11 22 14 3 11
+ →T.PassesIf'/notifications/notifications-2026.txt'≡parms ##.MorseWriter.Filename ts
+ parms.period←'month'
+ →T.PassesIf'/notifications/notifications-2026-11.txt'≡parms ##.MorseWriter.Filename ts
+ parms.period←'day'
+ →T.PassesIf'/notifications/notifications-2026-11-22.txt'≡parms ##.MorseWriter.Filename ts
+ parms.stem←'tatin'
+ parms.folder←'/notifications/'
+ →T.PassesIf'/notifications/tatin-2026-11-22.txt'≡parms ##.MorseWriter.Filename ts
+ parms.period←'month'
+ →T.PassesIf'/notifications/tatin-2026-01.txt'≡parms ##.MorseWriter.Filename 2026 1 2 3 4 5
+
+ R←T._OK

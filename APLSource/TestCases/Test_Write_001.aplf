@@ -1,0 +1,24 @@
+ R←Test_Write_001(stopFlag batchFlag);⎕TRAP;parms;filename;filename2;bytes;records;year
+⍝ Write appends two records as two lines of JSON to the yearly file, each with type and created.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ parms←∆Parms'Test_Write_001'
+ year←⊃⊃¯1 ⎕DT⊂'Z'
+ filename←parms ##.MorseWriter.Write ∆Record'published' 'First'
+ filename2←parms ##.MorseWriter.Write ∆Record'published' 'Second'
+ →T.PassesIf filename≡filename2
+ →T.PassesIf('notifications-',(⍕year),'.txt')≡∊1↓⎕NPARTS filename
+ →T.PassesIf 1=≢⊃0(⎕NINFO⍠1)parms.folder,'/*'
+
+ bytes←∆ReadBytes filename
+ →T.PassesIf 2=+/bytes=10
+ →T.PassesIf 10=¯1↑bytes
+ →T.PassesIf~13∊bytes
+ records←∆ReadRecords filename
+ →T.PassesIf'First' 'Second'≡records.subject
+ →T.PassesIf∧/'published'∘≡¨records.type
+ →T.PassesIf∧/19=≢¨records.created
+ →T.PassesIf∧/'T'=11⊃¨records.created
+
+ R←T._OK

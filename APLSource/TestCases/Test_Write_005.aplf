@@ -1,0 +1,12 @@
+ R←Test_Write_005(stopFlag batchFlag);⎕TRAP;parms;filename
+⍝ Write creates the folder, including missing parent folders, when it does not exist.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ parms←∆Parms'Test_Write_005'
+ parms.folder,←'/a/b'
+ →T.PassesIf~⎕NEXISTS parms.folder
+ filename←parms ##.MorseWriter.Write ∆Record'deleted' 'Folder'
+ →T.PassesIf ⎕NEXISTS filename
+
+ R←T._OK

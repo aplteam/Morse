@@ -1,0 +1,21 @@
+ R←Test_Write_002(stopFlag batchFlag);⎕TRAP;parms;record;filename;bytes;records
+⍝ Write keeps a multi-line body with non-ASCII characters on one line of UTF-8.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ parms←∆Parms'Test_Write_002'
+ record←∆Record'crash' 'Größe ⍳⍴'
+ record.body←'Line 1',(⎕UCS 10),'Line 2: äöü ⍺⍵',(⎕UCS 13 10),'Line 3 "quoted" \ backslash'
+ filename←parms ##.MorseWriter.Write record
+
+ bytes←∆ReadBytes filename
+ →T.PassesIf 1=+/bytes=10
+ →T.PassesIf 10=¯1↑bytes
+ →T.PassesIf~13∊bytes
+ →T.PassesIf∨/bytes>127
+ records←∆ReadRecords filename
+ →T.PassesIf 1=≢records
+ →T.PassesIf record.subject≡(⊃records).subject
+ →T.PassesIf record.body≡(⊃records).body
+
+ R←T._OK

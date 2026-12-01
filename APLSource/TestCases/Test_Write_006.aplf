@@ -1,0 +1,25 @@
+ R←Test_Write_006(stopFlag batchFlag);⎕TRAP;parms;records;filename;tokens;subjects;subject;files
+⍝ Write called from twenty threads at once writes twenty complete lines.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ parms←∆Parms'Test_Write_006'
+ parms.period←'day'
+ subjects←{'Thread ',⍕⍵}¨⍳20
+ records←⍬
+ :For subject :In subjects
+     records,←∆Record'published'subject
+ :EndFor
+ tokens←parms(##.MorseWriter.Write&)¨records
+ ⍝ Wait for the threads to finish: ⎕TSYNC does not return the result of a thread that has finished already
+ :While ∨/tokens∊⎕TNUMS
+     ⎕DL 0.01
+ :EndWhile
+ files←⊃0(⎕NINFO⍠1)parms.folder,'/*'
+ →T.PassesIf 1=≢files
+ filename←⊃files
+ records←∆ReadRecords filename
+ →T.PassesIf 20=≢records
+ →T.PassesIf subjects[⍋subjects]≡{⍵[⍋⍵]}records.subject
+
+ R←T._OK

@@ -1,0 +1,11 @@
+ R←Test_CreateParms_001(stopFlag batchFlag);⎕TRAP;parms
+⍝ CreateParms returns the folder as passed, the period "year" and the stem "notifications".
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ parms←##.MorseWriter.CreateParms'/some/folder'
+ →T.PassesIf'/some/folder'≡parms.folder
+ →T.PassesIf'year'≡parms.period
+ →T.PassesIf'notifications'≡parms.stem
+
+ R←T._OK

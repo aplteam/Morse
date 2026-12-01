@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en" style="scroll-behavior:smooth" >
+<head>
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meddy</title>
+<style media="screen">
+html{line-height:1.15;-webkit-text-size-adjust:100%;}body{margin:0;}main{display:block;}h1{font-size:2em;margin:0.67em 0;}hr{box-sizing:content-box;height:0;overflow:visible;}pre{font-family:monospace, monospace;font-size:1em;}a{background-color:transparent;}abbr[title]{border-bottom:none;text-decoration:underline;text-decoration:underline dotted;}b,strong{font-weight:bolder;}code,kbd,samp{font-family:monospace, monospace;font-size:1em;}small{font-size:80%;}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline;}sub{bottom:-0.25em;}sup{top:-0.5em;}img{border-style:none;}button,input,optgroup,select,textarea{font-family:inherit;font-size:100%;line-height:1.15;margin:0;}button,input{overflow:visible;}button,select{text-transform:none;}button,[type="button"],[type="reset"],[type="submit"]{-webkit-appearance:button;}button::-moz-focus-inner,[type="button"]::-moz-focus-inner,[type="reset"]::-moz-focus-inner,[type="submit"]::-moz-focus-inner{border-style:none;padding:0;}button:-moz-focusring,[type="button"]:-moz-focusring,[type="reset"]:-moz-focusring,[type="submit"]:-moz-focusring{outline:1px dotted ButtonText;}fieldset{padding:0.35em 0.75em 0.625em;}legend{box-sizing:border-box;color:inherit;display:table;max-width:100%;padding:0;white-space:normal;}progress{vertical-align:baseline;}textarea{overflow:auto;}[type="checkbox"],[type="radio"]{box-sizing:border-box;padding:0;}[type="number"]::-webkit-inner-spin-button,[type="number"]::-webkit-outer-spin-button{height:auto;}[type="search"]{-webkit-appearance:textfield;outline-offset:-2px;}[type="search"]::-webkit-search-decoration{-webkit-appearance:none;}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit;}details{display:block;}summary{display:list-item;}template{display:none;}[hidden]{display:none;}body{margin:0;font-family:Georgia, "Palatino Linotype", "Book Antiqua", Palatino, Garamond, "Times New Roman", serif;background-color:#f8f4ea;background-image:linear-gradient(#f8f4ea, #f5f0e2);background-attachment:fixed;font-size:19px;line-height:1.55;max-width:900px;padding:1.5em 1.2em 3em 1.2em;color:#2e2a24;margin-left:auto;margin-right:auto;overflow-wrap:break-word;}h1,h2,h3,h4,h5,h6{color:#402a20;font-weight:700;padding-left:0;font-family:"Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;line-height:1.25;}h1,h2,h3,h4,p{margin-bottom:0.88em;}h1{font-size:2.1em;font-weight:700;text-align:center;margin:0.4em 0 0.9em 0;padding-bottom:0.35em;border-bottom:3px double #b08d57;}h1 > code,h2 > code,h3 > code,h4 > code,h5 > code,h6 > code{font-size:0.9em;background-color:inherit;font-variant:normal;}h2{font-size:1.5em;margin:1.1em 0 0.5em 0;padding-bottom:0.15em;border-bottom:1px solid #cdbb95;}h3{margin:0;margin-top:0.9em;font-size:1.28em;}nav h3{font-size:1.2em;margin:0 0 0.75em 0;}h4{font-size:1.1em;margin:0;margin-top:0.85em;}h5{font-size:1em;margin:0;margin-top:0.65em;padding:0;}h6{font-size:0.95em;color:#6a5a48;margin:0;margin-top:0.6em;padding:0;}a{color:#8b2635;text-decoration:underline;text-decoration-color:#c99aa0;text-underline-offset:2px;margin:0;padding:0;vertical-align:baseline;}a:hover{color:#a83544;text-decoration-color:#a83544;}a:visited{color:#5c4a6b;}a.autoheader_anchor{text-decoration:none;}img{margin-top:0.55em;margin-bottom:0.27em;max-width:100%;}ul{list-style-type:disc;}dd{padding-top:0.25em;}p.first_dd{padding-top:0.25em;}li > ul,li > ol{padding-bottom:0;}li{line-height:1.45;margin-left:1.38em;margin-bottom:0.3em;}ul > li{margin-left:1.5em;}ol > li{margin-left:1.5em;}li ul{margin-left:0.55em;}li ul{margin-left:0.27em;}li p{padding:1px 0 0 0;margin:0.55em 0 0.27em 0;line-height:1.45;}ul, ol{line-height:1.45;padding:0;margin:0.5em;}ul ul,ul ol,ol ol,ol ul{margin-top:0.25em;}p{line-height:1.55;padding:0.2em 0 0 0;margin:0;}pre{position:relative;overflow:auto;padding:0.25em 0.5em;margin:0.9em 0 0.9em 0 !important;background-color:#f2ead8;color:#3a352c;border:1px solid #d8caa8;border-left:4px solid #b08d57;box-shadow:inset 0 0 0.5em rgba(176, 141, 87, 0.12);display:block;line-height:1.25;font-family:APLFont, monospace;font-weight:normal;}pre > code{line-height:1.25;border:0;padding:0;margin:0;background-color:inherit;color:inherit;font-weight:inherit;white-space:pre-wrap;}td code{padding:0;}a code{padding:0;font-size:1em;}nav code{background-color:inherit;font-weight:400;color:inherit;}mark{background-color:yellow;color:black;}code{font-family:APLFont, monospace;font-weight:400;color:#8a2b1b;background-color:#efe7d3;line-height:1.1;font-size:88%;white-space:nowrap;margin:0;padding:0.12em 0.4em;border:1px solid #e0d4b6;border-radius:2px;}tbody tr:nth-child(even){background-color:#f3ecdb;}th{background-color:#e7dcbf;color:#402a20;}th, td{padding:0.28em 0.7em;vertical-align:top;}table td + td{border-left:1px solid #cdbb95;}table th + th{border-left:1px solid #cdbb95;}table{border-color:#b08d57;margin:1em 0;border-collapse:collapse;font-family:APLFont;font-size:0.9em;line-height:1.35;border:1px solid #b08d57;}thead{border-bottom:2px solid #b08d57;}li > table{margin:0.55em 0 0.55em 0;}tr{margin:1.11em;}th{font-weight:bold;}tfoot td{font-weight:bold;border-top:2px solid #b08d57;}blockquote{border-left:3px solid #b08d57;padding:0.1em 1em;margin:1em 0.25em 1em 0.5em;color:#4a4235;font-style:italic;}blockquote p{padding:0 0.25em;}blockquote code{font-style:normal;}blockquote ul li{padding-left:0;}blockquote ol li{padding-left:0;}li > blockquote{margin-left:0;}nav{background-color:#f2ead8;border:1px solid #cdbb95;padding:0.7em 1em;margin:0.5em 0.3em 2em 0.3em;margin-right:0;box-shadow:0.25em 0.25em 0.4em rgba(120, 100, 70, 0.25);overflow:hidden;}nav#main_nav{width:auto;}nav ul{list-style-type:None;margin:0 1em 0.11em 0;padding:0;}nav a{text-decoration:none;}nav a:hover{text-decoration:underline;}nav a:visited{color:#5c4a6b;}nav ul li{margin:0 0 0.16em 0;}nav li p{margin:0;padding:0;line-height:1;}nav li{line-height:1.5;padding:0;margin-top:0;margin-bottom:0;margin-left:2em;}nav p{font-weight:bold;font-size:1em;padding-top:0;margin-bottom:0.5em;}dl{margin-top:0.1em;margin-bottom:0.1em;}dt{margin-top:0.75em;margin-bottom:0.1em;font-weight:700;}.toc-container{height:auto;margin:0;padding:0;}nav h2{font-size:1.4em;margin:0.27em 1em 0.27em 1em;border-bottom:none;}div.toc-container ul{margin-right:1em;padding-left:1em;}[type="checkbox"]{position:absolute;left:-9999px;}label{display:block;width:100%;height:1.1em;cursor:pointer;top:0;padding-left:1em;}div#footnotes_div{margin-top:2em;padding-top:0.5em;font-size:0.92em;}div#footnotes_div p{line-height:1.2;padding-bottom:0;padding-top:0;}div#footnotes_div ol{padding-top:0;}@font-face{font-family:"APLFont";src:local("APL385 Unicode"), url("https://misc.aplteam.com/apl385.ttf") format("truetype");}.no_screen{display:none;}.hide{display:none;}.red{color:#8b2635;}.center{text-align:center;margin-left:auto;margin-right:auto;}.left{text-align:left;margin-right:0;}.right{text-align:right;margin-left:0;}.print_only{display:none;}div.leanpub{padding:0.83em 0.55em 1.11em 0;margin:0.55em 0 0 0.27em;overflow:auto;display:grid;grid-template-columns:auto 1fr;grid-gap:10px;align-items:center;}div.leanpub_A{border:1px solid #cdbb95;background-color:#f2ead8;padding:0.55em;margin:1.11em 0 0.83em 0;}div.leanpub h3,div.leanpub_A h3{font-size:1.2em;padding:0;margin:0;}div.leanpub h4,div.leanpub_A h4{font-size:1.1em;padding:0.27em 0 0 0;margin:0;}div.leanpub h5,div.leanpub h5{font-size:1.0em;padding:0.27em 0 0 0;margin:0;}div.leanpub_A h5,div.leanpub_A h5{font-size:1.0em;padding:0.27em 0 0 0;margin:0;}div.leanpub img{padding:0;margin:0 1.11em 0.27em 0;}div.leanpub_A > p:first-child{padding-top:0;margin-top:0;}div.leanpub img{float:left;padding:0;margin:0.55em 1.11em 0 0;clear:both;}div.leanpub tbody *{background-color:transparent;}div.leanpub p{padding:0.17em 0 0 0;margin:0;}span.leanpub_code{color:#8b2635;}div.leanpub p{display:block;padding:0.44em 0 0 0;}div.leanpub > div{margin-left:2.27em;}pre[class*="language-"]{position:relative;margin:5px 0;padding:1.75em 0 1.75em 1em;}details summary{cursor:pointer;}details summary > *{display:inline;}div.accordion{border:1px solid #cdbb95;padding:0;margin:0.5em 0;background-color:#f2ead8;}div.accordion > div{border:1px solid #cdbb95;padding:0.5em;margin:0 0;}div.accordion > div p,div.accordion > div ul,div.accordion > div ol,div.accordion > div img,div.accordion > div table{margin-block-end:0.1em;}div.collapsible{border:1px solid #cdbb95;padding:0.5em;margin:0.5em 0;background-color:#f2ead8;}div.collapsible p,div.collapsible ul,div.collapsible ol,div.collapsible img,div.collapsible table{margin-block-end:0.1em;}ul.checkboxes{list-style:none;margin-left:0;padding-left:0;}li{text-indent:0;padding-left:0;}ul.checkboxes > li::before{content:"☐";margin-right:0.5em;}ul.checkboxes > li.checked::before{content:"☒";margin-right:0.5em;}ul.checkboxes > li{margin-left:0;padding-left:1em;}pre > button{position:absolute;top:8px;right:10px;padding:0;line-height:0;color:#a2896a;background-color:transparent;border:none;cursor:pointer;opacity:0.6;transition:opacity 150ms, color 150ms;}pre button:hover{cursor:pointer;background-color:transparent;color:#8b2635;opacity:1;}#main_nav{position:relative;overflow:visible;}#main_nav h2{font-size:1.4em;margin:0;padding:0.5em;border-bottom:1px solid #b08d57;}#toc-toggle{position:absolute;top:1.5em;right:1em;}#toc-list{margin:1em 1em 0.25em 0;}#toc-list.floating{position:absolute;left:12.5%;width:75%;top:100%;z-index:100;max-height:80vh;overflow:auto;margin:0;padding:0.5em 1em;box-sizing:border-box;background-color:#f2ead8;border:1px solid #cdbb95;box-shadow:0.25em 0.25em 0.6em rgba(120, 100, 70, 0.35);}@media (max-width:600px){table{display:block;overflow-x:auto;max-width:100%;}pre{overflow-x:auto;}}
+</style>
+<style media="print">
+@page{margin:25mm 20mm 25mm 20mm;}body{font-family:Georgia, "Palatino Linotype", "Book Antiqua", Palatino, Garamond, "Times New Roman", serif;font-size:9pt;line-height:1.2;}h1{font-size:170%;}h2{font-size:110%;}h3{font-size:110%;}h4{font-size:105%;}h5{font-size:100%;}h6{font-size:95%;}h1{margin:0 0 20pt 0;}h2{margin:15pt 0 3pt 0;}h3{margin:10pt 0 0pt 0;}h4{margin:10pt 0 0pt 0;}h5{margin:9pt 0 0pt 0;}h6{margin:9pt 0 0pt 0;}h1,h2,h3,h4,h5,h6{color:black;font-family:"Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;page-break-after:avoid;}h1 > code,h2 > code,h3 > code,h4 > code,h5 > code,h6 > code{font-size:100%;}h2{border-bottom:1pt solid Silver;padding-bottom:2pt;}.h_tag{page-break-after:avoid;break-after:avoid;}abbr[title]{border-bottom:0;text-decoration:none;}a{color:black;margin:0;padding:0;vertical-align:baseline;text-decoration:none;font-style:italic;}a.autoheader_anchor{text-decoration:none;font-style:normal;page-break-after:avoid;break-after:avoid;}ul{list-style-type:square;}ul, ol{padding:0;margin:0;margin-top:10pt;}li > ul,li > ol{padding-bottom:0;padding-top:0;}li{line-height:1.3;margin:2pt 5pt 2pt 13pt;}ul > li{margin-left:15pt;}ol > li{margin-left:15pt;}li ul{margin-left:5pt;}li ul,li ol{margin:0 3pt 0 3pt;}li p{padding:1pt 0 0 0;margin:3pt 0 3pt 0;line-height:1.3;}p,ul,ol{line-height:1.3;padding:4pt 0 0 0;margin:0;color:black;}ul,ol{margin-top:0.5em;}pre{padding:3pt;margin:5pt 0;white-space:pre-wrap;background-color:#FAFAFA;border:1pt Silver solid;display:block;font-family:APLFont, monospace;page-break-inside:avoid;}pre code{background-color:#FAFAFA;color:Black;padding:0;margin:0 0 -6pt 0;line-height:1.1;border:0;white-space:pre-wrap;}mark{background-color:transparent;font-weight:bold;font-style:italic;}code{font-family:APLFont, monospace;line-height:1.2;font-size:9pt;color:black;border:1pt solid silver;padding:0 3pt;white-space:nowrap;}tbody th, tfoot tr{background-color:#e6e6e6;}tbody tr:nth-child(even){background-color:#fafafa;}th{background-color:#F0F0F0;}th, td{padding:1pt 5pt;border:1pt solid #cccccc;vertical-align:top;}table td + td{border-left:1pt solid gray;}table th + th{border-left:1pt solid gray;}table code{font-style:normal;padding-left:0;padding-right:0;}table{margin:0.75em 0;font-family:APLFont;font-size:9pt;padding:0;border:1pt solid #b3b3b3;border-collapse:collapse;}li > table{margin:10pt 0 10pt 0;}tr{margin:20pt;}th{font-weight:bold;}tfoot td{font-weight:bold;}blockquote{border-left:2pt solid #595959;padding-left:5pt;margin:8pt 3pt 8pt 8pt;}nav{background-color:#f8f8f8;border:1pt solid Gray;width:auto;padding:5pt 5pt 5pt 0;margin:5pt 0;overflow:hidden;}nav ul{list-style-type:none;margin:5pt 0 2pt 0;padding:0;}nav ul li{margin-top:2pt;margin-bottom:2pt;}nav li p{margin:0;padding:0;line-height:1;margin:0;padding:0;}nav li{line-height:1;padding:0;margin-top:0;margin-bottom:0;margin-left:8pt;}dl{margin-top:0;margin-bottom:10pt;}dt{margin-top:10pt;margin-bottom:0;font-weight:800;page-break-inside:avoid;}dd{margin-top:2pt;}label#hide_toc_label{font-size:65%;}.toc-container{background-color:inherit;}.toc-container h3{margin:0 0 2pt 7pt;}[type="checkbox"]{display:none;}label{display:block;width:100%;height:1.1em;top:0;padding-left:10pt;}a.external_link::before{content:" 🔗\FE0E\0020";}a.bookmark_link::before{content:" ➯ ";}a.mailto_link::before{content:" ✉ "}nav a.bookmark_link{font-style:normal;}nav p{margin-left:10pt;font-weight:bold;font-size:9pt;}nav a{font-style:normal;}nav a.bookmark_link::before{content:"";}div#footnotes_div a::before{content:"";}div#footnotes_div a{font-style:normal;}div#footnotes_div{page-break-inside:avoid;}@font-face{font-family:"APLFont";src:local("APL385 Unicode"), url("https://misc.aplteam.com/apl385.ttf") format("truetype");}.no_print{display:none;}.hide{display:none;}.red{color:red;}.center{text-align:center;margin:0 auto;}.left{text-align:left;margin-right:0;}.right{text-align:right;margin-left:0;}.avoid_page_break{page-break-inside:avoid;}.page_break_before{page-break-before:always;}div.leanpub{margin:10pt 0 10pt 8pt;page-break-inside:avoid;display:grid;grid-template-columns:auto 1fr;grid-gap:10px;align-items:center;}div.leanpub_A{border:1pt solid black;background-color:#f9f9f9;padding:5pt;margin:10pt 0 10pt 0;page-break-inside:avoid;}div.leanpub h3,div.leanpub_A h3{font-size:1.2em;padding:3pt 0 0 0;margin:0;}div.leanpub h4,div.leanpub_A h4{font-size:1.1em;padding:3pt 0 0 0;margin:0;}div.leanpub h5,div.leanpub h5{font-size:1.0em;padding:3pt 0 0 0;margin:0;}div.leanpub_A h5,div.leanpub_A h5{font-size:1.0em;padding:3pt 0 0 0;margin:0;}div.leanpub img{padding:0;margin:0 10pt 2pt 0;}div.leanpub_A > p:first-child{padding-top:0;margin-top:0;}div.leanpub > div > h1:first-child{padding-top:5pt;}div.leanpub img{float:left;padding:0;margin:5pt 10pt 0 0;clear:both;}div.leanpub p{padding:3pt 0 0 0;margin:0;}span.leanpub_code{font-weight:bold;}div.leanpub p{display:block;padding:8pt 0 0 0;}div.leanpub > div{margin-left:35pt;}sup{font-size:0.75em;line-height:0;position:relative;vertical-align:baseline;top:-0.4em;}pre[class*="language-"]{position:relative;margin:5pt 0;padding:1.75rem 0 1.75rem 1rem;}pre[class*="language-"] button{position:absolute;top:5pt;right:5pt;}div.accordion{padding:0;margin:0.5em 0;}div.accordion > div{border:1pt solid silver;padding:0.5em;margin:0 0;}div.accordion > div p,div.accordion > div ul,div.accordion > div ol,div.accordion > div img,div.accordion > div table{margin-block-end:0.1em;}summary{display:block;}summary::before{content:"\25BE ";}div.collapsible{border:1pt solid silver;padding:0.5em;margin:0.5em 0;}div.collapsible p,div.collapsible ul,div.collapsible ol,div.collapsible img,div.collapsible table{margin-block-end:0.1em;}ul.checkboxes{list-style:none;margin-left:-2rem;padding-left:1rem;}li{padding-left:0.25rem;text-indent:0;}ul.checkboxes > li::before{content:"☐ ";}ul.checkboxes > li.checked::before{content:"☒ ";}pre > button{display:none;}#toc-toggle{display:none;}#toc-list{display:block !important;}#toc-list,#toc-list li,#toc-list a{font-size:9pt;font-weight:normal;}#toc-list ul{margin-left:12pt;}#main_nav h2{margin:0;padding:0.5em 1em;border-bottom:1pt solid silver;}
+</style>
+<meta name="author" content="kai">
+</head>
+<body>
+<div class="h_tag">
+<a href="#morse" id="morse" class="autoheader_anchor">
+<h1 data-id="Morse">Morse</h1>
+</a>
+</div>
+<p>Morse decouples an application from the way its notifications reach people. The application writes a record to a file and carries on. A separate program reads the file and delivers each record by calling a function named in its configuration: one that sends an email, an SMS, a TCP message or anything else. This program is called Morse.</p>
+<p>This document records the design as it stands.</p>
+<div class="h_tag">
+<a href="#background" id="background" class="autoheader_anchor">
+<h2 data-id="Background">Background</h2>
+</a>
+</div>
+<p>The Tatin server sends three kinds of notification: a crash report, a published package and a deleted package. Until recently they went out by SMTP through a Gmail account. That account has been cancelled, so the notifications have stopped.</p>
+<p>Sending from inside the server had problems beyond the account:</p>
+<ul>
+<li>An SMTP conversation can take tens of seconds or never finish. A crash report is sent inside HandleError's <code>:Hold</code>, so a slow mail server delays the handling of the next crash, and a notification sent inside an HTTP request leaves the client waiting.</li>
+<li>Guarding against a flood of crash reports had to be done inside the crash handler, where a failing guard silences crash reporting with nothing to say so.</li>
+<li>Credentials for the mail account lived in the server's INI file.</li>
+<li>The application had to know how a notification is delivered.</li>
+</ul>
+<p>Writing a record to a file takes milliseconds and does not depend on anything outside the machine. Everything slow or fragile moves into a program of its own. None of this is specific to Tatin, hence a separate project.</p>
+<div class="h_tag">
+<a href="#the-two-parts" id="the-two-parts" class="autoheader_anchor">
+<h2 data-id="The-two-parts">The two parts</h2>
+</a>
+</div>
+<ul>
+<li><strong>The writer</strong> is called by the application. It appends one record to the notifications file and returns. It does not know how, or whether, the record will be delivered.</li>
+<li><strong>Morse</strong> is a separate APL program, started automatically (see below). It reads the records that have not been delivered yet and hands each one to the delivery function named in its own configuration file.</li>
+</ul>
+<p>“Writer” and “Morse” are working names.</p>
+<div class="h_tag">
+<a href="#the-notifications-file" id="the-notifications-file" class="autoheader_anchor">
+<h2 data-id="The-notifications-file">The notifications file</h2>
+</a>
+</div>
+<ul>
+<li><strong>A single file per period, not a folder of files.</strong> A human can open the file and read everything that was reported, for example when the delivery service is down for external reasons. A folder with one file per record would be harder to read.</li>
+<li><strong>Append-only.</strong> Only the writer writes to the file, and it never changes or removes what is already there.
+<p>Morse only reads. Nobody truncates or rewrites the file, so neither side needs a lock.</p></li>
+<li><strong>The file is the complete history</strong> of what the application reported, independent of whether or not it was delivered.</li>
+</ul>
+<div class="h_tag">
+<a href="#one-file-per-period" id="one-file-per-period" class="autoheader_anchor">
+<h3 data-id="One-file-per-period">One file per period</h3>
+</a>
+</div>
+<p>A new file is started each period. The period is configurable and defaults to a year; month, week and day are the alternatives.</p>
+<p>I propose to use these filenames, with the stem configurable:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;"> Period </th>
+<th style="text-align: left;"> File name </th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>year (default)</td>
+<td><code>notifications-2026.txt</code></td>
+</tr>
+<tr>
+<td>month</td>
+<td><code>notifications-2026-11.txt</code></td>
+</tr>
+<tr>
+<td>week</td>
+<td><code>notifications-2026-W47.txt</code></td>
+</tr>
+<tr>
+<td>day</td>
+<td><code>notifications-2026-11-22.txt</code></td>
+</tr>
+</tbody>
+</table>
+<p>Weeks are ISO 8601 weeks. That means the ISO year differs from the calendar year around New Year: 31 December 2026 falls into <code>2026-W53</code> while 1 January 2027 does too.</p>
+<p>The writer picks the file from the time of writing, so nothing has to “rotate” anything: the first record of a new period simply creates a new file. Old files stay where they are until somebody deletes them.</p>
+<div class="h_tag">
+<a href="#records" id="records" class="autoheader_anchor">
+<h3 data-id="Records">Records</h3>
+</a>
+</div>
+<p>One record per line, written as JSON (<code>⎕JSON</code> with <code>Compact←1</code>). JSON escapes line breaks, so a multi-line body of, say, a crash report still occupies a single line, and the file remains readable for a human.</p>
+<pre class="json" tabindex="0"><code>{"type":"published","created":"2026-11-22T14:03:11","subject":"Package was published: aplteam-Foo-1.2.0","body":"…"}
+{"type":"crash","created":"2026-11-22T14:05:40","signature":"DOMAIN ERROR|Foo[6]","attachments":["…/Errors/2026-11-22-140540.html"],"body":"…"}</code></pre>
+<ul>
+<li><code>type</code> lets Morse's configuration decide who gets what. The application is not involved.</li>
+<li>The application must specify <code>type</code> and <code>created</code>.</li>
+<li>The application may add further fields: Morse passes the records on to the delivery function unchanged.</li>
+</ul>
+<div class="h_tag">
+<a href="#writing" id="writing" class="autoheader_anchor">
+<h3 data-id="Writing">Writing</h3>
+</a>
+</div>
+<ul>
+<li><code>⎕NTIE</code>, <code>⎕NAPPEND</code> with an explicit LF, <code>⎕NUNTIE</code>, per record. Not <code>⎕NPUT</code>, which writes CRLF on Windows: the bytes on disk should be the same on every platform, because Morse reads by byte offset.</li>
+<li>UTF-8. Records will contain non-ASCII characters (package names, descriptions).</li>
+<li>Threads within the application are serialised with a <code>:Hold</code>. The file name is computed inside the hold, so records arrive in time order even at the boundary between two periods.</li>
+</ul>
+<div class="h_tag">
+<a href="#reading-and-the-cursor" id="reading-and-the-cursor" class="autoheader_anchor">
+<h3 data-id="Reading-and-the-cursor">Reading and the cursor</h3>
+</a>
+</div>
+<ul>
+<li>Morse keeps a cursor in a small state file of its own: the name of the notifications file and the <strong>byte</strong> offset up to which records have been delivered.</li>
+<li>Each run reads raw bytes from the cursor to the last LF and decodes the data with <code>'UTF-8'⎕UCS</code>.</li>
+<li>An incomplete last line is a record still being written: it is picked up next time.</li>
+<li>The cursor moves forward only after the delivery function reports success, so delivery is at least once: If Morse dies between delivering and saving, it delivers that record again.</li>
+<li>When Morse reaches the end of its file and a file for a later period exists, it reads the old file once more, to catch anything appended at the last moment, and then moves on.</li>
+</ul>
+<div class="h_tag">
+<a href="#the-delivery-mechanism" id="the-delivery-mechanism" class="autoheader_anchor">
+<h2 data-id="The-delivery-mechanism">The delivery mechanism</h2>
+</a>
+</div>
+<ol start="1">
+<li>The code must live in a namespace script <code>Notifier</code></li>
+<li>The script must have at least a function <code>Run</code> (convention over configuration) which takes a left and right argument and handles the delivery for a single record.</li>
+<li>The script may also have a function <code>Init</code>.</li>
+</ol>
+<p>That is what makes Morse independent of the delivery channel: email through Postmark, SMS, a TCP message or anything else is a matter of implementing it within that function.</p>
+<p>Loading mechanism:</p>
+<p>The delivery code must be available as a namespace script <code>Notifier.apln</code> in the folder <code>Morse/ToBeLoaded</code>. It can be brought into the WS with <code>⎕FIX 'file://...</code></p>
+<div class="h_tag">
+<a href="#the-init-function" id="the-init-function" class="autoheader_anchor">
+<h3 data-id="The-Init-function">The <code>Init</code> function</h3>
+</a>
+</div>
+<p>This is optional. If defined it will be executed at start-up time. The function must accept a right argument: Morse's configuration as a namespace.</p>
+<p>It should not return a result. If it does anyway, the result will be ignored.</p>
+<p>May be used to load required code like <code>HttpCommand</code>, for example.</p>
+<div class="h_tag">
+<a href="#the-run-function" id="the-run-function" class="autoheader_anchor">
+<h3 data-id="The-Run-function">The <code>Run</code> function</h3>
+</a>
+</div>
+<pre class="apl" tabindex="0"><code> (success msg)←config Run record</code></pre>
+<ul>
+<li><code>record</code> is the record as a namespace, as <code>⎕JSON</code> returns it.</li>
+<li><code>config</code> is a namespace with the delivery function's own section of Morse's configuration, so that recipients, tokens and the like live there rather than in the application.</li>
+<li><code>success</code> is a Boolean: 1 when the record was delivered, 0 when it was not, in which case Morse tries again later.</li>
+<li><code>msg</code> is a character vector saying why delivery failed, for Morse to log. It is always empty when <code>success</code> is 1.</li>
+</ul>
+<div class="h_tag">
+<a href="#open" id="open" class="autoheader_anchor">
+<h3 data-id="Open">Open</h3>
+</a>
+</div>
+<ul>
+<li>What happens to a record that keeps failing: does Morse stop there and keep the order, or skip it after <em>n</em> attempts and record that somewhere?</li>
+</ul>
+<div class="h_tag">
+<a href="#running-morse" id="running-morse" class="autoheader_anchor">
+<h2 data-id="Running-Morse">Running Morse</h2>
+</a>
+</div>
+<div class="h_tag">
+<a href="#morse-is-a-loop" id="morse-is-a-loop" class="autoheader_anchor">
+<h3 data-id="Morse-is-a-loop">Morse is a loop</h3>
+</a>
+</div>
+<p>Morse runs permanently: it delivers whatever has not been delivered yet, waits a minute with <code>⎕DL 60</code> and starts again. Whatever starts it is responsible for restarting it when it dies.</p>
+<p>On every pass it also touches a <strong>heartbeat file</strong> on its own state volume or folder. Its age answers the question who notices that Morse has stopped: a heartbeat older than a few minutes means the loop is no longer running, whatever the reason.</p>
+<div class="h_tag">
+<a href="#with-docker-a-container-of-its-own" id="with-docker-a-container-of-its-own" class="autoheader_anchor">
+<h3 data-id="With-Docker-a-container-of-its-own">With Docker: a container of its own</h3>
+</a>
+</div>
+<p>The following is discussed with a Tatin server as an example.</p>
+<p>The Tatin server runs in a Docker container. Morse gets a container of its own rather than running inside the application's container or on the host.</p>
+<pre class="yaml" tabindex="0"><code>services:
+  tatin:
+    volumes:
+      - notifications:/notifications          # the writer appends here
+  morse:
+    restart: unless-stopped
+    volumes:
+      - notifications:/notifications:ro       # read-only: Morse never writes to it
+      - morse-state:/state                    # cursor, heartbeat and Morse's own log
+    secrets: [postmark_token]
+    healthcheck: …                            # fails when the heartbeat file is too old
+volumes:
+  notifications:
+  morse-state:</code></pre>
+<ul>
+<li><strong>The notifications are delivered when the application is down.</strong> When the Tatin server crashes and HandleError ends in <code>⎕OFF</code>, its container stops. Morse in the same container would stop with it, and a server caught in a crash loop would never get its crash reports delivered when it matters most.</li>
+<li><strong>One process per container</strong> is what Docker is built around. Two processes in one container need a supervisor, and Docker's restart policy would watch only one of them.</li>
+<li><strong>Secrets stay out of the application's container.</strong> The Postmark token, or whatever the delivery function needs, is a Docker secret of the Morse container only. The application, which faces the internet, never sees it.</li>
+<li><strong>The read-only mount enforces the design.</strong> That Morse only reads the notifications file is guaranteed by the operating system. The cursor lives on Morse's own volume.</li>
+<li><strong>Docker does the watching.</strong> <code>restart: unless-stopped</code> brings a dead loop back, and a healthcheck on the age of the heartbeat file marks the container as unhealthy when the loop hangs.</li>
+<li><strong>Other applications can use Morse</strong>, or one of their own, by mounting a notifications volume.</li>
+</ul>
+<p>Both containers run on the same Linux kernel, and a named volume is an ordinary directory on the host's file system: the situation covered by the check on sharing a file below, not a network share.</p>
+<div class="h_tag">
+<a href="#to-be-checked-on-the-server" id="to-be-checked-on-the-server" class="autoheader_anchor">
+<h3 data-id="To-be-checked-on-the-server">To be checked on the server</h3>
+</a>
+</div>
+<ul>
+<li><strong>File ownership.</strong> The application's container writes the notifications file as its own user; Morse's container must be able to read it. Running both images with the same UID is the simplest way; otherwise the writer has to create the file with group read permission.</li>
+<li><strong>Time zone.</strong> Containers run on UTC unless told otherwise, which suits the proposal to use UTC for <code>created</code> and the period boundaries. Both containers must agree, or a record written just after midnight lands in a different period file from the one Morse expects.</li>
+</ul>
+<div class="h_tag">
+<a href="#misc" id="misc" class="autoheader_anchor">
+<h2 data-id="Misc">Misc</h2>
+</a>
+</div>
+<div class="h_tag">
+<a href="#flood-control" id="flood-control" class="autoheader_anchor">
+<h3 data-id="Flood-control">Flood control</h3>
+</a>
+</div>
+<p>A recurring crash produces a stream of near-identical records. Therefore, throttling them is essential but left to the application.</p>
+<div class="h_tag">
+<a href="#time-zone" id="time-zone" class="autoheader_anchor">
+<h3 data-id="Time-zone">Time zone</h3>
+</a>
+</div>
+<p><code>created</code> and of the period boundaries are in UTC to avoid the daylight-saving switch.</p>
+<div class="h_tag">
+<a href="#configuration-format" id="configuration-format" class="autoheader_anchor">
+<h3 data-id="Configuration-format">Configuration format</h3>
+</a>
+</div>
+<p>Morse's configuration is a JSON file."</p>
+<div class="h_tag">
+<a href="#tatin-as-the-first-user" id="tatin-as-the-first-user" class="autoheader_anchor">
+<h2 data-id="Tatin-as-the-first-user">Tatin as the first user</h2>
+</a>
+</div>
+<p>Tatin's three notifications move from <code>Server.Emails</code> to the writer:</p>
+<ul>
+<li><code>SendCrashMail</code>, called by <code>HandleError</code>, writes a <code>crash</code> record. It can name this crash's own HTML report.</li>
+<li><code>NotifyGatekeeper</code> and <code>DeletePackages</code> write <code>published</code> and <code>deleted</code> records. Neither needs a thread any more.</li>
+<li>The SMTP settings and the password leave the <code>[EMAIL]</code> section of Tatin's INI file.</li>
+</ul>
+
+<script>
+
+// Adds a "Copy" button to every code block & established the event handler
+const copyButtonLabel = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" style="vertical-align:text-bottom"><path d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 0 1 0 1.5h-1.5a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-1.5a.75.75 0 0 1 1.5 0v1.5A1.75 1.75 0 0 1 9.25 16h-7.5A1.75 1.75 0 0 1 0 14.25Z"></path><path d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z"></path></svg>` ;
+
+let blocks = document.querySelectorAll("pre");
+
+blocks.forEach((block) => {
+  if (navigator.clipboard) {
+    let button = document.createElement("button");
+
+    button.innerHTML = copyButtonLabel;
+    button.title = "Copies the code block to the clipboard.";
+    block.appendChild(button);
+     
+    button.addEventListener("click", async () => {
+      await copyCode(block, button);
+    });
+  }  
+});  
+
+async function copyCode(block, button) {
+  let code = block.querySelector("code");
+  let text = code.innerText;
+
+  await navigator.clipboard.writeText(text);
+
+  button.innerHTML = `✓`;
+
+  setTimeout(() => {
+    button.innerHTML = copyButtonLabel;
+  }, 700);
+}
+
+</script>
+
+</body>
+</html>
