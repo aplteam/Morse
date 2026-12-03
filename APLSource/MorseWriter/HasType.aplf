@@ -1,6 +1,0 @@
- r←HasType record
-⍝ Returns 1 when `record` holds a variable `type` that is a non-empty character vector.
- r←0
- :If 2=⊃record.⎕NC'type'
-     r←IsCharVector record.type
- :EndIf

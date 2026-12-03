@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Coverage</title>
+<meta charset="utf-8"/>
+<style>
+@media screen{
+    html {background-color: #FFFFF0;}
+body {
+    font-size: 16px;
+    font-family : Verdana, "Bitstream Vera Sans", "DejaVu Sans", Tahoma, Geneva, Arial, Sans-serif;
+    margin: 1em;
+}
+th, td {padding: 5px 10px;}
+th {text-align: left;}
+h1, h2, h3, h4, h5, h6 {color: #424242;}
+h1 {font-size: 22px;}
+h2 {font-size: 18px; margin-top: 2em; margin-bottom:0.3em;}
+tbody tr:nth-child(even) {background-color: #F0F0F0;}
+tbody tr:nth-child(odd) {background-color: #FAFAFA;}
+th {background-color: #E6E6E6;color: #424242;}
+table {border: silver 1px solid; font-size: 14px;font-family: APLFont, monospace;}
+code , code a {font-size: 14px; font-family: APLFont, monospace;}
+code.header {
+    font-size: 16px; 
+    font-family: APLFont, monospace; 
+    margin: 1.5em 0.5em 0 0.5em; 
+    padding:0;
+    display: block;
+}
+div.code-block {
+    border: 1px silver dashed;
+    background-color: #F2F2F2;
+    display: block;
+    margin: 0.5em 0.5em 0.5em 0.5em;
+    padding: 0.5em;
+}
+div.code-block.missing {
+    background-color: #fa605254;
+}
+div.code-block code {display: block; white-space: pre-wrap; margin:0; padding:0; word-wrap: break-word;}
+.emphasize { font-weight: 800;}
+ul li, ol li {margin: 0.7em 0.2em;}
+.float-right {float:right;}
+.no-underline {    text-decoration :none;}
+.top-links {font-size:20px; padding-left: 0.6em;}
+.align-right {text-align: right;}
+#footer hr {margin-top:1.5em;}
+#footer p {margin-top:5px; padding-top:0; font-size: 9px;}
+@font-face {
+        font-family: "APLFont";
+    src:
+        local("APL385 Unicode"),
+        url("https://misc.aplteam.com/apl385.ttf") format("truetype");
+}
+.info {border: 1px silver dashed; background-color: #F2F2F2;margin: 0.5em; padding: 0.5em;}
+}
+@media print{@page {size: portrait}
+@page {
+    margin: 1cm 1cm 1cm 1.75cm;
+    @bottom-right {
+        content: counter(page) " / " counter(pages);
+  }
+}
+body {
+    font: 12pt "Times New Roman", Times, serif;
+    line-height: 1.2;
+     /* CSS3 filter, at the moment Webkit only. Prefix it for future implementations */
+    -webkit-filter: grayscale(100%);
+    filter: grayscale(100%); /* future-proof */
+}
+h1 {font-size: 18pt;}
+h2 {font-size: 16pt; margin-top: 10pt; margin-bottom: 3pt;}
+th, td {padding: 2pt 3pt;}
+th {text-align: left;background-color: #DBDBDB;}
+tbody tr:nth-child(odd) {background-color: #EDEDED;}
+table {
+    color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    font-size: 8pt;
+    font-family: APLFont, monospace;
+}
+div.keep-together {break-inside: avoid; break-before:auto;}
+table {border: silver 1pt solid;}
+code , code a {font-size: 8pt; font-family: APLFont, monospace;}
+code.header {
+    font-size: 8pt;
+    font-family: APLFont, monospace;
+    margin: 7pt 3pt 0 10pt;
+    padding:0;
+    display: block;
+}
+div.code-block {
+    border: 1pt silver dashed;
+    background-color: #F2F2F2;
+    display: block;
+    margin: 4pt 4pt 4pt 4pt;
+    padding: 4pt;
+}
+div.code-block code {display: block; white-space: pre-wrap; margin:0; padding:0; word-wrap: break-word;}
+.emphasize { font-weight: 800;}
+a {text-decoration: none;color: black;}
+ul li, ol li {margin: 8pt 3pt;}
+.no-print {display:none;}
+.align-right {text-align: right;}
+#footer hr {margin-top:1.5em;}
+#footer p {margin-top:5pt; padding-top:0; font-size: 6pt;}
+@font-face {
+        font-family: "APLFont";
+    src:
+        local("APL385 Unicode"),
+        url("https://misc.aplteam.com/apl385.ttf") format("truetype");
+}
+.info {border: 1px silver dashed; background-color: #F2F2F2;margin: 8px; padding: 8px;}
+}
+</style>
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/v/dt/jq-3.6.0/dt-1.11.2/b-2.0.0/b-print-2.0.0/fh-3.1.9/r-2.2.9/datatables.min.css"/>
+<script type="text/javascript" src="https://cdn.datatables.net/v/dt/jq-3.6.0/dt-1.11.2/b-2.0.0/b-print-2.0.0/fh-3.1.9/r-2.2.9/datatables.min.js"></script>
+</head>
+<body>
+<h1 id="top">Coverage Report</h1>
+<p>Watched: 19 fns/opr within <code>#.Morse.MorseWriter</code></p>
+<p>The test suite was executed once:</p>
+<table>
+<thead>
+<tr><th>Executed at</th><th>APLVersion</th><th>Memory (MB)</th></tr>
+</thead>
+<tbody>
+<tr><td>2026-12-02 13:02:26</td><td>Windows-64 ⋄ 18.2.54689.0 ⋄ W ⋄ Development</td><td>114</td></tr>
+</tbody>
+</table>
+<p>Overall 72% of the testable code is covered.</p>
+<p>(Comment lines, empty lines, all <code>:End</code>* lines etc. are ignored)</p>
+<p>11 of the fns/opr are 100% covered.</p>
+<div id="partly-covered" class="keep-together">
+<table id="percent">
+<thead>
+<tr><th style="text-align:left;">Function/Operator</th><th style="text-align:left;">Lines not executed</th><th style="text-align:left;">Coverage</th><th style="text-align:right;">≢</th></tr>
+</thead>
+<tbody>
+<tr class="uncovered"><td><a href="#listing_1" title="Link to listing">#.Morse.MorseWriter.Public</a></td><td>6←≢1-6</td><td>0</td><td>6</td></tr>
+<tr class="uncovered"><td><a href="#listing_2" title="Link to listing">#.Morse.MorseWriter.Version</a></td><td>5←≢3-6,10</td><td>0</td><td>5</td></tr>
+<tr class="uncovered"><td><a href="#listing_3" title="Link to listing">#.Morse.MorseWriter.API.CreateParms</a></td><td>1</td><td>0</td><td>1</td></tr>
+<tr class="uncovered"><td><a href="#listing_4" title="Link to listing">#.Morse.MorseWriter.API.Filename</a></td><td>1</td><td>0</td><td>1</td></tr>
+<tr class="uncovered"><td><a href="#listing_5" title="Link to listing">#.Morse.MorseWriter.API.History</a></td><td>1</td><td>0</td><td>1</td></tr>
+<tr class="uncovered"><td><a href="#listing_6" title="Link to listing">#.Morse.MorseWriter.API.Version</a></td><td>1</td><td>0</td><td>1</td></tr>
+<tr class="uncovered"><td><a href="#listing_7" title="Link to listing">#.Morse.MorseWriter.API.Write</a></td><td>1</td><td>0</td><td>1</td></tr>
+<tr><td><a href="#listing_8" title="Link to listing">#.Morse.MorseWriter.AppendLine</a></td><td>12, 13, 14</td><td>67</td><td>9</td></tr>
+<tr class="fullyCovered"><td><a href="#listing_9" title="Link to listing">#.Morse.MorseWriter.AddSlash</a></td><td></td><td>100</td><td>1</td></tr>
+<tr class="fullyCovered"><td><a href="#listing_10" title="Link to listing">#.Morse.MorseWriter.CheckForSimpleNonEmptyChar</a></td><td></td><td>100</td><td>1</td></tr>
+<tr class="fullyCovered"><td><a href="#listing_11" title="Link to listing">#.Morse.MorseWriter.CheckParms</a></td><td></td><td>100</td><td>4</td></tr>
+<tr class="fullyCovered"><td><a href="#listing_12" title="Link to listing">#.Morse.MorseWriter.CreateParms</a></td><td></td><td>100</td><td>5</td></tr>
+<tr class="fullyCovered"><td><a href="#listing_13" title="Link to listing">#.Morse.MorseWriter.Filename</a></td><td></td><td>100</td><td>2</td></tr>
+<tr class="fullyCovered"><td><a href="#listing_14" title="Link to listing">#.Morse.MorseWriter.FormatTimestamp</a></td><td></td><td>100</td><td>1</td></tr>
+<tr class="fullyCovered"><td><a href="#listing_15" title="Link to listing">#.Morse.MorseWriter.IsoWeek</a></td><td></td><td>100</td><td>5</td></tr>
+<tr class="fullyCovered"><td><a href="#listing_16" title="Link to listing">#.Morse.MorseWriter.PeriodName</a></td><td></td><td>100</td><td>10</td></tr>
+<tr class="fullyCovered"><td><a href="#listing_17" title="Link to listing">#.Morse.MorseWriter.Periods</a></td><td></td><td>100</td><td>1</td></tr>
+<tr class="fullyCovered"><td><a href="#listing_18" title="Link to listing">#.Morse.MorseWriter.UtcNow</a></td><td></td><td>100</td><td>1</td></tr>
+<tr class="fullyCovered"><td><a href="#listing_19" title="Link to listing">#.Morse.MorseWriter.Write</a></td><td></td><td>100</td><td>13</td></tr>
+</tbody>
+</table>
+</div>
+<script>
+$(document).ready(function() {
+    var oTable;
+    oTable = $("#percent").DataTable( {
+        paging:   false,
+        ordering: true,
+        info:     true,
+        fixedHeader: true,
+        order: [2,"asc"],
+        dom: "Bft",
+        drawCallback: function( settings ) {
+             var api = this.api();
+             $('.header[id^="listing_"]').next().addBack().css("display","none");
+             api.rows( {page:"current"} ).data().each(function(data){
+              id = data[0];
+              id = id.match(/"(\#.*?)"/);
+              if (id){$(id[1]).next().addBack().css("display","block");}
+             })
+        },      
+        buttons: [
+        {
+            text: "Partly covered (1)",
+            titleAttr: "50%",
+            className: "active",
+            action: function ( e, dt, node, config ) {
+                var text = this.text();
+                var search = "^(?!(0%|100%)).*";
+                oTable.column(2)
+                    .search(search,true,false,false)
+                    .draw();
+                $(".dt-buttons button").removeClass("active");
+                this.active( true );
+            }
+        },
+        {
+            text: "Uncovered (7)",
+            titleAttr: "0%",
+            className: "active",
+            action: function ( e, dt, node, config ) {
+                var text = this.text();
+                var search = "^0%";
+                oTable.column(2)
+                    .search(search,true,false,false)
+                    .draw();
+                $(".dt-buttons button").removeClass("active");
+                this.active( true );
+            }
+        },
+        {
+            text: "Fully covered (11)",
+            titleAttr: "100%",
+            className: "active",
+            action: function ( e, dt, node, config ) {
+                var text = this.text();
+                var search = "100%";
+                oTable.column(2)
+                    .search(search,true,false,false)
+                    .draw();
+                $(".dt-buttons button").removeClass("active");
+                this.active( true );
+            }
+        },
+        {
+            text: "All (19)",
+            titleAttr: "all",
+            className: "active",
+            action: function ( e, dt, node, config ) {
+                var text = this.text();
+                var search = ".";
+                oTable.column(2)
+                    .search(search,true,false,false)
+                    .draw();
+                $(".dt-buttons button").removeClass("active");
+                this.active( true );
+            }
+        },
+    ],
+ 
+        columnDefs: [
+            {className: "align-right", targets: [2,3]
+            },
+            {
+                render: function ( data, type, row, meta ) {
+                            return data+"%" ;        
+                        },
+                targets: 2
+            }
+        ]             
+    } );
+    oTable.button(0).trigger();
+
+} );    
+</script>
+<h2>Listings</h2>
+<code class="header" id="listing_1">#.Morse.MorseWriter.Public &mdash; 0%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<div class="code-block"><code>  r←Public</code>
+<code class="emphasize">→[1]  r←''</code>
+<code class="emphasize">→[2]  r,←⊂'CreateParms'</code>
+<code class="emphasize">→[3]  r,←⊂'Filename'</code>
+<code class="emphasize">→[4]  r,←⊂'History'</code>
+<code class="emphasize">→[5]  r,←⊂'Version'</code>
+<code class="emphasize">→[6]  r,←⊂'Write'</code>
+</div>
+<code class="header" id="listing_2">#.Morse.MorseWriter.Version &mdash; 0%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<div class="code-block"><code>  r←Version</code>
+<code> [1]   ⍝ Returns the version number from `TatinVars` if possible.</code>
+<code> [2]   ⍝ See also `History`</code>
+<code class="emphasize">→[3]   :If 0&lt;⎕NC'TatinVars.CONFIG'</code>
+<code class="emphasize">→[4]       r←(⎕JSON⍠('Dialect' 'JSON5')⊢TatinVars.CONFIG).version</code>
+<code class="emphasize">→[5]   :ElseIf 0&lt;##.⎕NC'TatinVars.CONFIG'</code>
+<code class="emphasize">→[6]       r←(⎕JSON⍠('Dialect' 'JSON5')⊢##.TatinVars.CONFIG).version</code>
+<code> [7]   :Else</code>
+<code> [8]   ⍝ When a script was not loaded with Tatin, there will be no namespace `TatinVars`.</code>
+<code> [9]   ⍝ In such cases we cannot provide a version number, so we return just ''.</code>
+<code class="emphasize">→[10]      r←''</code>
+<code> [11]  :EndIf</code>
+</div>
+<code class="header" id="listing_3">#.Morse.MorseWriter.API.CreateParms &mdash; 0%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<div class="code-block"><code>  r←CreateParms folder</code>
+<code class="emphasize">→[1]  r←##.CreateParms folder</code>
+</div>
+<code class="header" id="listing_4">#.Morse.MorseWriter.API.Filename &mdash; 0%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<div class="code-block"><code>  r←parms Filename ts</code>
+<code class="emphasize">→[1]  r←parms ##.Filename ts</code>
+</div>
+<code class="header" id="listing_5">#.Morse.MorseWriter.API.History &mdash; 0%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<div class="code-block"><code>  r←History</code>
+<code class="emphasize">→[1]  r←##.History</code>
+</div>
+<code class="header" id="listing_6">#.Morse.MorseWriter.API.Version &mdash; 0%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<div class="code-block"><code>  r←Version</code>
+<code class="emphasize">→[1]  r←##.Version</code>
+</div>
+<code class="header" id="listing_7">#.Morse.MorseWriter.API.Write &mdash; 0%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<div class="code-block"><code>  {r}←parms Write record</code>
+<code class="emphasize">→[1]  r←parms ##.Write record</code>
+</div>
+<code class="header" id="listing_8">#.Morse.MorseWriter.AppendLine &mdash; 67%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<div class="code-block"><code>  AppendLine(filename text)</code>
+<code> [1]  ⍝ Appends `text` and a LF to `filename` as UTF-8, creating the file when needed.</code>
+<code> [2]  ⍝ The LF is written explicitly: the bytes are the same on every platform, which matters</code>
+<code> [3]  ⍝ because Morse reads the file by byte offset. The file is untied whatever happens.</code>
+<code> [4]   :If ⎕NEXISTS filename</code>
+<code> [5]       tie←filename ⎕NTIE 0</code>
+<code> [6]   :Else</code>
+<code> [7]       tie←filename ⎕NCREATE 0</code>
+<code> [8]   :EndIf</code>
+<code> [9]   :Trap 0                                ⍝ Only to untie the file; the error is signalled again</code>
+<code> [10]      (⎕UCS'UTF-8'⎕UCS text,⎕UCS 10)⎕NAPPEND tie 80</code>
+<code> [11]  :Else</code>
+<code class="emphasize">→[12]      qdmx←⎕DMX</code>
+<code class="emphasize">→[13]      ⎕NUNTIE tie</code>
+<code class="emphasize">→[14]      ⎕SIGNAL⊂qdmx.(('EN'EN)('Message'Message))</code>
+<code> [15]  :EndTrap</code>
+<code> [16]  ⎕NUNTIE tie</code>
+</div>
+<code class="header" id="listing_9">#.Morse.MorseWriter.AddSlash &mdash; 100%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<div class="code-block"><code>  r←AddSlash path</code>
+<code> [1] ⍝ Returns `path` with a trailing slash unless it ends with a slash or a backslash already.</code>
+<code> [2]  r←path,('/\'∊⍨¯1↑path)↓'/'</code>
+</div>
+<code class="header" id="listing_10">#.Morse.MorseWriter.CheckForSimpleNonEmptyChar &mdash; 100%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<div class="code-block"><code>  msg CheckForSimpleNonEmptyChar y</code>
+<code> [1] ⍝ Signals a DOMAIN ERROR with `msg` unless `y` is a simple character vector or scalar that is not empty.</code>
+<code> [2]  msg ⎕SIGNAL 11/⍨~(1≥≢⍴y)∧(0&lt;≢y)∧APLTreeUtils2.IsChar y</code>
+</div>
+<code class="header" id="listing_11">#.Morse.MorseWriter.CheckParms &mdash; 100%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<div class="code-block"><code>  CheckParms parms</code>
+<code> [1] ⍝ Signals a DOMAIN ERROR when `parms` is not a usable parameter namespace (see `CreateParms`).</code>
+<code> [2]  'The parameters must be a namespace as returned by CreateParms'⎕SIGNAL 11/⍨9.1≠⎕NC⊂'parms'</code>
+<code> [3]  'parms.folder must be a character vector that is not empty'CheckForSimpleNonEmptyChar parms.folder</code>
+<code> [4]  'parms.stem must be a character vector that is not empty'CheckForSimpleNonEmptyChar parms.stem</code>
+<code> [5]  ('parms.period must be one of: ',¯2↓∊Periods,¨⊂', ')⎕SIGNAL 11/⍨~(⊂parms.period)∊Periods</code>
+</div>
+<code class="header" id="listing_12">#.Morse.MorseWriter.CreateParms &mdash; 100%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<div class="code-block"><code>  parms←CreateParms folder</code>
+<code> [1]  ⍝ Returns a parameter namespace for `Write` and `Filename`:\\</code>
+<code> [2]  ⍝ * `folder`: where the notification files go, as passed; `Write` creates it when needed</code>
+<code> [3]  ⍝ * `period`: "year" (default), "month", "week" or "day": each period gets a file of its own</code>
+<code> [4]  ⍝ * `stem`: the first part of every file name, "notifications" by default</code>
+<code> [5]   'The folder must be a character vector that is not empty'CheckForSimpleNonEmptyChar folder</code>
+<code> [6]   parms←⎕NS''</code>
+<code> [7]   parms.folder←folder</code>
+<code> [8]   parms.period←'year'</code>
+<code> [9]   parms.stem←'notifications'</code>
+</div>
+<code class="header" id="listing_13">#.Morse.MorseWriter.Filename &mdash; 100%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<div class="code-block"><code>  filename←parms Filename ts</code>
+<code> [1]  ⍝ Returns the name of the notification file that a record written at `ts` belongs to.\\</code>
+<code> [2]  ⍝ `parms` is a namespace as returned by `CreateParms`; `ts` is a `⎕TS`-like vector in UTC.\\</code>
+<code> [3]  ⍝ | period | file name                    |</code>
+<code> [4]  ⍝ |--------|------------------------------|</code>
+<code> [5]  ⍝ | year   | notifications-2026.txt       |</code>
+<code> [6]  ⍝ | month  | notifications-2026-11.txt    |</code>
+<code> [7]  ⍝ | week   | notifications-2026-W47.txt   |</code>
+<code> [8]  ⍝ | day    | notifications-2026-11-22.txt |</code>
+<code> [9]   CheckParms parms</code>
+<code> [10]  filename←(AddSlash parms.folder),parms.stem,'-',(parms.period PeriodName ts),'.txt'</code>
+</div>
+<code class="header" id="listing_14">#.Morse.MorseWriter.FormatTimestamp &mdash; 100%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<div class="code-block"><code>  r←FormatTimestamp ts</code>
+<code> [1] ⍝ Returns `ts`, a `⎕TS`-like vector, as an ISO 8601 timestamp: 2026-11-22T14:03:11.</code>
+<code> [2]  r←,'ZI4,&lt;-&gt;,ZI2,&lt;-&gt;,ZI2,&lt;T&gt;,ZI2,&lt;:&gt;,ZI2,&lt;:&gt;,ZI2'⎕FMT 1 6⍴6↑ts</code>
+</div>
+<code class="header" id="listing_15">#.Morse.MorseWriter.IsoWeek &mdash; 100%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<div class="code-block"><code>  (year week)←IsoWeek ts</code>
+<code> [1] ⍝ Returns the ISO 8601 year and week of the date in `ts` (year month day ...).</code>
+<code> [2] ⍝ A week runs from Monday to Sunday and belongs to the year its Thursday falls into, so</code>
+<code> [3] ⍝ 31 December 2026 is in week 53 of 2026, and so is 1 January 2027.</code>
+<code> [4]  dayNo←1 ⎕DT⊂3↑ts                       ⍝ Day 1 is Monday, 1 January 1900</code>
+<code> [5]  weekday←1+7|dayNo-1                    ⍝ 1 is Monday, 7 is Sunday</code>
+<code> [6]  thursday←dayNo+4-weekday</code>
+<code> [7]  year←⊃⊃¯1 ⎕DT thursday</code>
+<code> [8]  week←1+⌊(thursday-1 ⎕DT⊂year 1 1)÷7</code>
+</div>
+<code class="header" id="listing_16">#.Morse.MorseWriter.PeriodName &mdash; 100%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<div class="code-block"><code>  r←period PeriodName ts</code>
+<code> [1]  ⍝ Returns the part of a file name that names the period `ts` falls into:</code>
+<code> [2]  ⍝ 2026 (year), 2026-11 (month), 2026-W47 (week) or 2026-11-22 (day).</code>
+<code> [3]  ⍝ Weeks are ISO 8601 weeks, so around New Year their year can differ from the calendar year.</code>
+<code> [4]   :Select period</code>
+<code> [5]   :Case 'year'</code>
+<code> [6]       r←,'ZI4'⎕FMT 1 1⍴1↑ts</code>
+<code> [7]   :Case 'month'</code>
+<code> [8]       r←,'ZI4,&lt;-&gt;,ZI2'⎕FMT 1 2⍴2↑ts</code>
+<code> [9]   :Case 'week'</code>
+<code> [10]      (year week)←IsoWeek ts</code>
+<code> [11]      r←,'ZI4,&lt;-W&gt;,ZI2'⎕FMT 1 2⍴year week</code>
+<code> [12]  :Case 'day'</code>
+<code> [13]      r←,'ZI4,&lt;-&gt;,ZI2,&lt;-&gt;,ZI2'⎕FMT 1 3⍴3↑ts</code>
+<code> [14]  :EndSelect</code>
+</div>
+<code class="header" id="listing_17">#.Morse.MorseWriter.Periods &mdash; 100%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<div class="code-block"><code>  r←Periods</code>
+<code> [1] ⍝ Returns the periods a notification file can cover.</code>
+<code> [2]  r←'year' 'month' 'week' 'day'</code>
+</div>
+<code class="header" id="listing_18">#.Morse.MorseWriter.UtcNow &mdash; 100%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<div class="code-block"><code>  r←UtcNow</code>
+<code> [1] ⍝ Returns the current time in UTC as a 6-item `⎕TS`-like vector: whole seconds.</code>
+<code> [2]  r←6↑⊃¯1 ⎕DT⊂'Z'</code>
+</div>
+<code class="header" id="listing_19">#.Morse.MorseWriter.Write &mdash; 100%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<div class="code-block"><code>  {filename}←parms Write record</code>
+<code> [1]  ⍝ Appends `record` as one line of JSON to the notification file of the current period.</code>
+<code> [2]  ⍝ Returns the name of that file.\\</code>
+<code> [3]  ⍝ `parms` is a namespace as returned by `CreateParms`.\\</code>
+<code> [4]  ⍝ `record` is a namespace that must hold `type`, a character vector that is not empty. Everything else in it is</code>
+<code> [5]  ⍝ written as it is, so it must be something `⎕JSON` can express.\\</code>
+<code> [6]  ⍝ `created` is added as an ISO 8601 timestamp in UTC (2026-11-22T14:03:11) unless `record`</code>
+<code> [7]  ⍝ has one already. The caller's namespace is not changed.\\</code>
+<code> [8]  ⍝ The file is chosen by the time of writing, so the first record of a new period starts a new</code>
+<code> [9]  ⍝ file. Threads are serialised by a `:Hold`, and the file name is worked out inside it, so</code>
+<code> [10] ⍝ records arrive in time order even at the boundary between two periods.</code>
+<code> [11]  CheckParms parms</code>
+<code> [12]  'The record must be a namespace'⎕SIGNAL 11/⍨9.1≠⎕NC⊂'record'</code>
+<code> [13]  'The record must hold "type"'⎕SIGNAL 11/⍨2.1≠record.⎕NC⊂'type'</code>
+<code> [14]  'The record''s "type" must be a character vector that is not empty'CheckForSimpleNonEmptyChar record.type</code>
+<code> [15]  record←⎕NS record</code>
+<code> [16]  :Hold 'MorseWriter: ',parms.folder</code>
+<code> [17]      now←UtcNow</code>
+<code> [18]      :If 0=record.⎕NC'created'</code>
+<code> [19]          record.created←FormatTimestamp now</code>
+<code> [20]      :EndIf</code>
+<code> [21]      json←⎕JSON⍠'Compact' 1⊢record</code>
+<code> [22]      filename←parms Filename now</code>
+<code> [23]      3 ⎕MKDIR parms.folder</code>
+<code> [24]      AppendLine filename json</code>
+<code> [25]  :EndHold</code>
+</div>
+<div id="footer">
+<hr>
+<p>Created by "CodeCoverage" version 1.0.0+80</p>
+</div>
+
+</body>
+</html>

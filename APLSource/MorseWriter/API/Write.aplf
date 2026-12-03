@@ -1,2 +1,1 @@
- {r}←parms Write record
- r←parms ##.Write record
+Write←{⍺←⊢ ⋄ 1:shy←⍺ ##.Write ⍵}

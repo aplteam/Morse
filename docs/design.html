@@ -30,7 +30,7 @@ html{line-height:1.15;-webkit-text-size-adjust:100%;}body{margin:0;}main{display
 <p>Sending from inside the server had problems beyond the account:</p>
 <ul>
 <li>An SMTP conversation can take tens of seconds or never finish. A crash report is sent inside HandleError's <code>:Hold</code>, so a slow mail server delays the handling of the next crash, and a notification sent inside an HTTP request leaves the client waiting.</li>
-<li>Guarding against a flood of crash reports had to be done inside the crash handler, where a failing guard silences crash reporting with nothing to say so.</li>
+<li>There was no guard against a flood of crash reports: a recurring fault sent one email per occurrence, and any guard would have had to share the crash handler with the SMTP code.</li>
 <li>Credentials for the mail account lived in the server's INI file.</li>
 <li>The application had to know how a notification is delivered.</li>
 </ul>
@@ -97,6 +97,7 @@ html{line-height:1.15;-webkit-text-size-adjust:100%;}body{margin:0;}main{display
 </a>
 </div>
 <p>One record per line, written as JSON (<code>⎕JSON</code> with <code>Compact←1</code>). JSON escapes line breaks, so a multi-line body of, say, a crash report still occupies a single line, and the file remains readable for a human.</p>
+<p>The records are plain JSON, not JSON5. JSON5 allows comments and strings that continue over several lines, so a record could take up more than one line, and Morse, which splits the file at LF, could no longer rely on one record per line. Plain JSON also means any tool or language can read the file.</p>
 <pre class="json" tabindex="0"><code>{"type":"published","created":"2026-11-22T14:03:11","subject":"Package was published: aplteam-Foo-1.2.0","body":"…"}
 {"type":"crash","created":"2026-11-22T14:05:40","signature":"DOMAIN ERROR|Foo[6]","attachments":["…/Errors/2026-11-22-140540.html"],"body":"…"}</code></pre>
 <ul>
@@ -240,7 +241,7 @@ volumes:
 <h3 data-id="Configuration-format">Configuration format</h3>
 </a>
 </div>
-<p>Morse's configuration is a JSON file."</p>
+<p>Morse's configuration is a JSON5 file, read with <code>⎕JSON⍠'Dialect' 'JSON5'</code>. People write it by hand, so comments and trailing commas help, and it matches the other configuration files around Tatin and Cider.</p>
 <div class="h_tag">
 <a href="#tatin-as-the-first-user" id="tatin-as-the-first-user" class="autoheader_anchor">
 <h2 data-id="Tatin-as-the-first-user">Tatin as the first user</h2>

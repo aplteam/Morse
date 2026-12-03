@@ -4,8 +4,8 @@ Morse decouples an application from the way its notifications reach people. The 
 
 The repository holds two parts:
 
-* **MorseWriter**, a Tatin package an application uses to write the records. It owns the format: the file name per period, one line of JSON per record, UTF-8 and LF on every platform. Morse reads what MorseWriter writes, so both live here and change together.
-* **Morse**, the program that delivers the records. It is not written yet.
+* **MorseWriter**, a Tatin package an application uses to write the records. The format: the file name per period, one line of JSON per record, UTF-8 and LF on every platform. Morse reads what MorseWriter writes, so both live here and change together.
+* **Morse**, the program that delivers the records.
 
 ## MorseWriter
 

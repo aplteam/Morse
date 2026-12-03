@@ -1,58 +1,46 @@
 # Morse
 
-Morse decouples an application from the way its notifications reach people. The application writes a
-record to a file and carries on. A separate program reads the file and delivers each record by calling
-a function named in its configuration: one that sends an email, an SMS, a TCP message or anything
-else. This program is called Morse.
+Morse decouples an application from the way its notifications reach people. The application writes a record to a file and carries on. A separate program, Morse, reads the file and hands each record to a delivery function of its own configuration: one that sends an email, an SMS, a TCP message or anything else.
 
-This document records the design as it stands. 
+This document records the design as it stands.
 
 ## Background
 
-The Tatin server sends three kinds of notification: a crash report, a published package and a
-deleted package. Until recently they went out by SMTP through a Gmail account. That account has been
-cancelled, so the notifications have stopped.
+The Tatin server sends three kinds of notification: a crash report, a published package and a deleted package. Until recently they went out by SMTP through a Gmail account. That account has been cancelled, so the notifications have stopped.
 
 Sending from inside the server had problems beyond the account:
 
-* An SMTP conversation can take tens of seconds or never finish. A crash report is sent inside
-  HandleError's `:Hold`, so a slow mail server delays the handling of the next crash, and a
-  notification sent inside an HTTP request leaves the client waiting.
-* There was no guard against a flood of crash reports: a recurring fault sent one email per
-  occurrence, and any guard would have had to share the crash handler with the SMTP code.
+* An SMTP conversation can take tens of seconds or never finish. A crash report is sent inside HandleError's `:Hold`, so a slow mail server delays the handling of the next crash, and a notification sent inside an HTTP request leaves the client waiting.
+* There was no guard against a flood of crash reports: a recurring fault sent one email per occurrence, and any guard would have had to share the crash handler with the SMTP code.
 * Credentials for the mail account lived in the server's INI file.
 * The application had to know how a notification is delivered.
 
-Writing a record to a file takes milliseconds and does not depend on anything outside the machine.
-Everything slow or fragile moves into a program of its own. None of this is specific to Tatin, hence
-a separate project.
+Writing a record to a file takes milliseconds and does not depend on anything outside the machine. Everything slow or fragile moves into a program of its own. None of this is specific to Tatin, hence a separate project.
 
 ## The two parts
 
-* **The writer** is called by the application. It appends one record to the notifications file and
-  returns. It does not know how, or whether, the record will be delivered.
-* **Morse** is a separate APL program, started automatically (see below). It reads the
-  records that have not been delivered yet and hands each one to the delivery function named in its
-  own configuration file.
+* **MorseWriter** is a Tatin package the application calls. It appends one record to the notifications file and returns. It does not know how, or whether, the record will be delivered.
+* **Morse** is a separate APL program that runs permanently (see "Running Morse"). It reads the records that have not been delivered yet and hands each one to the delivery function.
 
-"Writer" and "Morse" are working names.
+They live in two projects and two repositories: MorseWriter in `aplteam/MorseWriter`, Morse in `aplteam/Morse`. MorseWriter's README describes the file format in full, because that format is the contract between the two, and points to this document.
+
+One repository for both would have been natural, since the reader and the writer have to agree on the format. It does not fit the tools, though:
+
+* A Cider project produces one thing: one source tree, one set of dependencies, one `Make`. Here there are two products with different dependencies, and the application's dependencies must never end up in the package.
+* Two Cider projects in subfolders of one repository would do for Cider, which pays no attention to Git. APLGit2, however, takes the folder of a project to be the root of its repository, and the GitHub user command tags every release `v<version>`, which two projects in one repository would share.
+* Releasing one would merge the other's unfinished work into `main`.
+
+Morse does not need MorseWriter at run time (see "Finding the files"). Its test cases use it, as a development dependency, to write realistic files.
 
 ## The notifications file
 
-* **A single file per period, not a folder of files.** A human can open the file and read
-  everything that was reported, for example when the delivery service is down for external reasons.
-  A folder with one file per record would be harder to read.
-* **Append-only.** Only the writer writes to the file, and it never changes or removes what is already there.
-  
-  Morse only reads. Nobody truncates or rewrites the file, so neither side needs a lock.
-* **The file is the complete history** of what the application reported, independent of whether or not it was delivered.
+* **A single file per period, not a folder of files.** A human can open the file and read everything that was reported, for example when the delivery service is down for external reasons. A folder with one file per record would be harder to read.
+* **Append-only.** Only the writer writes to the file, and it never changes or removes what is already there. Morse only reads. Nobody truncates or rewrites the file, so neither side needs a lock.
+* **The file is the complete history** of what the application reported, whether or not it was delivered.
 
 ### One file per period
 
-A new file is started each period. The period is configurable and defaults to a year;
-month, week and day are the alternatives.
-
-I propose to use these filenames, with the stem configurable:
+A new file is started each period. The period is configurable and defaults to a year; month, week and day are the alternatives. The stem is configurable as well:
 
 | Period | File name |
 |---|---|
@@ -61,170 +49,237 @@ I propose to use these filenames, with the stem configurable:
 | week | `notifications-2026-W47.txt` |
 | day | `notifications-2026-11-22.txt` |
 
-Weeks are ISO 8601 weeks. That means the ISO year differs from the calendar year around New Year:
-31 December 2026 falls into `2026-W53` while 1 January 2027 does too.
+Weeks are ISO 8601 weeks, so around New Year the ISO year can differ from the calendar year: 31 December 2026 falls into `2026-W53`, and so does 1 January 2027.
 
-The writer picks the file from the time of writing, so nothing has to "rotate" anything: the first
-record of a new period simply creates a new file. Old files stay where they are until somebody
-deletes them.
+The writer picks the file from the time of writing, so nothing has to "rotate" anything: the first record of a new period simply creates a new file. Old files stay where they are until somebody deletes them.
 
 ### Records
 
-One record per line, written as JSON (`⎕JSON` with `Compact←1`). JSON escapes line breaks, so a
-multi-line body of, say, a crash report still occupies a single line, and the file remains readable
-for a human.
+One record per line, written as JSON (`⎕JSON` with `Compact←1`). JSON escapes line breaks, so a multi-line body of, say, a crash report still occupies a single line, and the file remains readable for a human.
+
+The records are plain JSON, not JSON5. JSON5 allows comments and strings that continue over several lines, so a record could take up more than one line, and Morse, which splits the file at LF, could no longer rely on one record per line. Plain JSON also means any tool or language can read the file.
 
 ```json
 {"type":"published","created":"2026-11-22T14:03:11","subject":"Package was published: aplteam-Foo-1.2.0","body":"…"}
 {"type":"crash","created":"2026-11-22T14:05:40","signature":"DOMAIN ERROR|Foo[6]","attachments":["…/Errors/2026-11-22-140540.html"],"body":"…"}
 ```
 
-* `type` lets Morse's configuration decide who gets what. The application is not involved.
-* The application must specify `type` and `created`.
-* The application may add further fields: Morse passes the records on to the delivery function unchanged.
+* `type` is mandatory. It lets the delivery function decide who gets what; the application is not involved.
+* `created` is added by the writer, in UTC, unless the record has one already.
+* The application may add further fields. Morse passes the record on to the delivery function unchanged.
 
 ### Writing
 
-* `⎕NTIE`, `⎕NAPPEND` with an explicit LF, `⎕NUNTIE`, per record. Not `⎕NPUT`, which writes CRLF on
-  Windows: the bytes on disk should be the same on every platform, because Morse reads by
-  byte offset.
+* `⎕NTIE`, `⎕NAPPEND` with an explicit LF, `⎕NUNTIE`, per record. Not `⎕NPUT`, which writes CRLF on Windows: the bytes on disk should be the same on every platform, because Morse reads by byte offset.
 * UTF-8. Records will contain non-ASCII characters (package names, descriptions).
-* Threads within the application are serialised with a `:Hold`. The file name is computed inside
-  the hold, so records arrive in time order even at the boundary between two periods.
+* Threads within the application are serialised with a `:Hold`. The file name is computed inside the hold, so records arrive in time order even at the boundary between two periods.
 
-### Reading and the cursor
+## Reading
 
-* Morse keeps a cursor in a small state file of its own: the name of the notifications file
-  and the **byte** offset up to which records have been delivered. 
-* Each run reads raw bytes from the cursor to the last LF and decodes the data with `'UTF-8'⎕UCS`.
+### Finding the files
+
+Morse's configuration names the folder and the stem, not the period. Morse lists the files `<stem>-*.txt` in that folder and sorts them by name, which within one kind of period is also their order in time.
+
+A change of period while files exist breaks that order: `notifications-2026-11.txt` sorts before `notifications-2026.txt`. Changing the period is therefore a manual step: let Morse deliver everything, stop it, then change the writer's period.
+
+### The cursor
+
+* Morse keeps a cursor in `cursor.json` in its state folder: the name of the notifications file and the **byte** offset up to which records have been delivered.
+* The cursor is written to a temporary file that is then renamed, so a crash cannot leave half a cursor behind.
+* Each pass reads raw bytes from the cursor to the last LF and decodes them with `'UTF-8'⎕UCS`.
 * An incomplete last line is a record still being written: it is picked up next time.
-* The cursor moves forward only after the delivery function reports success, so delivery is at least
-  once: If Morse dies between delivering and saving, it delivers that record again.
-* When Morse reaches the end of its file and a file for a later period exists, it reads the
-  old file once more, to catch anything appended at the last moment, and then moves on.
+* The cursor moves forward after each record that the delivery function has dealt with, so delivery is at least once: if Morse dies between delivering and saving, it delivers that record again.
+* When Morse reaches the end of its file and a later file exists, it reads the old file once more, to catch anything appended at the last moment, and then moves on to the beginning of the next one.
+* When the cursor's file has gone, because somebody deleted it, Morse carries on with the next file and logs that.
+
+### The first start
+
+Without a cursor, Morse starts at the beginning of the oldest file in the folder and delivers everything. MorseWriter has been writing records in production before Morse existed, and those are meant to be delivered.
+
+To skip history, write `cursor.json` by hand before the first start.
 
 ## The delivery mechanism
 
-1. The code must live in a namespace script `Notifier` 
-1. The script must have at least a function `Run` (convention over configuration) which takes a left and right argument and handles the delivery for a single record.
-1. The script may also have a function `Init`. 
+The delivery code is a namespace script `Notifier.apln` in the folder named by `notifierFolder` in Morse's configuration. That is what makes Morse independent of the delivery channel: email through Postmark, SMS, a TCP message or anything else is a matter of writing a `Notifier`.
 
-That is what makes Morse independent of the delivery channel: email through Postmark, SMS, a TCP message or anything else is a matter of implementing it within that function.
+* The script must have a function `Run` (convention over configuration) that delivers a single record.
+* The script may have a function `Init`.
 
-Loading mechanism:
+Morse reads the file and fixes it in its own parent namespace, `##`: that is `#.Morse.Notifier` in the project and `#.Notifier` in the application. In both, that is the namespace holding Morse's packages, so the Notifier reaches them as `##.HttpCommand` and so on.
 
-The delivery code must be available as a namespace script `Notifier.apln` in the folder `Morse/ToBeLoaded`. It can be brought into the WS with `⎕FIX 'file://...`
+The name `Notifier.Run` comes from outside, so Morse checks it with `⎕ATX` before calling it: it must be a function that takes a left argument and returns a result. If it is not, Morse logs why and does not start.
 
 ### The `Init` function
 
-This is optional. If defined it will be executed at start-up time. The function must accept a right argument: Morse's configuration as a namespace. 
-
-It should not return a result. If it does anyway, the result will be ignored.
-
-May be used to load required code like `HttpCommand`, for example.
+Optional. When it exists, Morse calls it after fixing the Notifier, and again whenever the configuration or `Notifier.apln` has changed (see "Changes on the fly"). Its right argument is the `notifier` section of Morse's configuration as a namespace. A result, if any, is ignored.
 
 ### The `Run` function
 
 ```apl
- (success msg)←config Run record
+ (result msg)←config Run record
 ```
 
 * `record` is the record as a namespace, as `⎕JSON` returns it.
-* `config` is a namespace with the delivery function's own section of Morse's
-  configuration, so that recipients, tokens and the like live there rather than in the application.
-* `success` is a Boolean: 1 when the record was delivered, 0 when it was not, in which case Morse tries again later.
-* `msg` is a character vector saying why delivery failed, for Morse to log. It is always empty
-  when `success` is 1.
+* `config` is the `notifier` section of Morse's configuration as a namespace, so recipients, tokens and the like live there rather than in the application. Morse never looks inside it.
+* `result` is one of:
+  * `1`: the record was delivered.
+  * `0`: a transient failure. Morse keeps the order: it ends the pass here and tries the same record again on the next one.
+  * `¯1`: a permanent failure, one that trying again will not cure. Morse logs it, appends it to `failed.txt` in its state folder and carries on with the next record.
+* `msg` says why delivery failed, for Morse to log. It is empty when `result` is 1.
 
-### Open
+An error inside `Run` is trapped (specific error numbers, and the trap can be switched off for debugging) and treated as `0`.
 
-* What happens to a record that keeps failing: does Morse stop there and keep the order, or
-  skip it after *n* attempts and record that somewhere?
+`failed.txt` holds one line of JSON per record that failed permanently: the record, the time and `Run`'s message.
+
+## Configuration
+
+Morse's configuration is a JSON5 file, read with `FilesAndDirs.NGET` and `⎕JSON⍠'Dialect' 'JSON5'`. People write it by hand, so comments and trailing commas help, and it matches the other configuration files around Tatin and Cider. Its name is passed on the command line.
+
+```json5
+{
+  folder: "/notifications",        // where the notifications files are
+  stem: "notifications",
+  stateFolder: "/state",           // cursor, heartbeat, log, failed.txt
+  notifierFolder: "/app",          // holds Notifier.apln
+  interval: 60,                    // seconds between two passes
+  stuckAfter: 3600,                // seconds after which a record counts as stuck
+  pingUrl: "",                     // dead man's switch; empty means no ping
+  reloadWS: 1,                     // reload the workspace when it changes on disk
+  notifier: { … },                 // passed to Init and Run unchanged
+}
+```
+
+`FilesAndDirs.NGET` rather than `⎕NGET`, because it tries again when the file is locked for a moment, for example by an editor that is saving it.
 
 ## Running Morse
 
-### Morse is a loop
+### The loop
 
-Morse runs permanently: it delivers whatever has not been delivered yet, waits a minute
-with `⎕DL 60` and starts again. Whatever starts it is responsible for restarting it when it dies.
+Morse runs permanently. Each pass:
 
-On every pass it also touches a **heartbeat file** on its own state volume or folder. Its age answers
-the question who notices that Morse has stopped: a heartbeat older than a few minutes means
-the loop is no longer running, whatever the reason.
+1. checks whether the configuration, `Notifier.apln` or the workspace has changed (see "Changes on the fly");
+2. delivers whatever has not been delivered yet, until the end of the files or a `0` from `Run`;
+3. touches the file `heartbeat` in its state folder;
+4. pings `pingUrl`, unless a record has been stuck for longer than `stuckAfter`;
+5. waits `interval` seconds.
+
+### Changes on the fly
+
+At the start of every pass Morse looks for changes, the way the Tatin server does with its INI file and its workspace:
+
+* When the timestamp of the configuration file or of `Notifier.apln` has changed, Morse reads the configuration again, fixes the Notifier again, repeats the `⎕ATX` check and calls `Init` again.
+* When such a reload fails (a half-saved configuration that `⎕JSON` rejects, a Notifier that does not fix, a `Run` that fails the check), Morse carries on with what it has, logs the failure once and tries again only when the timestamp changes again.
+* `folder`, `stem` and `stateFolder` take effect only after a restart: a change to them would make the cursor meaningless or lose it. Morse logs that such a change is waiting for a restart. Everything else takes effect straight away.
+* When the build ID of the workspace on disk differs from the one it had at start-up and `reloadWS` is 1, Morse does a `⎕LOAD ⎕WSID`. That happens only between passes; the cursor is saved after every record, so nothing is lost or delivered twice.
+
+At start-up there is nothing to fall back on: a configuration or a Notifier that cannot be used ends Morse with a non-zero exit code.
+
+### When Morse itself fails
+
+Morse writes its log with the APLTree `Logger` package into its state folder. One trap at the top logs any error that nobody else dealt with and ends Morse with a non-zero exit code; Docker then restarts it. Morse does not use HandleError: it could not deliver its own crash report anyway.
+
+### Who notices
+
+Morse cannot report through itself that delivery is broken, so two other things watch it.
+
+A Docker healthcheck fails when `heartbeat` is older than a few minutes, so a loop that hangs marks the container as unhealthy.
+
+An external dead man's switch (healthchecks.io or similar) expects a ping from every pass and sends a message through its own channel when the pings stop. Morse does not ping while a record is stuck, so the same alarm goes off for a dead Morse, a dead host, a Postmark outage and a wrong token.
+
+### Building
+
+`Admin.Make` builds `Dist/Morse.dws`, reorganised the way Plodder's is: the code from `#.Morse.Morse` becomes `#.Morse`, the packages go into `#`, and `Admin` and `TestCases` are not part of it. `⎕LX` starts the loop. The minimum version of Dyalog is 18.2, the version in Tatin's image.
+
+Morse's dependencies are HttpCommand, FilesAndDirs, Logger and APLTreeUtils2. MorseWriter and Tester2 are development dependencies.
 
 ### With Docker: a container of its own
 
 The following is discussed with a Tatin server as an example.
 
-The Tatin server runs in a Docker container. Morse gets a container of its own rather than
-running inside the application's container or on the host.
+The Tatin server runs in a Docker container. Morse gets a container of its own rather than running inside the application's container or on the host:
 
-```yaml
-services:
-  tatin:
-    volumes:
-      - notifications:/notifications          # the writer appends here
-  morse:
-    restart: unless-stopped
-    volumes:
-      - notifications:/notifications:ro       # read-only: Morse never writes to it
-      - morse-state:/state                    # cursor, heartbeat and Morse's own log
-    secrets: [postmark_token]
-    healthcheck: …                            # fails when the heartbeat file is too old
-volumes:
-  notifications:
-  morse-state:
+* **The notifications are delivered when the application is down.** When the Tatin server crashes and HandleError ends in `⎕OFF`, its container stops. Morse in the same container would stop with it, and a server caught in a crash loop would never get its crash reports delivered when it matters most.
+* **One process per container** is what Docker is built around. Two processes in one container need a supervisor, and Docker's restart policy would watch only one of them.
+* **Secrets stay out of the application's container.** The Postmark token, or whatever the Notifier needs, lives in Morse's state folder only. The application, which faces the internet, never sees it.
+* **The read-only mount enforces the design.** That Morse only reads the notifications files is guaranteed by the operating system. The cursor lives in Morse's own folder.
+* **Docker does the restarting.** A restart policy brings a dead loop back.
+* **Other applications can use Morse**, or a Morse of their own, by mounting their notifications folder.
+
+Morse follows the practice of the Tatin server: an image of its own, built from a copy of Tatin's Dockerfile with an entrypoint that starts `Morse.dws`, and a script that creates the container with bind mounts. Roughly, with the host paths still to be decided:
+
+```bash
+docker create --name morse --user 1001 \
+  --mount type=bind,source=/var/morse/app,target=/app \
+  --mount type=bind,source=/var/morse/state,target=/state \
+  --mount type=bind,source=<Tatin's notifications folder>,target=/notifications,readonly \
+  --mount type=bind,source=<Tatin's error folder>,target=<the same path as in Tatin's container>,readonly \
+  --health-cmd 'test -n "$(find /state/heartbeat -mmin -5)"' \
+  --log-driver local morse/v1
+docker update --restart always morse
 ```
 
-* **The notifications are delivered when the application is down.** When the Tatin server crashes
-  and HandleError ends in `⎕OFF`, its container stops. Morse in the same container would stop
-  with it, and a server caught in a crash loop would never get its crash reports delivered when it matters most.
-* **One process per container** is what Docker is built around. Two processes in one container need
-  a supervisor, and Docker's restart policy would watch only one of them.
-* **Secrets stay out of the application's container.** The Postmark token, or whatever the delivery
-  function needs, is a Docker secret of the Morse container only. The application, which faces the
-  internet, never sees it.
-* **The read-only mount enforces the design.** That Morse only reads the notifications file
-  is guaranteed by the operating system. The cursor lives on Morse's own volume.
-* **Docker does the watching.** `restart: unless-stopped` brings a dead loop back, and a healthcheck
-  on the age of the heartbeat file marks the container as unhealthy when the loop hangs.
-* **Other applications can use Morse**, or one of their own, by mounting a
-  notifications volume.
+* `/app` holds `Morse.dws`, the configuration and `Notifier.apln`.
+* `/state` holds the cursor, the heartbeat, the log, `failed.txt` and the Postmark token (mode 600).
+* Tatin's error folder is mounted at the same path it has in Tatin's container, so the paths in a crash record's `attachments` work unchanged.
 
-Both containers run on the same Linux kernel, and a named volume is an ordinary directory on the
-host's file system: the situation covered by the check on sharing a file below, not a network share.
+Both containers run on the same Linux kernel, and a bind mount is an ordinary directory on the host's file system, not a network share.
 
 ### To be checked on the server
 
-* **File ownership.** The application's container writes the notifications file as its own user;
-  Morse's container must be able to read it. Running both images with the same UID is the
-  simplest way; otherwise the writer has to create the file with group read permission.
-* **Time zone.** Containers run on UTC unless told otherwise, which suits the proposal to use UTC for
-  `created` and the period boundaries. Both containers must agree, or a record written just after
-  midnight lands in a different period file from the one Morse expects.
+* **File ownership.** Both containers run as user 1001, so Morse can read what the writer creates. Should that ever change, the writer has to create the files with group read permission.
+* **Time zone.** Containers run on UTC unless told otherwise, which suits `created` and the period boundaries being in UTC.
+
+## The Postmark Notifier
+
+The repository holds a Notifier that sends email through Postmark's HTTP API, in `Notifiers/Postmark/`. The interface to Postmark is described in "Postmark: plan, 2026-11-25". It uses `##.HttpCommand`, a dependency of Morse.
+
+Its section of Morse's configuration:
+
+```json5
+notifier: {
+  tokenFile: "/state/postmark-token",
+  from: "notifications@tatin.dev",
+  messageStream: "outbound",
+  routes: {
+    crash:     { to: ["…"], cc: ["…"] },
+    published: { to: ["…"] },          // the gatekeeper
+    deleted:   { to: ["…"] },
+    "*":       { to: ["…"] },          // any other type
+  },
+}
+```
+
+The mail is built from the record:
+
+* `Subject` is `record.subject`, or the type when there is no subject.
+* `TextBody` is `record.body`, followed by every other field of the record as `name: value`.
+* The files named in `attachments` are attached.
+
+Postmark's answers map onto `Run`'s result:
+
+| Answer | Result | Meaning |
+|---|---|---|
+| HTTP 200, `ErrorCode` 0 | `1` | delivered |
+| HTTP 422 | `¯1` | invalid data, bad address, inactive recipient: trying again will not help |
+| HTTP 401 | `0` | wrong token: a configuration fault; the record waits, gets stuck, and the pings stop |
+| HTTP 429, 5xx, no connection | `0` | transient |
+| A type with neither a route nor `"*"` | `¯1` | the message names the type |
+
+The test cases call Postmark with the token `POSTMARK_API_TEST`, which according to Postmark's documentation sends nothing. What that token checks and what it does not must be confirmed before the tests rely on it. These tests need a network connection and can be skipped when there is none.
 
 ## Misc
 
 ### Flood control
 
-A recurring crash produces a stream of near-identical records. Therefore, throttling them is essential but left to the application.
+A recurring crash produces a stream of near-identical records. Throttling them is essential, but it is left to the application.
 
 ### Time zone
 
-`created` and of the period boundaries are in UTC to avoid the daylight-saving switch.
-
-### Configuration format
-
-Morse's configuration is a JSON file."
-
+`created` and the period boundaries are in UTC, which avoids the daylight-saving switch.
 
 ## Tatin as the first user
 
-Tatin's three notifications move from `Server.Emails` to the writer:
+Tatin already writes its notifications with MorseWriter: `NotifyCrash`, `NotifyMaintenanceCrash`, `NotifyPublished` and `NotifyDeleted` call `WriteNotification`, which takes its parameters from the `[NOTIFICATIONS]` section of the INI file. What remains:
 
-* `SendCrashMail`, called by `HandleError`, writes a `crash` record. It can name this crash's own HTML
-  report.
-* `NotifyGatekeeper` and `DeletePackages` write `published` and `deleted` records. Neither needs a
-  thread any more.
-* The SMTP settings and the password leave the `[EMAIL]` section of Tatin's INI file.
-
+* The recipients in the `[EMAIL]` section (`To`, `CC`, `gatekeeper`) move to the `routes` of Morse's configuration. The SMTP settings and the password leave Tatin's INI file.
+* The notifications folder and the error folder get bind mounts that Morse's container can share read-only.

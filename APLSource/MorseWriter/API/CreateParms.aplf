@@ -1,2 +1,1 @@
- r←CreateParms folder
- r←##.CreateParms folder
+CreateParms←{##.CreateParms ⍵}
