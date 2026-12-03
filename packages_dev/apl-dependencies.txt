@@ -2,3 +2,4 @@ aplteam-Tester2-5.0.0
 aplteam-CodeCoverage-1.0.0
 aplteam-CommTools-3.2.0
 aplteam-FilesAndDirs-7.1.1
+aplteam-MorseWriter-0.1.0

@@ -1,6 +1,7 @@
 {
   packageID: [
     "aplteam-Tester2-5.0.0",
+    "aplteam-MorseWriter-0.1.0",
     "aplteam-FilesAndDirs-7.1.1",
     "aplteam-CommTools-3.2.0",
     "aplteam-CodeCoverage-1.0.0",
@@ -13,11 +14,13 @@
     1,
     1,
     1,
+    1,
     0,
     0,
     0,
   ],
   url: [
+    "https://tatin.dev/",
     "https://tatin.dev/",
     "https://tatin.dev/",
     "https://tatin.dev/",
