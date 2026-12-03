@@ -1,0 +1,3 @@
+ r←IsNonEmptyText y
+⍝ Returns 1 when `y` is a simple character vector that is not empty.
+ r←(1=⍴⍴y)∧(0<≢y)∧A.IsChar y

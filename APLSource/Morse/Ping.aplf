@@ -1,0 +1,20 @@
+ {r}←Ping state;url;answer;qdmx
+⍝ Pings the dead man's switch `pingUrl`, unless it is empty or a record is stuck: when the pings stop, the service
+⍝ behind it tells somebody through its own channel.\\
+⍝ Returns 1 when a ping was sent and answered with HTTP 200. A failed ping is logged and otherwise ignored.
+ r←0
+ url←state.parms.pingUrl
+ :If 0=≢url
+ :OrIf IsStuck state
+     :Return
+ :EndIf
+ :Trap TrapErrors state.parms
+     answer←H.Get url
+     r←(0=answer.rc)∧200=answer.HttpStatus
+     :If ~r
+         state LogError'Ping failed: rc=',(⍕answer.rc),', HTTP status ',(⍕answer.HttpStatus),' ',⍕answer.msg
+     :EndIf
+ :Else
+     qdmx←⎕DMX
+     state LogError'Ping failed: ',qdmx.EM,(0<≢qdmx.Message)/': ',qdmx.Message
+ :EndTrap

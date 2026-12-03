@@ -1,0 +1,5 @@
+ {r}←TouchHeartbeat state
+⍝ Writes the current time (UTC) into the file `heartbeat` in the state folder.
+⍝ A healthcheck looks at the age of the file: an old one means that the loop has stopped.
+ r←state.parms.stateFolder FullFilename'heartbeat'
+ UtcTimestamp F.NPUT r 1

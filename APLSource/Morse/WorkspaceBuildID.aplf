@@ -1,0 +1,8 @@
+ r←WorkspaceBuildID
+⍝ Returns the build ID of the workspace file Morse was loaded from, or '' when there is none:
+⍝ in the project, the workspace was never saved.
+ r←''
+ :If 'CLEAR WS'≢⎕WSID
+ :AndIf ⎕NEXISTS ⎕WSID
+     r←2 ⎕NQ #'GetBuildID'⎕WSID
+ :EndIf

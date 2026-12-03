@@ -1,0 +1,19 @@
+ R←Test_Pass_008(stopFlag batchFlag);⎕TRAP;state;notifications;rc;folder
+⍝ Run does the passes asked for and returns 0, and returns 1 when the configuration cannot be used.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ (state notifications)←∆Setup'Test_Pass_008'
+ (notifications,'/notifications-2026.txt')∆Line'First' 'ok'
+ state.log←⍬                                                ⍝ Closes the log file: Run opens its own
+ rc←1 ##.Morse.Run state.configFilename
+ →T.PassesIf 0=rc
+ →T.PassesIf(,⊂'First')≡##.Notifier.delivered
+ →T.PassesIf ⎕NEXISTS state.parms.stateFolder,'/heartbeat'
+
+ folder←∆Folder'Test_Pass_008b'
+ (⊂'{}')⎕NPUT(folder,'/morse.json5')1
+ rc←1 ##.Morse.Run folder,'/morse.json5'
+ →T.PassesIf 1=rc
+
+ R←T._OK

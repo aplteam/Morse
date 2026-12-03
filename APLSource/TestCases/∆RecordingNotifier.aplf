@@ -1,0 +1,18 @@
+ r←∆RecordingNotifier
+⍝ Returns the source of a Notifier that collects the subjects of the records it delivers in `delivered`.
+⍝ `record.mode` decides: "later" fails for now unless `allow` is 1, "never" gives up, anything else is delivered.
+ r←⊂':Namespace Notifier'
+ r,←⊂'delivered←0⍴⊂'''''
+ r,←⊂'allow←0'
+ r,←⊂'∇ r←config Run record'
+ r,←⊂':If ''later''≡record.mode'
+ r,←⊂':AndIf ~allow'
+ r,←⊂'r←0 ''Busy'''
+ r,←⊂':ElseIf ''never''≡record.mode'
+ r,←⊂'r←¯1 ''No such address'''
+ r,←⊂':Else'
+ r,←⊂'delivered,←⊂record.subject'
+ r,←⊂'r←1 '''''
+ r,←⊂':EndIf'
+ r,←⊂'∇'
+ r,←⊂':EndNamespace'

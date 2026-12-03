@@ -1,0 +1,11 @@
+ r←DescribeLine bytes;record;msg
+⍝ Returns a short description of the record in `bytes` for the log: its type and, if it has one, its subject.
+ r←''
+ (record msg)←ParseRecord bytes
+ :If ⍬≢record
+ :AndIf 0≠record.⎕NC'type'
+     r←' (',(⍕record.type),')'
+     :If 0≠record.⎕NC'subject'
+         r,←' ',⍕record.subject
+     :EndIf
+ :EndIf

@@ -1,0 +1,3 @@
+ {r}←filename ∆Line(subject mode)
+⍝ Appends a record with `subject` and `mode` to the notifications file `filename`, as MorseWriter would.
+ r←filename ∆AppendBytes'UTF-8'⎕UCS'{"type":"published","subject":"',subject,'","mode":"',mode,'"}',⎕UCS 10

@@ -1,0 +1,7 @@
+ r←IsPositiveNumber y
+⍝ Returns 1 when `y` is a single number greater than 0.
+ r←0
+ :If 1=≢,y
+ :AndIf 0=⊃1↑0⍴y
+     r←0<⊃y
+ :EndIf

@@ -1,0 +1,5 @@
+ Start
+⍝ Starts Morse from `⎕LX` in the built workspace and ends the interpreter with Morse's exit code.
+⍝ The name of the configuration file comes from MORSE_CONFIG, given on the command line (MORSE_CONFIG=/app/morse.json5)
+⍝ or as an environment variable.
+ ⎕OFF Run GetConfigFilename

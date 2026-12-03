@@ -1,0 +1,47 @@
+ {r}←CheckForChanges state;at;parms;msg;ref;name;changed
+⍝ Picks up a changed configuration, `Notifier.apln` or workspace; see "Changes on the fly" in docs/design.md.\\
+⍝ A changed configuration or Notifier is read and checked, and the Notifier is fixed and initialised again.
+⍝ When that fails, Morse logs it once and carries on with what it has; it tries again only when the file changes again.
+⍝ `folder`, `stem` and `stateFolder` take effect only after a restart.\\
+⍝ A changed workspace is loaded when `reloadWS` is 1.
+ r←⍬
+ at←ModifiedAt state.configFilename
+ :If at≢state.configAt
+     state.configAt←at
+     (parms msg)←ReadConfig state.configFilename
+     :If 0<≢msg
+         state LogError'Configuration changed but not used: ',msg
+     :Else
+         changed←(parms⍎¨RestartKeys)≢¨state.parms⍎¨RestartKeys
+         :For name :In changed/RestartKeys
+             state Log'"',name,'" changed in the configuration: takes effect after a restart'
+             ⍎'parms.',name,'←state.parms.',name
+         :EndFor
+         (ref msg)←(parms state.parms)LoadNotifier state.notifierFilename
+         state.notifierAt←ModifiedAt state.notifierFilename
+         :If 0<≢msg
+             state LogError'Configuration changed but not used, because the Notifier failed: ',msg
+         :Else
+             state.parms←parms
+             state.notifier←ref
+             state Log'Configuration read again; Notifier initialised again'
+         :EndIf
+     :EndIf
+ :EndIf
+ at←ModifiedAt state.notifierFilename
+ :If at≢state.notifierAt
+     state.notifierAt←at
+     (ref msg)←(state.parms state.parms)LoadNotifier state.notifierFilename
+     :If 0<≢msg
+         state LogError'Notifier.apln changed but not used: ',msg
+     :Else
+         state.notifier←ref
+         state Log'Notifier.apln loaded again'
+     :EndIf
+ :EndIf
+ :If state.parms.reloadWS
+ :AndIf 0<≢state.buildID
+ :AndIf state.buildID≢WorkspaceBuildID
+     state Log'The workspace has changed on disk: loading it again'
+     ⎕LOAD ⎕WSID
+ :EndIf

@@ -1,0 +1,17 @@
+ R←Test_Pass_005(stopFlag batchFlag);⎕TRAP;state;notifications
+⍝ Without files there is nothing to do and no cursor; a file deleted under the cursor is skipped.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ (state notifications)←∆Setup'Test_Pass_005'
+ →T.PassesIf 0 0 0≡##.Morse.Pass state
+ →T.PassesIf ⍬≡##.Morse.ReadCursor state.parms.stateFolder
+
+ (notifications,'/notifications-2026-01.txt')∆Line'First' 'ok'
+ →T.PassesIf 1 0 0≡##.Morse.Pass state
+ ⎕NDELETE notifications,'/notifications-2026-01.txt'
+ (notifications,'/notifications-2026-02.txt')∆Line'Second' 'ok'
+ →T.PassesIf 1 0 0≡##.Morse.Pass state
+ →T.PassesIf'First' 'Second'≡state.notifier.delivered
+
+ R←T._OK

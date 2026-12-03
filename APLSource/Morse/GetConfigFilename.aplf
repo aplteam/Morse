@@ -1,0 +1,3 @@
+ r←GetConfigFilename
+⍝ Returns the value of MORSE_CONFIG, from the command line or the environment, or '' when there is none.
+ r←2 ⎕NQ'.' 'GetEnvironment' 'MORSE_CONFIG'

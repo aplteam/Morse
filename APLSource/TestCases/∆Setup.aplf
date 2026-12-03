@@ -1,0 +1,12 @@
+ (state notifications)←∆Setup name;parms;folder
+⍝ Prepares a test of the loop: folders, a configuration file, the standard Notifier, and the state.
+⍝ Returns the state and the notifications folder.
+ folder←FilesAndDirs.EnforceSlash ∆Folder name
+ notifications←folder,'/notifications'
+ 3 ⎕MKDIR notifications
+ 3 ⎕MKDIR folder,'/state'
+ folder ∆Notifier ∆RecordingNotifier
+ (⊂'{folder:"',notifications,'",stateFolder:"',folder,'/state",notifierFolder:"',folder,'",interval:1}')⎕NPUT(folder,'/morse.json5')1
+ parms←⊃##.Morse.ReadConfig folder,'/morse.json5'
+ state←##.Morse.CreateState parms(folder,'/morse.json5')
+ state.notifier←⊃parms ##.Morse.LoadNotifier state.notifierFilename

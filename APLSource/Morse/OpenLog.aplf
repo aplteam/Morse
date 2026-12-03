@@ -1,0 +1,7 @@
+ log←OpenLog stateFolder;p
+⍝ Returns a Logger instance that writes into `stateFolder`, one file per day named Morse_yyyymmdd.log.
+ p←L.CreateParms
+ p.path←stateFolder
+ p.filenamePrefix←'Morse'
+ p.encoding←'UTF8'
+ log←⎕NEW L(,⊂p)

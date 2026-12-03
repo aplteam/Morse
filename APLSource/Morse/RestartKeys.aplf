@@ -1,0 +1,4 @@
+ r←RestartKeys
+⍝ Returns the configuration entries that take effect only after a restart: a change to them would make the cursor
+⍝ meaningless or lose it.
+ r←'folder' 'stem' 'stateFolder'

@@ -1,0 +1,15 @@
+ {r}←state NoteFailure(file offset msg)
+⍝ Notes that the record at `offset` in `file` failed for now with `msg`.
+⍝ The first failure of a record starts the clock for `stuckAfter`. A failure is logged only when its message differs
+⍝ from the last one logged for the same record, so a record that keeps failing does not fill the log.
+ r←⍬
+ :If state.stuckAt≢file offset
+     state.stuckAt←file offset
+     state.stuckSince←Now
+     state.stuckReported←0
+     state.lastMsg←''
+ :EndIf
+ :If msg≢state.lastMsg
+     state.lastMsg←msg
+     state LogError'Not delivered, trying again on the next pass: ',file,' at ',(⍕offset),': ',msg
+ :EndIf

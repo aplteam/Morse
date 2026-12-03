@@ -1,0 +1,23 @@
+ state←CreateState(parms configFilename)
+⍝ Returns the state Morse carries from one pass to the next:
+⍝ * `parms`: the parameters in force, from `configFilename`
+⍝ * `notifier`: a reference to the Notifier, ⍬ until it is loaded
+⍝ * `configAt`, `notifierAt`, `buildID`: what the configuration, `Notifier.apln` and the workspace looked like when
+⍝   they were last read, to notice changes
+⍝ * `stuckAt`, `stuckSince`, `stuckReported`: which record keeps failing (file and offset), since when, and whether
+⍝   that has been logged as stuck
+⍝ * `lastMsg`: the last failure logged for that record, so that it is not logged again on every pass
+⍝ * `log`: the Logger instance
+ state←⎕NS''
+ state.parms←parms
+ state.configFilename←configFilename
+ state.notifierFilename←parms.notifierFolder FullFilename'Notifier.apln'
+ state.notifier←⍬
+ state.configAt←ModifiedAt configFilename
+ state.notifierAt←ModifiedAt state.notifierFilename
+ state.buildID←WorkspaceBuildID
+ state.stuckAt←⍬
+ state.stuckSince←⍬
+ state.stuckReported←0
+ state.lastMsg←''
+ state.log←OpenLog parms.stateFolder

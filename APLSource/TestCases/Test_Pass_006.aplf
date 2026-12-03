@@ -1,0 +1,19 @@
+ R←Test_Pass_006(stopFlag batchFlag);⎕TRAP;state;notifications;filename
+⍝ A record that keeps failing for longer than stuckAfter counts as stuck, which stops the ping, until it is delivered.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ (state notifications)←∆Setup'Test_Pass_006'
+ state.parms.stuckAfter←0.001
+ state.parms.pingUrl←'http://localhost:1/'                  ⍝ Never asked: the ping stops while a record is stuck
+ filename←notifications,'/notifications-2026.txt'
+ filename ∆Line'First' 'later'
+ →T.PassesIf 0 0 1≡##.Morse.DeliverPending state
+ ⎕DL 0.01
+ →T.PassesIf ##.Morse.IsStuck state
+ →T.PassesIf 0=##.Morse.Ping state
+ state.notifier.allow←1
+ →T.PassesIf 1 0 0≡##.Morse.DeliverPending state
+ →T.PassesIf~##.Morse.IsStuck state
+
+ R←T._OK

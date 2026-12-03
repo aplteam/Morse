@@ -1,0 +1,3 @@
+ r←ConfigKeys
+⍝ Returns the names a configuration file may define; see `CreateParms`.
+ r←'folder' 'stem' 'stateFolder' 'notifierFolder' 'interval' 'stuckAfter' 'pingUrl' 'reloadWS' 'debug' 'notifier'

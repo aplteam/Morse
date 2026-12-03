@@ -1,0 +1,12 @@
+ {r}←ClearFailure state
+⍝ Forgets about a record that failed: it has been dealt with now.
+ r←⍬
+ :If ⍬≢state.stuckAt
+     :If state.stuckReported
+         state Log'No longer stuck: ',(⊃state.stuckAt),' at ',⍕2⊃state.stuckAt
+     :EndIf
+     state.stuckAt←⍬
+     state.stuckSince←⍬
+     state.stuckReported←0
+     state.lastMsg←''
+ :EndIf

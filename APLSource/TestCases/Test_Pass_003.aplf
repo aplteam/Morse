@@ -1,0 +1,23 @@
+ R←Test_Pass_003(stopFlag batchFlag);⎕TRAP;state;notifications;filename;cursor
+⍝ A record that fails for now ends the pass and is tried again on the next one; nothing behind it is delivered before it.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ (state notifications)←∆Setup'Test_Pass_003'
+ filename←notifications,'/notifications-2026.txt'
+ filename ∆Line'First' 'ok'
+ filename ∆Line'Second' 'later'
+ filename ∆Line'Third' 'ok'
+ →T.PassesIf 1 0 1≡##.Morse.Pass state
+ →T.PassesIf 0 0 1≡##.Morse.Pass state
+ →T.PassesIf(,⊂'First')≡state.notifier.delivered
+ cursor←##.Morse.ReadCursor state.parms.stateFolder
+ →T.PassesIf cursor.offset=⊃⌽state.stuckAt
+ →T.PassesIf 0<≢state.stuckSince
+
+ state.notifier.allow←1
+ →T.PassesIf 2 0 0≡##.Morse.Pass state
+ →T.PassesIf'First' 'Second' 'Third'≡state.notifier.delivered
+ →T.PassesIf ⍬≡state.stuckAt
+
+ R←T._OK

@@ -1,0 +1,33 @@
+ R←Test_Pass_007(stopFlag batchFlag);⎕TRAP;state;notifications;folder;config;old
+⍝ A changed configuration is used and Init runs again, a broken one is not, and a new folder waits for a restart.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ (state notifications)←∆Setup'Test_Pass_007'
+ folder←⊃1 ⎕NPARTS state.configFilename
+ config←'{folder:"',notifications,'",stateFolder:"',state.parms.stateFolder,'",notifierFolder:"',folder,'",interval:7}'
+ (⊂config)⎕NPUT state.configFilename 1
+ state.configAt←⍬                                           ⍝ As if the file had changed
+ ##.Morse.CheckForChanges state
+ →T.PassesIf 7=state.parms.interval
+
+ (⊂'{folder:')⎕NPUT state.configFilename 1
+ state.configAt←⍬
+ ##.Morse.CheckForChanges state
+ →T.PassesIf 7=state.parms.interval
+
+ config←'{folder:"/elsewhere",stateFolder:"',state.parms.stateFolder,'",notifierFolder:"',folder,'",interval:8}'
+ (⊂config)⎕NPUT state.configFilename 1
+ state.configAt←⍬
+ ##.Morse.CheckForChanges state
+ →T.PassesIf 8=state.parms.interval
+ →T.PassesIf notifications≡state.parms.folder
+
+ old←state.notifier
+ folder ∆Notifier':Namespace Notifier' '∇ r←Run record' 'r←1 ''''' '∇' ':EndNamespace'
+ state.notifierAt←⍬
+ ##.Morse.CheckForChanges state
+ →T.PassesIf old≡state.notifier                              ⍝ Still the old one
+ →T.PassesIf 2=11 ##.Notifier.⎕ATX'Run'
+
+ R←T._OK

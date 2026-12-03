@@ -1,0 +1,23 @@
+ R←Test_Pass_002(stopFlag batchFlag);⎕TRAP;state;notifications;result;cursor
+⍝ A pass delivers the records of all files in order, moves the cursor to the end and writes the heartbeat.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ (state notifications)←∆Setup'Test_Pass_002'
+ (notifications,'/notifications-2026-02.txt')∆Line'Third' 'ok'
+ (notifications,'/notifications-2026-01.txt')∆Line'First' 'ok'
+ (notifications,'/notifications-2026-01.txt')∆Line'Second' 'ok'
+ result←##.Morse.Pass state
+ →T.PassesIf 3 0 0≡result
+ →T.PassesIf'First' 'Second' 'Third'≡state.notifier.delivered
+ cursor←##.Morse.ReadCursor state.parms.stateFolder
+ →T.PassesIf'notifications-2026-02.txt'≡cursor.file
+ →T.PassesIf cursor.offset=2 ⎕NINFO notifications,'/notifications-2026-02.txt'
+ →T.PassesIf ⎕NEXISTS state.parms.stateFolder,'/heartbeat'
+
+ →T.PassesIf 0 0 0≡##.Morse.Pass state                    ⍝ Nothing new
+ (notifications,'/notifications-2026-02.txt')∆Line'Fourth' 'ok'
+ →T.PassesIf 1 0 0≡##.Morse.Pass state
+ →T.PassesIf'Fourth'≡⊃⌽state.notifier.delivered
+
+ R←T._OK

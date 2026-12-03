@@ -1,0 +1,3 @@
+ {r}←state Log msg
+⍝ Writes `msg` to Morse's log.
+ r←state.log.Log msg

@@ -1,0 +1,32 @@
+ R←Test_Pass_001(stopFlag batchFlag);⎕TRAP;folder;filename;parms;msg
+⍝ ReadConfig overrides the defaults with a JSON5 file, and rejects unknown entries and entries that make no sense.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ folder←∆Folder'Test_Pass_001'
+ filename←folder,'/morse.json5'
+ (⊂'// A comment' '{' 'folder: "/notifications",' 'stateFolder: "/state",' 'notifierFolder: "/app",' 'interval: 30,' 'notifier: { to: ["a@b.c"] },' '}')⎕NPUT filename 1
+ (parms msg)←##.Morse.ReadConfig filename
+ →T.PassesIf''≡msg
+ →T.PassesIf'/notifications' 'notifications' 30 3600≡parms.(folder stem interval stuckAfter)
+ →T.PassesIf(,⊂'a@b.c')≡parms.notifier.to
+
+ (⊂'{folder:"/n",stateFolder:"/s",notifierFolder:"/a",intervall:30}')⎕NPUT filename 1
+ (parms msg)←##.Morse.ReadConfig filename
+ →T.PassesIf ⍬≡parms
+ →T.PassesIf'Unknown entries in '≡19↑msg
+
+ (⊂'{folder:"/n",stateFolder:"/s",notifierFolder:"/a",interval:0}')⎕NPUT filename 1
+ (parms msg)←##.Morse.ReadConfig filename
+ →T.PassesIf ⍬≡parms
+ →T.PassesIf'"interval" must be a number greater than 0'≡msg
+
+ (⊂'{stateFolder:"/s",notifierFolder:"/a"}')⎕NPUT filename 1
+ (parms msg)←##.Morse.ReadConfig filename
+ →T.PassesIf'"folder" must be a character vector that is not empty'≡msg
+
+ (⊂'{folder:"/n",')⎕NPUT filename 1
+ (parms msg)←##.Morse.ReadConfig filename
+ →T.PassesIf'Cannot read the configuration'≡29↑msg
+
+ R←T._OK

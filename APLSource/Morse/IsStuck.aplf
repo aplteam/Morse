@@ -1,0 +1,10 @@
+ r←IsStuck state
+⍝ Returns 1 when a record has been failing for longer than `stuckAfter` seconds; logs it the first time.
+ r←0
+ :If ⍬≢state.stuckSince
+     r←state.parms.stuckAfter<Now-state.stuckSince
+     :If r∧~state.stuckReported
+         state.stuckReported←1
+         state LogError'Stuck: ',(⊃state.stuckAt),' at ',(⍕2⊃state.stuckAt),' has been failing for more than ',(⍕state.parms.stuckAfter),' seconds; no more pings'
+     :EndIf
+ :EndIf

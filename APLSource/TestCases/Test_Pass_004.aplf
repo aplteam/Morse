@@ -1,0 +1,16 @@
+ R←Test_Pass_004(stopFlag batchFlag);⎕TRAP;state;notifications;filename;lines
+⍝ A record the Notifier gives up on goes to failed.txt, and the pass carries on with the next one.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ (state notifications)←∆Setup'Test_Pass_004'
+ filename←notifications,'/notifications-2026.txt'
+ filename ∆Line'First' 'never'
+ filename ∆Line'Second' 'ok'
+ →T.PassesIf 1 1 0≡##.Morse.Pass state
+ →T.PassesIf(,⊂'Second')≡state.notifier.delivered
+ lines←⊃⎕NGET(state.parms.stateFolder,'/failed.txt')1
+ →T.PassesIf 1=≢lines
+ →T.PassesIf'First'≡(⎕JSON⊃lines).record.subject
+
+ R←T._OK

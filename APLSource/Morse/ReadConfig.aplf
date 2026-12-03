@@ -1,0 +1,32 @@
+ (parms msg)←ReadConfig filename;config;names;unknown;name;qdmx
+⍝ Reads the JSON5 configuration file `filename` and returns Morse's parameters: the defaults from `CreateParms`
+⍝ overridden by the file, and an empty message.\\
+⍝ When the file cannot be read, is not valid JSON5, has entries Morse does not know (a typo, most likely), or does
+⍝ not make sense, `parms` is ⍬ and `msg` says why.
+ parms←⍬
+ msg←''
+ :Trap 11 19 22
+     config←⎕JSON⍠('Dialect' 'JSON5')⊢⊃F.NGET filename
+ :Else
+     qdmx←⎕DMX
+     msg←'Cannot read the configuration ',filename,': ',qdmx.EM,(0<≢qdmx.Message)/': ',qdmx.Message
+     :Return
+ :EndTrap
+ :If 9≠⎕NC'config'
+     msg←'The configuration ',filename,' must be a JSON object'
+     :Return
+ :EndIf
+ names←config.⎕NL ¯2 ¯9
+ unknown←names~ConfigKeys
+ :If 0<≢unknown
+     msg←'Unknown entries in ',filename,': ',¯2↓⊃,/unknown,¨⊂', '
+     :Return
+ :EndIf
+ parms←CreateParms
+ :For name :In names
+     ⍎'parms.',name,'←config.',name
+ :EndFor
+ msg←CheckParms parms
+ :If 0<≢msg
+     parms←⍬
+ :EndIf

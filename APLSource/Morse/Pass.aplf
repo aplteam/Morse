@@ -1,0 +1,7 @@
+ (delivered gaveUp waiting)←Pass state
+⍝ One pass of Morse's loop: picks up changes, delivers what is pending, touches the heartbeat and pings.
+⍝ Returns what `DeliverPending` returns.
+ CheckForChanges state
+ (delivered gaveUp waiting)←DeliverPending state
+ TouchHeartbeat state
+ Ping state

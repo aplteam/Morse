@@ -1,0 +1,26 @@
+ msg←CheckParms parms;name
+⍝ Returns '' when `parms` (see `CreateParms`) make sense, otherwise what is wrong.
+ msg←''
+ :For name :In 'folder' 'stem' 'stateFolder' 'notifierFolder'
+     :If ~IsNonEmptyText parms⍎name
+         msg←'"',name,'" must be a character vector that is not empty'
+         :Return
+     :EndIf
+ :EndFor
+ :For name :In 'interval' 'stuckAfter'
+     :If ~IsPositiveNumber parms⍎name
+         msg←'"',name,'" must be a number greater than 0'
+         :Return
+     :EndIf
+ :EndFor
+ :For name :In 'reloadWS' 'debug'
+     :If ~(⊂parms⍎name)∊0 1
+         msg←'"',name,'" must be 0 or 1'
+         :Return
+     :EndIf
+ :EndFor
+ :If ~(0=≢parms.pingUrl)∨IsNonEmptyText parms.pingUrl
+     msg←'"pingUrl" must be a character vector'
+ :ElseIf 9≠⎕NC'parms.notifier'
+     msg←'"notifier" must be an object'
+ :EndIf

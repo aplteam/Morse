@@ -1,0 +1,3 @@
+ r←Version
+⍝ Returns Morse's version; see `History`.
+ r←'0.1.0'

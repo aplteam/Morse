@@ -1,0 +1,50 @@
+ (delivered gaveUp waiting)←DeliverPending state;parms;names;cursor;filename;lines;ends;line;end;result;msg;next;record
+⍝ Delivers every record that has not been delivered yet, file by file, in order.\\
+⍝ Returns how many records were delivered, how many were given up on (see `failed.txt`), and 1 when the pass ended
+⍝ at a record that failed for now (0 from `Run`). That record is tried again on the next pass; the order is kept.\\
+⍝ When Morse reaches the end of a file and a later file exists, it reads the file once more, to catch anything
+⍝ appended at the last moment, and then moves on. A file that has gone is skipped.
+ parms←state.parms
+ delivered←gaveUp←waiting←0
+ names←ListNotificationFiles parms.(folder stem)
+ cursor←ReadCursor parms.stateFolder
+ :If ⍬≡cursor
+     cursor←FirstCursor names
+     :If ⍬≡cursor
+         :Return
+     :EndIf
+     state Log'No cursor yet: starting at the beginning of ',cursor.file
+ :EndIf
+ :Repeat
+     filename←parms.folder FullFilename cursor.file
+     (lines ends)←ReadRawLines filename cursor.offset
+     :For (line end) :InEach lines ends
+         (result msg)←parms ProcessLine state.notifier line
+         :If 0=result
+             waiting←1
+             state NoteFailure cursor.file cursor.offset msg
+             :Return
+         :EndIf
+         :If 1=result
+             delivered+←1
+             state Log'Delivered: ',cursor.file,' at ',(⍕cursor.offset),DescribeLine line
+         :Else
+             gaveUp+←1
+             state LogError'Gave up on ',cursor.file,' at ',(⍕cursor.offset),': ',msg,'; see failed.txt'
+         :EndIf
+         cursor.offset←end
+         {}parms.stateFolder WriteCursor cursor
+         ClearFailure state
+     :EndFor
+     next←names NextFile cursor.file
+     :If 0=≢next
+         :Leave
+     :EndIf
+     :If 0=≢lines
+         :If ~⎕NEXISTS filename
+             state Log cursor.file,' has gone: carrying on with ',next
+         :EndIf
+         cursor←NewCursor next 0
+         {}parms.stateFolder WriteCursor cursor
+     :EndIf
+ :EndRepeat

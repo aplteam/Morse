@@ -1,0 +1,6 @@
+ r←ModifiedAt filename
+⍝ Returns when `filename` was last changed, or ⍬ when it does not exist.
+ r←⍬
+ :If ⎕NEXISTS filename
+     r←F.GetModifiedDate filename
+ :EndIf

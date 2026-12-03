@@ -1,0 +1,3 @@
+ {r}←state LogError msg
+⍝ Writes `msg` to Morse's log as an error.
+ r←state.log.LogError 1 msg

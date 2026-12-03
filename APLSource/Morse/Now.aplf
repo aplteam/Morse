@@ -1,0 +1,3 @@
+ r←Now
+⍝ Returns the current time in UTC in seconds, with milliseconds: for measuring how long something has taken.
+ r←86400×1 ⎕DT⊂⊃¯1 ⎕DT⊂'Z'
