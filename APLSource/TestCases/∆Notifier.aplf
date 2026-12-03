@@ -1,0 +1,4 @@
+ filename←folder ∆Notifier lines
+⍝ Writes `lines` as Notifier.apln into `folder` and returns the name of the file.
+ filename←folder,'/Notifier.apln'
+ (⊂lines)⎕NPUT filename 1

@@ -1,0 +1,21 @@
+ R←Test_Notifier_004(stopFlag batchFlag);⎕TRAP;parms;ref;msg;result
+⍝ Deliver returns what Run returns, and counts an error in Run or an invalid result as 0 with a message.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ ##.⎕EX'Notifier'
+ parms←∆Parms'Test_Notifier_004'
+ (ref msg)←parms ##.Morse.LoadNotifier parms.stateFolder ∆Notifier ∆StandardNotifier
+ →T.PassesIf''≡msg
+
+ →T.PassesIf(1 '')≡parms ##.Morse.Deliver ref(∆Rec'ok')
+ →T.PassesIf(0 'Busy')≡parms ##.Morse.Deliver ref(∆Rec'later')
+ →T.PassesIf(¯1 'No such address')≡parms ##.Morse.Deliver ref(∆Rec'never')
+ (result msg)←parms ##.Morse.Deliver ref(∆Rec'crash')
+ →T.PassesIf 0=result
+ →T.PassesIf'Notifier.Run failed: Deliberate'≡31↑msg
+ (result msg)←parms ##.Morse.Deliver ref(∆Rec'odd')
+ →T.PassesIf 0=result
+ →T.PassesIf'Notifier.Run returned an invalid result'≡msg
+
+ R←T._OK

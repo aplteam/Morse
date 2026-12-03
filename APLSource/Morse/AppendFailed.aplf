@@ -1,0 +1,14 @@
+ {r}←parms AppendFailed(record msg);entry
+⍝ Appends a record that cannot be delivered to `failed.txt` in the state folder: one line of JSON with
+⍝ `failedAt` (UTC), `message` and either `record` or, for a line that is not a record at all, `line`.\\
+⍝ `record` is a namespace, or the line as a character vector. Returns the name of the file.
+ entry←⎕NS''
+ entry.failedAt←UtcTimestamp
+ entry.message←msg
+ :If 9=⎕NC'record'
+     entry.record←record
+ :Else
+     entry.line←record
+ :EndIf
+ r←parms.stateFolder FullFilename'failed.txt'
+ AppendLine r(⎕JSON⍠'Compact' 1⊢entry)

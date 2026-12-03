@@ -1,0 +1,25 @@
+ R←Test_Notifier_002(stopFlag batchFlag);⎕TRAP;parms;folder;ref;msg;run;source;sources
+⍝ LoadNotifier rejects a missing file, another name, a Run that is not dyadic or has no result, and an Init without argument.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ ##.⎕EX'Notifier'
+ parms←∆Parms'Test_Notifier_002'
+ folder←parms.stateFolder
+ (ref msg)←parms ##.Morse.LoadNotifier folder,'/Notifier.apln'
+ →T.PassesIf ⍬≡ref
+ →T.PassesIf'Cannot read'≡11↑msg
+
+ run←'∇ r←config Run record' 'r←1 ''''' '∇'
+ sources←⊂(⊂':Namespace Other'),run,⊂':EndNamespace'
+ sources,←⊂':Namespace Notifier' '∇ r←Run record' 'r←1 ''''' '∇' ':EndNamespace'
+ sources,←⊂':Namespace Notifier' '∇ config Run record' '∇' ':EndNamespace'
+ sources,←⊂(':Namespace Notifier' '∇ Init' '∇'),run,⊂':EndNamespace'
+ :For source :In sources
+     (ref msg)←parms ##.Morse.LoadNotifier folder ∆Notifier source
+     →T.PassesIf ⍬≡ref
+     →T.PassesIf 0<≢msg
+     →T.PassesIf 0=##.⎕NC'Notifier'
+ :EndFor
+
+ R←T._OK

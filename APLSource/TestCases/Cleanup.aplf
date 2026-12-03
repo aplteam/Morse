@@ -1,3 +1,4 @@
  Cleanup
-⍝ Removes the folder the test cases worked in.
+⍝ Removes the folder the test cases worked in, and any Notifier they left behind.
  FilesAndDirs.RmDir GetTempPath''
+ ##.⎕EX'Notifier'

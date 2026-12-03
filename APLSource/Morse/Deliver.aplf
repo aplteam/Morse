@@ -1,0 +1,26 @@
+ (result msg)←parms Deliver(ref record);r;qdmx
+⍝ Hands `record` to the Notifier's `Run`, with `parms.notifier` as left argument, and returns its result:
+⍝ * 1: delivered
+⍝ * 0: not delivered for now; Morse tries the same record again on the next pass
+⍝ * ¯1: cannot be delivered; Morse gives up on it
+⍝ and a message saying why when the result is not 1.\\
+⍝ An error inside `Run`, or a result that is not one of these with a message, counts as 0.
+ :Trap TrapErrors parms
+     r←parms.notifier ref.Run record
+ :Else
+     qdmx←⎕DMX
+     result←0
+     msg←'Notifier.Run failed: ',qdmx.EM,(0<≢qdmx.Message)/': ',qdmx.Message
+     :Return
+ :EndTrap
+ :If 2=≢r
+ :AndIf 0=≡⊃r
+ :AndIf (⊃r)∊1 0 ¯1
+ :AndIf 1≥⍴⍴2⊃r
+ :AndIf A.IsChar 2⊃r
+     (result msg)←r
+     msg←,msg
+ :Else
+     result←0
+     msg←'Notifier.Run returned an invalid result'
+ :EndIf

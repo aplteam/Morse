@@ -1,0 +1,14 @@
+ r←∆StandardNotifier
+⍝ Returns the source of a Notifier whose Run answers according to `record.mode`:
+⍝ "ok" delivers, "later" fails for now, "never" gives up, "crash" crashes, "odd" returns nonsense.
+ r←⊂':Namespace Notifier'
+ r,←⊂'∇ r←config Run record'
+ r,←⊂':Select record.mode'
+ r,←⊂':Case ''ok'' ⋄ r←1 '''''
+ r,←⊂':Case ''later'' ⋄ r←0 ''Busy'''
+ r,←⊂':Case ''never'' ⋄ r←¯1 ''No such address'''
+ r,←⊂':Case ''crash'' ⋄ ''Deliberate''⎕SIGNAL 11'
+ r,←⊂':Else ⋄ r←42'
+ r,←⊂':EndSelect'
+ r,←⊂'∇'
+ r,←⊂':EndNamespace'

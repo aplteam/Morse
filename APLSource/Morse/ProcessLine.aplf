@@ -1,0 +1,23 @@
+ (result msg)←parms ProcessLine(ref bytes);record;text
+⍝ Parses one line of a notifications file and hands the record to the Notifier; returns what `Deliver` returns.\\
+⍝ A line that is not a record, or a record the Notifier gives up on (¯1), is appended to `failed.txt`.
+⍝ An empty line counts as delivered.
+ :If 0=≢bytes
+     (result msg)←1 ''
+     :Return
+ :EndIf
+ (record msg)←ParseRecord bytes
+ :If ⍬≡record
+     :Trap 11
+         text←'UTF-8'⎕UCS bytes
+     :Else
+         text←⎕UCS bytes                      ⍝ Not UTF-8: keep the bytes as they are
+     :EndTrap
+     result←¯1
+     parms AppendFailed text msg
+     :Return
+ :EndIf
+ (result msg)←parms Deliver ref record
+ :If ¯1=result
+     parms AppendFailed record msg
+ :EndIf

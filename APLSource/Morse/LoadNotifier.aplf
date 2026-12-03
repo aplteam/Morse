@@ -1,0 +1,56 @@
+ (ref msg)←parms LoadNotifier filename;previous;source;tmp;oldSource;qdmx
+⍝ Fixes the namespace script `filename` as `Notifier` in this namespace's parent and calls its `Init`.\\
+⍝ The parent holds Morse's packages, so the Notifier reaches them as `##.HttpCommand` and so on.\\
+⍝ `parms` is either Morse's parameters, or a two-item vector: the new parameters and those the current Notifier
+⍝ was initialised with, for a reload. `Init` gets the `notifier` section of the new ones.\\
+⍝ Returns a reference to the Notifier and an empty message. When the file cannot be read, does not fix, does not
+⍝ define a namespace `Notifier`, fails `CheckNotifier`, or its `Init` fails, `ref` is ⍬ and `msg` says why.
+⍝ A Notifier fixed earlier then stays as it was: when the new one had already replaced it, the old source is fixed
+⍝ again and its `Init` called again with the previous parameters.
+ ref←⍬
+ msg←''
+ previous←⍬
+ :If 2=≢parms
+     (parms previous)←parms
+ :EndIf
+ :Trap 11 19 22
+     source←⊃F.NGET filename 1
+ :Else
+     qdmx←⎕DMX
+     msg←'Cannot read ',filename,': ',qdmx.EM
+     :Return
+ :EndTrap
+ tmp←⎕NS''                                    ⍝ Checked here first, so that a bad one does not replace a good one
+ :Trap 2 11
+     {}tmp.⎕FIX source
+ :Else
+     qdmx←⎕DMX
+     msg←filename,' does not fix: ',qdmx.EM,(0<≢qdmx.Message)/': ',qdmx.Message
+     :Return
+ :EndTrap
+ :If (,⊂'Notifier')≢tmp.⎕NL ¯9
+ :OrIf 9.1≠tmp.⎕NC⊂'Notifier'
+     msg←filename,' must define a namespace "Notifier" and nothing else'
+     :Return
+ :EndIf
+ msg←CheckNotifier tmp.Notifier
+ :If 0<≢msg
+     :Return
+ :EndIf
+ oldSource←''
+ :If 9.1=##.⎕NC⊂'Notifier'
+     oldSource←⎕SRC ##.Notifier
+ :EndIf
+ ref←##.⎕FIX source
+ msg←parms InitNotifier ref
+ :If 0<≢msg
+     ref←⍬
+     :If 0=≢oldSource
+         ##.⎕EX'Notifier'
+     :Else
+         {}##.⎕FIX oldSource
+         :If ⍬≢previous
+             {}previous InitNotifier ##.Notifier
+         :EndIf
+     :EndIf
+ :EndIf

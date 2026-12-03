@@ -1,0 +1,4 @@
+ parms←∆Parms name
+⍝ Returns Morse's parameters with a fresh, empty state folder `name`.
+ parms←##.Morse.CreateParms
+ parms.stateFolder←∆Folder name

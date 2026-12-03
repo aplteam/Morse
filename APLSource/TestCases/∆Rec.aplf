@@ -1,0 +1,5 @@
+ record←∆Rec mode
+⍝ Returns a record of type "published" whose `mode` tells ∆StandardNotifier how to answer.
+ record←⎕NS''
+ record.type←'published'
+ record.mode←mode

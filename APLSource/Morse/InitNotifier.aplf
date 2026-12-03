@@ -1,0 +1,17 @@
+ msg←parms InitNotifier ref;qdmx
+⍝ Calls the Notifier's `Init`, if it has one, with `parms.notifier`.
+⍝ Returns '' or why it failed. A result of `Init` is ignored.
+ msg←''
+ :If 0=ref.⎕NC⊂'Init'
+     :Return
+ :EndIf
+ :Trap TrapErrors parms
+     :If 10 ref.⎕ATX'Init'
+         {}ref.Init parms.notifier
+     :Else
+         ref.Init parms.notifier
+     :EndIf
+ :Else
+     qdmx←⎕DMX
+     msg←'Notifier.Init failed: ',qdmx.EM,(0<≢qdmx.Message)/': ',qdmx.Message
+ :EndTrap

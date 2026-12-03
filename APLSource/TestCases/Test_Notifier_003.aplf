@@ -1,0 +1,32 @@
+ R←Test_Notifier_003(stopFlag batchFlag);⎕TRAP;parms;parms2;folder;ref;msg;good;source
+⍝ A Notifier that fails to load, or whose Init fails, leaves the Notifier loaded before in place and initialised.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ ##.⎕EX'Notifier'
+ parms←∆Parms'Test_Notifier_003'
+ parms.notifier.version←'v1'
+ folder←parms.stateFolder
+ good←':Namespace Notifier' '∇ Init config' 'version←config.version' '∇' '∇ r←config Run record' 'r←1 version' '∇' ':EndNamespace'
+ (ref msg)←parms ##.Morse.LoadNotifier folder ∆Notifier good
+ →T.PassesIf''≡msg
+ →T.PassesIf(1 'v1')≡parms.notifier ##.Notifier.Run ⍬
+
+ parms2←∆Parms'Test_Notifier_003b'
+ parms2.notifier.version←'v2'
+ source←':Namespace Notifier' '∇ r←Run record' 'r←1 ''''' '∇' ':EndNamespace'
+ (ref msg)←(parms2 parms)##.Morse.LoadNotifier folder ∆Notifier source
+ →T.PassesIf ⍬≡ref
+ →T.PassesIf(1 'v1')≡parms.notifier ##.Notifier.Run ⍬
+
+ source←':Namespace Notifier' '∇ Init config' '''Deliberate''⎕SIGNAL 11' '∇' '∇ r←config Run record' 'r←1 ''new''' '∇' ':EndNamespace'
+ (ref msg)←(parms2 parms)##.Morse.LoadNotifier folder ∆Notifier source
+ →T.PassesIf ⍬≡ref
+ →T.PassesIf'Notifier.Init failed'≡20↑msg
+ →T.PassesIf(1 'v1')≡parms.notifier ##.Notifier.Run ⍬
+
+ (ref msg)←(parms2 parms)##.Morse.LoadNotifier folder ∆Notifier good
+ →T.PassesIf''≡msg
+ →T.PassesIf(1 'v2')≡parms2.notifier ##.Notifier.Run ⍬
+
+ R←T._OK

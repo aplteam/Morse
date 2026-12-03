@@ -1,0 +1,29 @@
+ R←Test_Notifier_005(stopFlag batchFlag);⎕TRAP;parms;ref;msg;lines;entries
+⍝ ProcessLine appends lines that are not records, and records the Notifier gives up on, to failed.txt.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ ##.⎕EX'Notifier'
+ parms←∆Parms'Test_Notifier_005'
+ (ref msg)←parms ##.Morse.LoadNotifier parms.stateFolder ∆Notifier ∆StandardNotifier
+ →T.PassesIf''≡msg
+
+ →T.PassesIf(1 '')≡parms ##.Morse.ProcessLine ref(⍬)
+ →T.PassesIf(1 '')≡parms ##.Morse.ProcessLine ref('UTF-8'⎕UCS'{"type":"x","mode":"ok"}')
+ →T.PassesIf(0 'Busy')≡parms ##.Morse.ProcessLine ref('UTF-8'⎕UCS'{"type":"x","mode":"later"}')
+ →T.PassesIf ¯1=⊃parms ##.Morse.ProcessLine ref('UTF-8'⎕UCS'{"type":"x","mode":"never","subject":"Größe"}')
+ →T.PassesIf ¯1=⊃parms ##.Morse.ProcessLine ref('UTF-8'⎕UCS'{"type":')
+ →T.PassesIf ¯1=⊃parms ##.Morse.ProcessLine ref(65 255 66)
+
+ lines←⊃⎕NGET(parms.stateFolder,'/failed.txt')1
+ →T.PassesIf 3=≢lines
+ entries←⎕JSON¨lines
+ →T.PassesIf∧/19=≢¨entries.failedAt
+ →T.PassesIf'No such address'≡(1⊃entries).message
+ →T.PassesIf'never' 'Größe'≡(1⊃entries).record.(mode subject)
+ →T.PassesIf'{"type":'≡(2⊃entries).line
+ →T.PassesIf'Not valid JSON'≡14↑(2⊃entries).message
+ →T.PassesIf'Not valid UTF-8'≡(3⊃entries).message
+ →T.PassesIf(⎕UCS 65 255 66)≡(3⊃entries).line
+
+ R←T._OK
