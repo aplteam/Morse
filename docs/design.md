@@ -279,7 +279,6 @@ A recurring crash produces a stream of near-identical records. Throttling them i
 
 ## Tatin as the first user
 
-Tatin already writes its notifications with MorseWriter: `NotifyCrash`, `NotifyMaintenanceCrash`, `NotifyPublished` and `NotifyDeleted` call `WriteNotification`, which takes its parameters from the `[NOTIFICATIONS]` section of the INI file. What remains:
+Tatin already writes its notifications with MorseWriter: `NotifyCrash`, `NotifyMaintenanceCrash`, `NotifyPublished` and `NotifyDeleted` call `WriteNotification`, which takes its parameters from the `[NOTIFICATIONS]` section of the INI file. The SMTP code and the `[EMAIL]` section are gone. The recipients that used to be there (`To`, `CC`, `gatekeeper`) belong in the `routes` of Morse's configuration.
 
-* The recipients in the `[EMAIL]` section (`To`, `CC`, `gatekeeper`) move to the `routes` of Morse's configuration. The SMTP settings and the password leave Tatin's INI file.
-* The notifications folder and the error folder get bind mounts that Morse's container can share read-only.
+Tatin's code needs nothing more. On the server, Morse's container mounts Tatin's notifications folder and error folder read-only (see "With Docker: a container of its own").
