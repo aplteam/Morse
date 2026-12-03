@@ -1,0 +1,14 @@
+ {r}←SaveProjectWorkspace home
+⍝ Turns the project's workspace into Morse's workspace and saves it as `⎕WSID`:
+⍝ * `#.Morse.Morse` becomes `#.Morse`
+⍝ * the packages in `home/packages` are loaded into `#`, the parent of `#.Morse`, as in the project
+⍝ * `⎕LX` starts Morse
+⍝ `Admin` and `TestCases` are not part of it. The project is saved first, so that `⎕CY` can copy from it.
+ r←⍬
+ #.Morse.Morse.⎕EX'A' 'F' 'H' 'L'                  ⍝ References to the packages: `CreateRefs` establishes them at start-up
+ 0 ⎕SAVE ⎕WSID
+ #.⎕EX #.⎕NL⍳16
+ '#.Morse.Morse'#.⎕CY ⎕WSID
+ {}⎕SE.Tatin.LoadDependencies(home,'/packages')'#'
+ #.⎕LX←'#.Morse.Start'
+ 0 ⎕SAVE ⎕WSID
