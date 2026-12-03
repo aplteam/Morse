@@ -85,7 +85,7 @@ A change of period while files exist breaks that order: `notifications-2026-11.t
 ### The cursor
 
 * Morse keeps a cursor in `cursor.json` in its state folder: the name of the notifications file and the **byte** offset up to which records have been delivered.
-* The cursor is written to a temporary file that is then renamed, so a crash cannot leave half a cursor behind.
+* The cursor is first written to `cursor.tmp`. Then `cursor.json` is deleted and `cursor.tmp` renamed to `cursor.json`: `⎕NMOVE` cannot replace an existing file, neither in 18.2 nor in 20.0. A crash can therefore leave only `cursor.tmp` behind, never half a cursor, and Morse reads `cursor.tmp` when `cursor.json` is missing.
 * Each pass reads raw bytes from the cursor to the last LF and decodes them with `'UTF-8'⎕UCS`.
 * An incomplete last line is a record still being written: it is picked up next time.
 * The cursor moves forward after each record that the delivery function has dealt with, so delivery is at least once: if Morse dies between delivering and saving, it delivers that record again.
@@ -127,13 +127,15 @@ Optional. When it exists, Morse calls it after fixing the Notifier, and again wh
   * `¯1`: a permanent failure, one that trying again will not cure. Morse logs it, appends it to `failed.txt` in its state folder and carries on with the next record.
 * `msg` says why delivery failed, for Morse to log. It is empty when `result` is 1.
 
-An error inside `Run` is trapped (specific error numbers, and the trap can be switched off for debugging) and treated as `0`.
+An error inside `Run` is trapped (specific error numbers, and the trap can be switched off for debugging) and treated as `0`. So is a result that is not a `1`, `0` or `¯1` together with a character vector.
 
-`failed.txt` holds one line of JSON per record that failed permanently: the record, the time and `Run`'s message.
+A record that keeps failing with `0` is logged when it first fails and again only when the message changes, not on every pass.
+
+`failed.txt` holds one line of JSON per record that failed permanently: `failedAt`, `message`, and the record as `record`. A line that is not a JSON object, or not valid UTF-8, is never handed to `Run`; it goes to `failed.txt` as well, with the raw text as `line` instead of `record`.
 
 ## Configuration
 
-Morse's configuration is a JSON5 file, read with `FilesAndDirs.NGET` and `⎕JSON⍠'Dialect' 'JSON5'`. People write it by hand, so comments and trailing commas help, and it matches the other configuration files around Tatin and Cider. Its name is passed on the command line.
+Morse's configuration is a JSON5 file, read with `FilesAndDirs.NGET` and `⎕JSON⍠'Dialect' 'JSON5'`. People write it by hand, so comments and trailing commas help, and it matches the other configuration files around Tatin and Cider. Its name is passed as `MORSE_CONFIG`, either on the command line (`MORSE_CONFIG=/app/morse.json5`) or as an environment variable.
 
 ```json5
 {
@@ -145,9 +147,12 @@ Morse's configuration is a JSON5 file, read with `FilesAndDirs.NGET` and `⎕JSO
   stuckAfter: 3600,                // seconds after which a record counts as stuck
   pingUrl: "",                     // dead man's switch; empty means no ping
   reloadWS: 1,                     // reload the workspace when it changes on disk
+  debug: 0,                        // 1 switches the traps off
   notifier: { … },                 // passed to Init and Run unchanged
 }
 ```
+
+Unknown keys are rejected, so a typo does not go unnoticed. With `debug` set to 1, the traps around `Init` and `Run` and the trap at the top are switched off, so an error suspends Morse where it happened.
 
 `FilesAndDirs.NGET` rather than `⎕NGET`, because it tries again when the file is locked for a moment, for example by an editor that is saving it.
 
@@ -176,7 +181,7 @@ At start-up there is nothing to fall back on: a configuration or a Notifier that
 
 ### When Morse itself fails
 
-Morse writes its log with the APLTree `Logger` package into its state folder. One trap at the top logs any error that nobody else dealt with and ends Morse with a non-zero exit code; Docker then restarts it. Morse does not use HandleError: it could not deliver its own crash report anyway.
+Morse writes its log with the APLTree `Logger` package into its state folder. One trap at the top logs any error that nobody else dealt with and ends Morse with a non-zero exit code; Docker then restarts it. The exit codes are 0 for a normal end, 1 when Morse cannot start (a configuration or Notifier it cannot use) and 2 after an error nobody handled. Morse does not use HandleError: it could not deliver its own crash report anyway.
 
 ### Who notices
 
@@ -188,7 +193,7 @@ An external dead man's switch (healthchecks.io or similar) expects a ping from e
 
 ### Building
 
-`Admin.Make` builds `Dist/Morse.dws`, reorganised the way Plodder's is: the code from `#.Morse.Morse` becomes `#.Morse`, the packages go into `#`, and `Admin` and `TestCases` are not part of it. `⎕LX` starts the loop. The minimum version of Dyalog is 18.2, the version in Tatin's image.
+`Admin.Make` builds `Dist/Morse/Morse.dws`, reorganised the way Plodder's is: the code from `#.Morse.Morse` becomes `#.Morse`, the packages go into `#`, and `Admin` and `TestCases` are not part of it. `⎕LX` starts the loop. `LICENSE` and a `NOTICE.md` with the licences of the packages go next to the workspace, and all of it into a ZIP file. `Make` must run under Dyalog 18.2, the version in Tatin's image: an interpreter cannot load a workspace saved by a later version.
 
 Morse's dependencies are HttpCommand, FilesAndDirs, Logger and APLTreeUtils2. MorseWriter and Tester2 are development dependencies.
 
@@ -265,7 +270,7 @@ Postmark's answers map onto `Run`'s result:
 | HTTP 429, 5xx, no connection | `0` | transient |
 | A type with neither a route nor `"*"` | `¯1` | the message names the type |
 
-The test cases call Postmark with the token `POSTMARK_API_TEST`, which according to Postmark's documentation sends nothing. What that token checks and what it does not must be confirmed before the tests rely on it. These tests need a network connection and can be skipped when there is none.
+The test cases call Postmark with the token `POSTMARK_API_TEST`. Postmark's documentation says it is for test emails "that don't actually get delivered" when "you just need to know if your data is valid", but it does not list which checks it runs. The tests therefore check only what the token demonstrably does. These tests need a network connection and can be skipped when there is none.
 
 ## Misc
 
