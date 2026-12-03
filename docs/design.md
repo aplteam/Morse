@@ -256,21 +256,28 @@ notifier: {
 
 The mail is built from the record:
 
+* `To`, `Cc` and `Bcc` come from the route for the record's type, or from the route `"*"`. Each is an address or a list of addresses. `messageStream` is optional and defaults to `outbound`.
 * `Subject` is `record.subject`, or the type when there is no subject.
-* `TextBody` is `record.body`, followed by every other field of the record as `name: value`.
-* The files named in `attachments` are attached.
+* `TextBody` is `record.body`, followed by every other field of the record as `name: value`, `type` and `created` first. Values that are not text are shown as JSON.
+* The files named in `attachments` are attached, with a media type judged by the extension. A file that does not exist, or one that would take the attachments past 9 MB of base64 (Postmark accepts 10 MB per email), is left out, and a line at the end of the text says so. The record's information still arrives.
+
+`Init` checks this section and reads the token. A missing token file, a missing `from` or a route without addresses therefore stops Morse from starting, or a reload from taking effect.
 
 Postmark's answers map onto `Run`'s result:
 
 | Answer | Result | Meaning |
 |---|---|---|
 | HTTP 200, `ErrorCode` 0 | `1` | delivered |
-| HTTP 422 | `¯1` | invalid data, bad address, inactive recipient: trying again will not help |
+| HTTP 422 with `ErrorCode` 300, 402, 403, 406 or 411 | `¯1` | something in this email: invalid address or body, inactive recipient, attachment type not allowed. Trying again will not help |
+| HTTP 413 | `¯1` | the email is too large |
+| HTTP 422 with any other `ErrorCode` | `0` | the account or the message stream: pending approval, unknown stream, IP not allowed. A configuration fault, so the record waits |
 | HTTP 401 | `0` | wrong token: a configuration fault; the record waits, gets stuck, and the pings stop |
 | HTTP 429, 5xx, no connection | `0` | transient |
-| A type with neither a route nor `"*"` | `¯1` | the message names the type |
+| A type with neither a route nor `"*"`, a record without a type | `¯1` | the message names the type |
 
-The test cases call Postmark with the token `POSTMARK_API_TEST`. Postmark's documentation says it is for test emails "that don't actually get delivered" when "you just need to know if your data is valid", but it does not list which checks it runs. The tests therefore check only what the token demonstrably does. These tests need a network connection and can be skipped when there is none.
+An invalid address in a route also produces `ErrorCode` 300, so a typo there sends every record of that type to `failed.txt`. `failed.txt` and the log show it, but no alarm goes off.
+
+The test cases call Postmark with the token `POSTMARK_API_TEST`. Postmark's documentation says it is for test emails "that don't actually get delivered" when "you just need to know if your data is valid". Tried on 2026-12-03, it answers HTTP 200 with "Test job accepted" for a valid email, and rejects an invalid `From` or `To` address, a missing body and an `.exe` attachment just as a real send would. It accepts any sender domain and any message stream, so those two show up only with the real token. A wrong token gets HTTP 401. The test that talks to Postmark reports itself as not applicable when there is no connection.
 
 ## Misc
 

@@ -1,0 +1,33 @@
+ R←Test_Postmark_007(stopFlag batchFlag);⎕TRAP;parms;ref;msg;record;result;exe
+⍝ With the token POSTMARK_API_TEST, Postmark accepts a record, rejects a forbidden attachment, and a wrong token waits.
+⍝ Sends nothing: Postmark only checks the email. Not applicable without a connection to Postmark.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ (parms ref msg)←'POSTMARK_API_TEST'∆Postmark'Test_Postmark_007'
+ →T.PassesIf''≡msg
+
+ record←⎕NS''
+ record.(type subject body)←'published' 'Package was published: aplteam-Foo-1.2.0' 'Grüße'
+ (result msg)←parms.notifier ref.Run record
+ :If 0=result
+ :AndIf'No connection to Postmark'≡25↑msg
+     R←T._NotApplicable
+     :Return
+ :EndIf
+ →T.PassesIf(1 '')≡result msg
+
+ exe←parms.stateFolder,'/tool.exe'
+ (⊂'abc')⎕NPUT exe
+ record.attachments←,⊂exe
+ (result msg)←parms.notifier ref.Run record
+ →T.PassesIf ¯1≡result
+ →T.PassesIf∨/'ErrorCode 411'⍷msg
+
+ ##.Notifier.token←'wrong-token'
+ record.⎕EX'attachments'
+ (result msg)←parms.notifier ref.Run record
+ →T.PassesIf 0≡result
+ →T.PassesIf∨/'HTTP 401'⍷msg
+
+ R←T._OK

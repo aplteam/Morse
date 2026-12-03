@@ -1,0 +1,25 @@
+ R←Test_Postmark_006(stopFlag batchFlag);⎕TRAP;parms;ref;msg;N
+⍝ The Postmark Notifier turns Postmark's answers into 1, 0 or ¯1 as the design document's table says.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ (parms ref msg)←'no-token-needed'∆Postmark'Test_Postmark_006'
+ →T.PassesIf''≡msg
+ N←ref.Interpret
+
+ →T.PassesIf(1 '')≡N 0 '' 200'{"ErrorCode":0,"Message":"OK"}'
+ →T.PassesIf ¯1=⊃N 0 '' 422'{"ErrorCode":300,"Message":"Invalid ''To'' address"}'
+ →T.PassesIf'Postmark: HTTP 422, ErrorCode 300: Invalid ''To'' address'≡2⊃N 0 '' 422'{"ErrorCode":300,"Message":"Invalid ''To'' address"}'
+ →T.PassesIf ¯1=⊃N 0 '' 422'{"ErrorCode":406,"Message":"Inactive recipient"}'
+ →T.PassesIf ¯1=⊃N 0 '' 422'{"ErrorCode":411,"Message":"Attachment file type not allowed"}'
+ →T.PassesIf 0=⊃N 0 '' 422'{"ErrorCode":412,"Message":"Pending approval"}'
+ →T.PassesIf 0=⊃N 0 '' 422'{"ErrorCode":1235,"Message":"No such stream"}'
+ →T.PassesIf ¯1=⊃N 0 '' 413'Payload Too Large'
+ →T.PassesIf'Postmark: HTTP 413'≡2⊃N 0 '' 413'Payload Too Large'
+ →T.PassesIf 0=⊃N 0 '' 401'{"ErrorCode":10,"Message":"Bad token"}'
+ →T.PassesIf 0=⊃N 0 '' 429''
+ →T.PassesIf 0=⊃N 0 '' 503'<html>'
+ →T.PassesIf 0=⊃N 0 '' 200'{"ErrorCode":99}'
+ →T.PassesIf(0 'No connection to Postmark: Host not found')≡N 1106 'Host not found' '' ''
+
+ R←T._OK

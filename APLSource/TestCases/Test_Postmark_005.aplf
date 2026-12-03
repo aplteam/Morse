@@ -1,0 +1,32 @@
+ R←Test_Postmark_005(stopFlag batchFlag);⎕TRAP;parms;ref;msg;record;payload;html;missing;a;lines
+⍝ The Postmark Notifier attaches the files a record names and notes in the text those it cannot find.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ (parms ref msg)←'no-token-needed'∆Postmark'Test_Postmark_005'
+ →T.PassesIf''≡msg
+
+ html←parms.stateFolder,'/Crash.HTML'
+ html ∆AppendBytes'UTF-8'⎕UCS'<p>Ä</p>'
+ missing←parms.stateFolder,'/gone.html'
+ record←⎕NS''
+ record.type←'crash'
+ record.attachments←html missing
+ (payload msg)←parms.notifier ref.BuildMessage record
+ →T.PassesIf''≡msg
+ →T.PassesIf 1=≢payload.Attachments
+ a←⊃payload.Attachments
+ →T.PassesIf'Crash.HTML'≡a.Name
+ →T.PassesIf'text/html'≡a.ContentType
+ →T.PassesIf'<p>Ä</p>'≡##.HttpCommand.Base64Decode a.Content
+ lines←(⎕UCS 10)(≠⊆⊢)payload.TextBody
+ →T.PassesIf(⊂'Not attached, not found: ',missing)∊lines
+
+ record.attachments←html
+ (payload msg)←parms.notifier ref.BuildMessage record
+ →T.PassesIf 1=≢payload.Attachments
+
+ →T.PassesIf'application/octet-stream'≡ref.ContentType'data.dws'
+ →T.PassesIf'application/octet-stream'≡ref.ContentType'README'
+
+ R←T._OK

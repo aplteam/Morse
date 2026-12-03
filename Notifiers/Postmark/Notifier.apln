@@ -1,0 +1,318 @@
+:Namespace Notifier
+⍝ Morse's Notifier for email through Postmark's HTTP API.\\
+⍝ Its section of Morse's configuration:
+⍝ * `tokenFile`: the file holding Postmark's server token
+⍝ * `from`: the sender
+⍝ * `messageStream`: optional, "outbound" by default
+⍝ * `routes`: for every type of record an object with `to` and optionally `cc` and `bcc`, each an address or a
+⍝   list of addresses. The route `"*"` serves every type without a route of its own.\\
+⍝ Uses `##.HttpCommand`, a dependency of Morse.
+
+    ⎕IO←1 ⋄ ⎕ML←1
+
+    ∇ Init config;msg
+    ⍝ Checks `config` and reads the server token from `config.tokenFile`.
+      msg←CheckConfig config
+      msg ⎕SIGNAL 11/⍨0<≢msg
+      token←ReadToken config.tokenFile
+    ∇
+
+    ∇ r←config Run record;payload;msg;response
+    ⍝ Sends `record` as an email and returns Morse's `(result msg)`; see `Interpret`.\\
+    ⍝ A record without a type, or with a type that has no route, is given up on (¯1).
+      (payload msg)←config BuildMessage record
+      :If 0<≢msg
+          r←¯1 msg
+          :Return
+      :EndIf
+      response←Send payload
+      r←Interpret response.(rc msg HttpStatus Data)
+    ∇
+
+    ∇ msg←CheckConfig config;routes;name;route
+    ⍝ Returns why `config` cannot be used, or ''.
+      msg←''
+      :If ~IsText config Value'tokenFile'
+          msg←'"tokenFile" must name the file holding the server token'
+      :ElseIf ~IsText config Value'from'
+          msg←'"from" must be an address'
+      :ElseIf (0≠config.⎕NC⊂'messageStream')∧~IsText config Value'messageStream'
+          msg←'"messageStream" must be the ID of a message stream'
+      :ElseIf 9≠⌊config.⎕NC⊂'routes'
+          msg←'"routes" must be an object'
+      :ElseIf 0=≢config.routes.⎕NL ¯9
+          msg←'"routes" holds no route'
+      :Else
+          routes←config.routes
+          :For name :In routes.⎕NL ¯9
+              route←routes⍎name
+              :If ~IsAddressList route Value'to'
+              :OrIf (0≠route.⎕NC⊂'cc')∧~IsAddressList route Value'cc'
+              :OrIf (0≠route.⎕NC⊂'bcc')∧~IsAddressList route Value'bcc'
+                  msg←'Route "',(JSONName name),'": "to", "cc" and "bcc" must each be an address or a list of addresses'
+                  :Return
+              :EndIf
+          :EndFor
+      :EndIf
+    ∇
+
+    ∇ r←ReadToken filename
+    ⍝ Returns the server token in `filename`, without white space.
+      r←⊃##.FilesAndDirs.NGET filename
+      r←(~r∊⎕UCS 9 10 13 32)/r
+      ('The token file ',filename,' is empty')⎕SIGNAL 11/⍨0=≢r
+    ∇
+
+    ∇ (payload msg)←config BuildMessage record;type;route;attachments;notes
+    ⍝ Returns the request for Postmark as a namespace and an empty message, or ⍬ and why `record` cannot be sent.
+      payload←⍬
+      type←record Value'type'
+      :If ~IsText type
+          msg←'The record has no type'
+          :Return
+      :EndIf
+      route←config.routes FindRoute type
+      :If ⍬≡route
+          msg←'No route for records of type "',type,'"'
+          :Return
+      :EndIf
+      msg←''
+      payload←⎕NS''
+      payload.From←config.from
+      payload.To←JoinAddresses route.to
+      :If 0≠route.⎕NC⊂'cc'
+          payload.Cc←JoinAddresses route.cc
+      :EndIf
+      :If 0≠route.⎕NC⊂'bcc'
+          payload.Bcc←JoinAddresses route.bcc
+      :EndIf
+      payload.MessageStream←MessageStream config
+      payload.Subject←Subject record
+      (attachments notes)←ReadAttachments record Value'attachments'
+      payload.TextBody←notes TextBody record
+      :If 0<≢attachments
+          payload.Attachments←attachments
+      :EndIf
+    ∇
+
+    ∇ route←routes FindRoute type;name
+    ⍝ Returns the route for `type`, or else the route "*", or ⍬ when there is neither.
+      route←⍬
+      :For name :In (APLName type)(APLName'*')
+          :If 9=⌊routes.⎕NC⊂name
+              route←routes⍎name
+              :Return
+          :EndIf
+      :EndFor
+    ∇
+
+    ∇ r←MessageStream config
+    ⍝ Returns the message stream from `config`, or "outbound", Postmark's default.
+      r←config Value'messageStream'
+      :If ~IsText r
+          r←'outbound'
+      :EndIf
+    ∇
+
+    ∇ r←Subject record
+    ⍝ Returns the record's subject, or its type when it has none.
+      r←record Value'subject'
+      :If ~IsText r
+          r←record.type
+      :EndIf
+    ∇
+
+    ∇ r←notes TextBody record;body;names;first;lines;name
+    ⍝ Returns the text of the email: the record's `body`, then every other field as "name: value", then `notes`.
+    ⍝ `type` and `created` come first among the fields; values that are not text are shown as JSON.
+      body←record Value'body'
+      lines←0⍴⊂''
+      names←record.⎕NL ¯2 ¯9
+      :If IsText body
+          lines,←(⊂body),⊂''
+          names~←⊂'body'
+      :EndIf
+      first←'type' 'created'∩names
+      names←first,names~first
+      :For name :In names
+          lines,←⊂(JSONName name),': ',FieldText record⍎name
+      :EndFor
+      :If 0<≢notes
+          lines,←(⊂''),notes
+      :EndIf
+      r←1↓⊃,/LF,¨lines
+    ∇
+
+    ∇ r←FieldText value
+    ⍝ Returns `value` when it is text, and as JSON otherwise.
+      :If IsText value
+          r←value
+      :Else
+          r←⎕JSON value
+      :EndIf
+    ∇
+
+    ∇ (attachments notes)←ReadAttachments filenames;filename;content;size
+    ⍝ Returns the files named in `filenames` as Postmark attachments, and a note for every file left out:
+    ⍝ because it does not exist, or because Postmark would reject the email as too large.
+      (attachments notes)←⍬(0⍴⊂'')
+      size←0
+      :If 0=≢filenames
+          :Return
+      :EndIf
+      :For filename :In ⊆filenames
+          :If ~IsText filename
+              notes,←⊂'Not attached, not a file name: ',⎕JSON filename
+          :ElseIf ~##.FilesAndDirs.IsFile filename
+              notes,←⊂'Not attached, not found: ',filename
+          :Else
+              content←##.HttpCommand.Base64Encode ReadBytes filename
+              :If MaxAttachments<size+≢content
+                  notes,←⊂'Not attached, too large: ',filename
+              :Else
+                  size+←≢content
+                  attachments,←⊂filename Attachment content
+              :EndIf
+          :EndIf
+      :EndFor
+    ∇
+
+    ∇ r←filename Attachment content;name
+    ⍝ Returns a Postmark attachment for `filename` with the base64-encoded `content`.
+      name←(-⊥⍨~filename∊'/\')↑filename
+      r←⎕NS''
+      r.Name←name
+      r.Content←content
+      r.ContentType←ContentType name
+    ∇
+
+    ∇ r←ContentType name;ext;types;i
+    ⍝ Returns the media type for the file `name`, judged by its extension.
+      ext←⎕C(-⊥⍨~name∊'.')↑name
+      types←('html' 'text/html')('htm' 'text/html')('txt' 'text/plain')('log' 'text/plain')('json' 'application/json')
+      types,←('xml' 'application/xml')('pdf' 'application/pdf')('png' 'image/png')('jpg' 'image/jpeg')('jpeg' 'image/jpeg')
+      types,←⊂'zip' 'application/zip'
+      r←'application/octet-stream'
+      i←(⊃¨types)⍳⊂ext
+      :If i≤≢types
+          r←2⊃i⊃types
+      :EndIf
+    ∇
+
+    ∇ r←ReadBytes filename;tie;qdmx
+    ⍝ Returns the contents of `filename` as bytes.
+      tie←filename ⎕NTIE 0 64
+      :Trap 0                                ⍝ Only to untie the file; the error is signalled again
+          r←⎕NREAD tie 83(⎕NSIZE tie)0
+      :Else
+          qdmx←⎕DMX
+          ⎕NUNTIE tie
+          ⎕SIGNAL⊂qdmx.(('EN'EN)('Message'Message))
+      :EndTrap
+      ⎕NUNTIE tie
+    ∇
+
+    ∇ r←Send payload;url;headers
+    ⍝ Posts `payload` to Postmark and returns HttpCommand's result.
+      url←'https://api.postmarkapp.com/email'
+      headers←('X-Postmark-Server-Token'token)('Accept' 'application/json')('Content-Type' 'application/json')
+      r←##.HttpCommand.Do'POST'url(⎕JSON payload)headers
+    ∇
+
+    ∇ r←Interpret(rc msg status data);code;message;text
+    ⍝ Turns HttpCommand's `rc`, `msg`, `HttpStatus` and `Data` into Morse's `(result msg)`:
+    ⍝ * 1 when Postmark accepted the email
+    ⍝ * ¯1 when Postmark rejected it for something in the email itself: an invalid address, an inactive
+    ⍝   recipient, an attachment type it does not allow, too large. Sending it again cannot help.
+    ⍝ * 0 for anything else: no connection, a wrong token, an account or a message stream Postmark does not
+    ⍝   accept, too many requests, a fault on Postmark's side. The record waits, and once it is stuck the pings stop.
+      :If 0≠rc
+          r←0('No connection to Postmark: ',⍕msg)
+          :Return
+      :EndIf
+      (code message)←ParseAnswer data
+      text←'Postmark: HTTP ',(⍕status),(0≤code)/', ErrorCode ',(⍕code),': ',message
+      :If (200=status)∧0=code
+          r←1 ''
+      :ElseIf (413=status)∨(422=status)∧code∊PermanentErrors
+          r←¯1 text
+      :Else
+          r←0 text
+      :EndIf
+    ∇
+
+    ∇ (code message)←ParseAnswer data;answer;qdmx
+    ⍝ Returns `ErrorCode` and `Message` from Postmark's answer, or ¯1 and '' when the answer is not Postmark's JSON.
+      (code message)←¯1 ''
+      :Trap 11
+          answer←⎕JSON data
+      :Else
+          qdmx←⎕DMX
+          :Return
+      :EndTrap
+      :If 9≠⎕NC'answer'
+          :Return
+      :EndIf
+      :If 0≠answer.⎕NC⊂'ErrorCode'
+          code←answer.ErrorCode
+      :EndIf
+      :If IsText answer Value'Message'
+          message←answer.Message
+      :EndIf
+    ∇
+
+    ∇ r←PermanentErrors
+    ⍝ Postmark's error codes that come with HTTP 422 and concern the email itself rather than the account:
+    ⍝ 300 invalid email (address, body, limits), 402 invalid JSON, 403 invalid field, 406 inactive recipient,
+    ⍝ 411 attachment type not allowed.
+      r←300 402 403 406 411
+    ∇
+
+    ∇ r←MaxAttachments
+    ⍝ Returns the most base64 characters of attachments an email gets: Postmark accepts 10 MB in total.
+      r←9000000
+    ∇
+
+    ∇ r←JoinAddresses addresses
+    ⍝ Returns an address, or a list of addresses, as one text separated by commas.
+      r←⊃{⍺,', ',⍵}/⊆addresses
+    ∇
+
+    ∇ r←ns Value name
+    ⍝ Returns the value of `name` in `ns`, or ⍬ when there is none.
+      r←⍬
+      :If 0≠ns.⎕NC⊂name
+          r←ns⍎name
+      :EndIf
+    ∇
+
+    ∇ r←IsText y
+    ⍝ Returns 1 when `y` is a character vector that is not empty.
+      r←(1=≢⍴y)∧(0<≢y)∧##.APLTreeUtils2.IsChar y
+    ∇
+
+    ∇ r←IsAddressList y
+    ⍝ Returns 1 when `y` is an address or a list of addresses that is not empty.
+      :If IsText y
+          r←1
+      :Else
+          r←(2=≡y)∧(1=≢⍴y)∧0<≢y
+          r∧←∧/IsText¨y
+      :EndIf
+    ∇
+
+    ∇ r←APLName name
+    ⍝ Returns the name `⎕JSON` gives the JSON name `name`.
+      r←0(7162⌶)name
+    ∇
+
+    ∇ r←JSONName name
+    ⍝ Returns the JSON name for `name`, a name created by `⎕JSON`.
+      r←1(7162⌶)name
+    ∇
+
+    ∇ r←LF
+      r←⎕UCS 10
+    ∇
+
+:EndNamespace

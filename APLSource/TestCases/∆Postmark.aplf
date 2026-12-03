@@ -1,0 +1,7 @@
+ (parms ref msg)←token ∆Postmark name;tokenFile
+⍝ Loads the Postmark Notifier with a fresh state folder `name`, the server token `token` and `∆PostmarkConfig`.
+ parms←∆Parms name
+ tokenFile←FilesAndDirs.EnforceSlash parms.stateFolder,'/postmark-token'
+ (⊂token,⎕UCS 10)⎕NPUT tokenFile
+ parms.notifier←∆PostmarkConfig tokenFile
+ (ref msg)←parms ##.Morse.LoadNotifier ∆PostmarkFilename

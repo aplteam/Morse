@@ -1,0 +1,3 @@
+ r←∆PostmarkFilename
+⍝ Returns the name of the Postmark Notifier's file.
+ r←##.CiderConfig.HOME,'/Notifiers/Postmark/Notifier.apln'

@@ -1,0 +1,28 @@
+ R←Test_Postmark_001(stopFlag batchFlag);⎕TRAP;parms;ref;msg;config
+⍝ The Postmark Notifier loads, reads its token without white space, and refuses a missing token file or a bad route.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ (parms ref msg)←'abc-123'∆Postmark'Test_Postmark_001'
+ →T.PassesIf''≡msg
+ →T.PassesIf ref≡##.Notifier
+ →T.PassesIf'abc-123'≡ref.token
+
+ config←∆PostmarkConfig'x'
+ →T.PassesIf''≡ref.CheckConfig config
+ config.routes.crash.to←⍬
+ →T.PassesIf∨/'Route "crash"'⍷ref.CheckConfig config
+ config←∆PostmarkConfig'x'
+ config.⎕EX'from'
+ →T.PassesIf∨/'"from"'⍷ref.CheckConfig config
+ config←∆PostmarkConfig'x'
+ config.routes.⎕EX config.routes.⎕NL ¯9
+ →T.PassesIf'"routes" holds no route'≡ref.CheckConfig config
+
+ ##.⎕EX'Notifier'
+ parms.notifier.tokenFile←parms.stateFolder,'/no-such-file'
+ (ref msg)←parms ##.Morse.LoadNotifier ∆PostmarkFilename
+ →T.PassesIf ⍬≡ref
+ →T.PassesIf∨/'FILE NAME ERROR'⍷msg
+
+ R←T._OK
