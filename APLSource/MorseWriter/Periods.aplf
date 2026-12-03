@@ -1,3 +1,0 @@
- r←Periods
-⍝ Returns the periods a notification file can cover.
- r←'year' 'month' 'week' 'day'

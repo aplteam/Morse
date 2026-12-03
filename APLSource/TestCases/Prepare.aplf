@@ -25,6 +25,6 @@
  :EndIf
  :If flag
      3 ⎕MKDIR testPath  ⍝
-     T.codeCoverage←⎕NEW CodeCoverage(,⊂(⍕⎕THIS.##),'.MorseWriter')
+     T.codeCoverage←⎕NEW CodeCoverage(,⊂(⍕⎕THIS.##),'.Morse')
      T.codeCoverage.filename←testFilename
  :EndIf

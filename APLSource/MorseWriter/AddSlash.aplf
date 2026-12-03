@@ -1,3 +1,0 @@
- r←AddSlash path
-⍝ Returns `path` with a trailing slash unless it ends with a slash or a backslash already.
- r←path,('/\'∊⍨¯1↑path)↓'/'

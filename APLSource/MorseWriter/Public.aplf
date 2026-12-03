@@ -1,7 +1,0 @@
-r←Public
-r←''
-r,←⊂'CreateParms'
-r,←⊂'Filename'
-r,←⊂'History'
-r,←⊂'Version'
-r,←⊂'Write'
