@@ -1,0 +1,3 @@
+ r←folder FullFilename name
+⍝ Returns `name` in `folder`, whether or not `folder` ends with a slash.
+ r←('/'F.AddTrailingSep folder),name

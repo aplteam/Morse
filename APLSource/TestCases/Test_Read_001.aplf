@@ -1,0 +1,12 @@
+ R←Test_Read_001(stopFlag batchFlag);⎕TRAP;folder
+⍝ ListNotificationFiles returns the files of one stem, sorted by name, and ignores everything else.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ folder←∆Folder'Test_Read_001'
+ →T.PassesIf 0=≢##.Morse.ListNotificationFiles folder'notifications'
+ folder ∆Touch'notifications-2026-02.txt' 'notifications-2026-01.txt' 'other-2026-01.txt' 'notifications.log' 'notifications-2026-01.bak'
+ →T.PassesIf'notifications-2026-01.txt' 'notifications-2026-02.txt'≡##.Morse.ListNotificationFiles folder'notifications'
+ →T.PassesIf(,⊂'other-2026-01.txt')≡##.Morse.ListNotificationFiles(folder,'/')'other'
+
+ R←T._OK

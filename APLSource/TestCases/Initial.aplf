@@ -1,0 +1,3 @@
+ Initial
+⍝ Establishes the references Morse needs to its packages.
+ ##.Morse.CreateRefs ⍬

@@ -1,0 +1,6 @@
+ names←ListNotificationFiles(folder stem);files
+⍝ Returns the names, without the folder, of the notification files `<stem>-*.txt` in `folder`, sorted.
+⍝ Within one kind of period the order of the names is the order in time.
+ files←⊃0(⎕NINFO⍠1)folder FullFilename stem,'-*.txt'
+ names←{⊃,/1↓⎕NPARTS ⍵}¨files
+ names←names[⍋names]

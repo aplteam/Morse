@@ -1,0 +1,24 @@
+ (lines ends)←ReadRawLines(filename offset);tie;size;bytes;qdmx
+⍝ Returns the complete lines of `filename` from byte `offset` on, as UTF-8 bytes without their LF.\\
+⍝ `ends` holds for every line the byte offset just after its LF: where the cursor goes once that line has been dealt with.\\
+⍝ Bytes after the last LF belong to a record that is still being written; they are left for the next pass.\\
+⍝ A file that does not exist (any more) has no lines.
+ lines←ends←⍬
+ :If ~⎕NEXISTS filename
+     :Return
+ :EndIf
+ tie←filename ⎕NTIE 0 64                ⍝ Read-only, deny none: the writer keeps appending
+ :Trap 0                                ⍝ Only to untie the file; the error is signalled again
+     size←⎕NSIZE tie
+     bytes←256|⎕NREAD tie 83(0⌈size-offset)offset
+ :Else
+     qdmx←⎕DMX
+     ⎕NUNTIE tie
+     ⎕SIGNAL⊂qdmx.(('EN'EN)('Message'Message))
+ :EndTrap
+ ⎕NUNTIE tie
+ bytes←(⌽∨\⌽10=bytes)/bytes             ⍝ Up to and including the last LF
+ :If 0<≢bytes
+     ends←offset+⍸10=bytes
+     lines←¯1↓¨(1,¯1↓10=bytes)⊂bytes
+ :EndIf

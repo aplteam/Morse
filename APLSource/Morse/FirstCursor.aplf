@@ -1,0 +1,8 @@
+ cursor←FirstCursor names
+⍝ Returns the cursor for the very first start: the beginning of the oldest of the sorted `names`.
+⍝ Returns ⍬ when there are no notification files yet.
+⍝ Everything already written gets delivered: an application may have written records before Morse ran for the first time.
+ cursor←⍬
+ :If 0<≢names
+     cursor←NewCursor(⊃names)0
+ :EndIf

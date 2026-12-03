@@ -1,0 +1,6 @@
+ {r}←folder ∆Touch names;name
+⍝ Creates the empty files `names` in `folder`.
+ r←⍬
+ :For name :In ⊆names
+     ''⎕NPUT folder,'/',name
+ :EndFor

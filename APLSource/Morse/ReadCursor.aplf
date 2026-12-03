@@ -1,0 +1,16 @@
+ cursor←ReadCursor stateFolder;filename;tmp
+⍝ Returns the cursor saved in `stateFolder` (see `NewCursor`), or ⍬ when there is none yet.\\
+⍝ When `cursor.json` is missing but `cursor.tmp` exists, Morse stopped between deleting the old cursor
+⍝ and renaming the new one (see `WriteCursor`), so `cursor.tmp` is the cursor.
+ filename←stateFolder FullFilename'cursor.json'
+ tmp←stateFolder FullFilename'cursor.tmp'
+ :If ~⎕NEXISTS filename
+     :If ⎕NEXISTS tmp
+         filename←tmp
+     :Else
+         cursor←⍬
+         :Return
+     :EndIf
+ :EndIf
+ cursor←⎕JSON⊃F.NGET filename
+ cursor←NewCursor cursor.(file offset)

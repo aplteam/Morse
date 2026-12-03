@@ -1,0 +1,23 @@
+ R←Test_Read_005(stopFlag batchFlag);⎕TRAP;record;msg
+⍝ ParseRecord returns a record as a namespace and reports invalid UTF-8, invalid JSON and JSON that is not an object.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ (record msg)←##.Morse.ParseRecord'UTF-8'⎕UCS'{"type":"crash","subject":"Größe"}'
+ →T.PassesIf 9=⎕NC'record'
+ →T.PassesIf''≡msg
+ →T.PassesIf'crash' 'Größe'≡record.(type subject)
+
+ (record msg)←##.Morse.ParseRecord 123 255 125
+ →T.PassesIf ⍬≡record
+ →T.PassesIf'Not valid UTF-8'≡msg
+
+ (record msg)←##.Morse.ParseRecord'UTF-8'⎕UCS'{"type":'
+ →T.PassesIf ⍬≡record
+ →T.PassesIf'Not valid JSON'≡14↑msg
+
+ (record msg)←##.Morse.ParseRecord'UTF-8'⎕UCS'[1,2]'
+ →T.PassesIf ⍬≡record
+ →T.PassesIf'Not a JSON object'≡msg
+
+ R←T._OK

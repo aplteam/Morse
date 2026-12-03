@@ -1,0 +1,6 @@
+ cursor←NewCursor(file offset)
+⍝ Returns a cursor: a namespace with `file`, the name of a notifications file without its folder,
+⍝ and `offset`, the byte offset up to which the records in that file have been dealt with.
+ cursor←⎕NS''
+ cursor.file←file
+ cursor.offset←offset

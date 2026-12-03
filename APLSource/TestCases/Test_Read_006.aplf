@@ -1,0 +1,23 @@
+ R←Test_Read_006(stopFlag batchFlag);⎕TRAP;folder;cursor;filename
+⍝ WriteCursor and ReadCursor round-trip a cursor, and ReadCursor falls back to cursor.tmp when cursor.json is missing.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ folder←∆Folder'Test_Read_006'
+ →T.PassesIf ⍬≡##.Morse.ReadCursor folder
+
+ filename←folder ##.Morse.WriteCursor ##.Morse.NewCursor'notifications-2026.txt' 123
+ →T.PassesIf'cursor.json'≡⊃,/1↓⎕NPARTS filename
+ cursor←##.Morse.ReadCursor folder
+ →T.PassesIf'notifications-2026.txt' 123≡cursor.(file offset)
+
+ {}folder ##.Morse.WriteCursor ##.Morse.NewCursor'notifications-2027.txt' 0
+ cursor←##.Morse.ReadCursor folder
+ →T.PassesIf'notifications-2027.txt' 0≡cursor.(file offset)
+ →T.PassesIf~⎕NEXISTS folder,'/cursor.tmp'
+
+ (folder,'/cursor.tmp')⎕NMOVE filename                    ⍝ As if Morse had stopped before the rename
+ cursor←##.Morse.ReadCursor folder
+ →T.PassesIf'notifications-2027.txt' 0≡cursor.(file offset)
+
+ R←T._OK

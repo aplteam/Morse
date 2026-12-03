@@ -1,0 +1,24 @@
+ (record msg)←ParseRecord bytes;text;qdmx
+⍝ Returns the record held by `bytes`, one line of UTF-8 JSON, as a namespace, and an empty message.\\
+⍝ When `bytes` is not valid UTF-8, or not a JSON object, `record` is ⍬ and `msg` says why.
+ record←⍬
+ msg←''
+ :Trap 11
+     text←'UTF-8'⎕UCS bytes
+ :Else
+     qdmx←⎕DMX
+     msg←'Not valid UTF-8'
+     :Return
+ :EndTrap
+ :Trap 11
+     record←⎕JSON text
+ :Else
+     qdmx←⎕DMX
+     record←⍬
+     msg←'Not valid JSON: ',qdmx.Message
+     :Return
+ :EndTrap
+ :If 9≠⎕NC'record'
+     record←⍬
+     msg←'Not a JSON object'
+ :EndIf

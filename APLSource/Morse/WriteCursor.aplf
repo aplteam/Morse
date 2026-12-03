@@ -1,0 +1,13 @@
+ {r}←stateFolder WriteCursor cursor;filename;tmp
+⍝ Saves `cursor` (see `NewCursor`) as `cursor.json` in `stateFolder`.\\
+⍝ `⎕NMOVE` cannot replace a file, so the cursor is written to `cursor.tmp`, the old `cursor.json` is deleted,
+⍝ and `cursor.tmp` is renamed. Whenever Morse stops, one of the two files holds a complete cursor; `ReadCursor` knows where to look.\\
+⍝ Returns the name of the file.
+ filename←stateFolder FullFilename'cursor.json'
+ tmp←stateFolder FullFilename'cursor.tmp'
+ (⎕JSON⍠'Compact' 1⊢cursor)F.NPUT tmp 1
+ :If ⎕NEXISTS filename
+     ⎕NDELETE filename
+ :EndIf
+ filename ⎕NMOVE tmp
+ r←filename

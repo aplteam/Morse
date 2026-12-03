@@ -1,0 +1,19 @@
+ R←Test_Read_004(stopFlag batchFlag);⎕TRAP;folder;filename;lines;ends
+⍝ ReadRawLines returns no lines for a missing file, at the end of a file, and keeps empty lines in step with their offsets.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ folder←∆Folder'Test_Read_004'
+ (lines ends)←##.Morse.ReadRawLines(folder,'/notifications-2026.txt')0
+ →T.PassesIf(0=≢lines)∧0=≢ends
+
+ filename←folder,'/notifications-2026.txt'
+ filename ∆AppendBytes'UTF-8'⎕UCS'{"a":1}',(⎕UCS 10 10),'{"b":2}',⎕UCS 10
+ (lines ends)←##.Morse.ReadRawLines filename 0
+ →T.PassesIf 3=≢lines
+ →T.PassesIf 8 9 17≡ends
+ →T.PassesIf 0=≢2⊃lines
+ (lines ends)←##.Morse.ReadRawLines filename 17
+ →T.PassesIf(0=≢lines)∧0=≢ends
+
+ R←T._OK

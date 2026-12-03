@@ -1,0 +1,29 @@
+ R←Test_Read_003(stopFlag batchFlag);⎕TRAP;folder;filename;lines;ends;size;records
+⍝ ReadRawLines returns the complete lines with their end offsets and leaves an incomplete last line for later.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ folder←∆Folder'Test_Read_003'
+ filename←folder ∆WriteRecords'First' 'Zweite Meldung: Größe'
+ size←2 ⎕NINFO filename
+ (lines ends)←##.Morse.ReadRawLines filename 0
+ →T.PassesIf 2=≢lines
+ →T.PassesIf size=⊃⌽ends
+ →T.PassesIf(1+≢⊃lines)=⊃ends
+ →T.PassesIf~10∊∊lines
+ records←⎕JSON¨'UTF-8'∘⎕UCS¨lines
+ →T.PassesIf'First' 'Zweite Meldung: Größe'≡records.subject
+
+ filename ∆AppendBytes'UTF-8'⎕UCS'{"type":"publi'
+ (lines ends)←##.Morse.ReadRawLines filename 0
+ →T.PassesIf size=⊃⌽ends
+ (lines ends)←##.Morse.ReadRawLines filename(⊃ends)
+ →T.PassesIf 1=≢lines
+ →T.PassesIf size=⊃ends
+
+ filename ∆AppendBytes'UTF-8'⎕UCS'shed"}',⎕UCS 10
+ (lines ends)←##.Morse.ReadRawLines filename size
+ →T.PassesIf 1=≢lines
+ →T.PassesIf'{"type":"published"}'≡'UTF-8'⎕UCS⊃lines
+
+ R←T._OK

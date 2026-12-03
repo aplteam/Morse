@@ -1,0 +1,10 @@
+ R←Test_Read_007(stopFlag batchFlag);⎕TRAP;cursor
+⍝ FirstCursor points to the beginning of the oldest file, and there is no cursor when there are no files.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ →T.PassesIf ⍬≡##.Morse.FirstCursor 0⍴⊂''
+ cursor←##.Morse.FirstCursor'notifications-2025.txt' 'notifications-2026.txt'
+ →T.PassesIf'notifications-2025.txt' 0≡cursor.(file offset)
+
+ R←T._OK

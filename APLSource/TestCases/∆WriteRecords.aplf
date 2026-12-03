@@ -1,0 +1,9 @@
+ filename←folder ∆WriteRecords subjects;parms;subject;record
+⍝ Writes one "published" record per item of `subjects` with MorseWriter into `folder` and returns the name of the file.
+ parms←MorseWriter.CreateParms folder
+ :For subject :In ⊆subjects
+     record←⎕NS''
+     record.type←'published'
+     record.subject←subject
+     filename←parms MorseWriter.Write record
+ :EndFor

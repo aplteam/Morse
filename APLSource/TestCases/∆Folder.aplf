@@ -1,0 +1,5 @@
+ folder←∆Folder name
+⍝ Returns a fresh, empty sub-folder `name` of the test folder.
+ FilesAndDirs.RmDir GetTempPath name
+ folder←GetTempPath name
+ 3 ⎕MKDIR folder

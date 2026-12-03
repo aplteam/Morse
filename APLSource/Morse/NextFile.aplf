@@ -1,0 +1,9 @@
+ name←names NextFile current;ranks;later
+⍝ Returns the first of the sorted `names` that comes after `current`, or '' when there is none.
+⍝ `current` need not be one of `names`: when its file has been deleted, the result is the file to carry on with.
+ ranks←⍋⍋names,⊂current
+ later←(¯1↓ranks)>⊃⌽ranks
+ name←''
+ :If ∨/later
+     name←⊃later/names
+ :EndIf

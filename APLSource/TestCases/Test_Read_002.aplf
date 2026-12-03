@@ -1,0 +1,14 @@
+ R←Test_Read_002(stopFlag batchFlag);⎕TRAP;names
+⍝ NextFile returns the file after the current one, also when the current one has gone, and nothing after the last.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ names←'n-2026-W01.txt' 'n-2026-W02.txt' 'n-2026-W10.txt'
+ →T.PassesIf'n-2026-W02.txt'≡names ##.Morse.NextFile'n-2026-W01.txt'
+ →T.PassesIf'n-2026-W10.txt'≡names ##.Morse.NextFile'n-2026-W02.txt'
+ →T.PassesIf''≡names ##.Morse.NextFile'n-2026-W10.txt'
+ →T.PassesIf'n-2026-W02.txt'≡(1↓names)##.Morse.NextFile'n-2026-W01.txt'     ⍝ The current file was deleted
+ →T.PassesIf'n-2026-W01.txt'≡names ##.Morse.NextFile'n-2025-W52.txt'
+ →T.PassesIf''≡(0⍴⊂'')##.Morse.NextFile'n-2026-W01.txt'
+
+ R←T._OK
