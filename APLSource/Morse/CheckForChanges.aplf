@@ -10,7 +10,7 @@
      state.configAt←at
      (parms msg)←ReadConfig state.configFilename
      :If 0<≢msg
-         state LogError'Configuration changed but not used: ',msg
+         state LogError'Configuration changed but is invalid; carrying on with the old one: ',msg
      :Else
          changed←(parms⍎¨RestartKeys)≢¨state.parms⍎¨RestartKeys
          :For name :In changed/RestartKeys
@@ -20,7 +20,7 @@
          (ref msg)←(parms state.parms)LoadNotifier state.notifierFilename
          state.notifierAt←ModifiedAt state.notifierFilename
          :If 0<≢msg
-             state LogError'Configuration changed but not used, because the Notifier failed: ',msg
+             state LogError'Configuration changed but the Notifier could not be established with it; carrying on with the old configuration and Notifier: ',msg
          :Else
              state.parms←parms
              state.notifier←ref
@@ -33,7 +33,7 @@
      state.notifierAt←at
      (ref msg)←(state.parms state.parms)LoadNotifier state.notifierFilename
      :If 0<≢msg
-         state LogError'Notifier.apln changed but not used: ',msg
+         state LogError'Notifier changed but could not be established; carrying on with the old one: ',msg
      :Else
          state.notifier←ref
          state Log'Notifier.apln loaded again'
