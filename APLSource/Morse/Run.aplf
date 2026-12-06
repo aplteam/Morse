@@ -3,8 +3,7 @@
 ⍝ `passes` is how many passes to run; the default is no limit. Between two passes Morse waits `interval` seconds.\\
 ⍝ Returns an exit code: 0 after the passes asked for, 1 when the configuration or the Notifier cannot be used at
 ⍝ start-up (see `ReportStartupError`), 2 after an error nobody else dealt with. Such an error is logged; whatever
-⍝ started Morse restarts it.
-⍝ `LX` hands the exit code to `⎕OFF`.\\
+⍝ started Morse restarts it.\\
 ⍝ A weak interrupt (event 1002; `docker stop` sends SIGTERM, which arrives as one) ends Morse with 0 and a line in
 ⍝ the log. Only 1002 is trapped, not 1000: that would also catch stops set in the Tracer or in RIDE. With `debug`
 ⍝ set to 1 neither trap is active.
