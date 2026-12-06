@@ -10,5 +10,5 @@
  #.⎕EX #.⎕NL⍳16
  '#.Morse.Morse'#.⎕CY ⎕WSID
  {}⎕SE.Tatin.LoadDependencies(home,'/packages')'#'
- #.⎕LX←'#.Morse.Start'
+ #.⎕LX←'#.Morse.LX'
  0 ⎕SAVE ⎕WSID
