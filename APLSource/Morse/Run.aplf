@@ -2,7 +2,8 @@
 ⍝ Morse's main function: reads the configuration `configFilename`, loads the Notifier and runs the loop.\\
 ⍝ `passes` is how many passes to run; the default is no limit. Between two passes Morse waits `interval` seconds.\\
 ⍝ Returns an exit code: 0 after the passes asked for, 1 when the configuration or the Notifier cannot be used at
-⍝ start-up, 2 after an error nobody else dealt with. Such an error is logged; whatever started Morse restarts it.
+⍝ start-up (see `ReportStartupError`), 2 after an error nobody else dealt with. Such an error is logged; whatever
+⍝ started Morse restarts it.
 ⍝ `Start` hands the exit code to `⎕OFF`.
  :If 0=⎕NC'passes'
      passes←⌊/⍬
@@ -10,7 +11,7 @@
  CreateRefs ⍬
  (parms msg)←ReadConfig configFilename
  :If 0<≢msg
-     ⎕←'Morse cannot start: ',msg
+     configFilename ReportStartupError msg
      rc←1
      :Return
  :EndIf
@@ -20,9 +21,12 @@
  (ref msg)←parms LoadNotifier state.notifierFilename
  :If 0<≢msg
      state LogError'Morse cannot start: ',msg
-     ⎕←'Morse cannot start: ',msg
+     configFilename ReportStartupError msg
      rc←1
      :Return
+ :EndIf
+ :If ⎕NEXISTS StartupErrorFilename configFilename
+     ⎕NDELETE StartupErrorFilename configFilename         ⍝ Morse has started: the report is out of date
  :EndIf
  state.notifier←ref
  rc←0

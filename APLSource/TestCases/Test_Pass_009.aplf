@@ -1,0 +1,16 @@
+ R←Test_Pass_009(stopFlag batchFlag);⎕TRAP;state;notifications;log
+⍝ An incomplete last line in a file that a later file follows is logged as an error, and the pass moves on.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ (state notifications)←∆Setup'Test_Pass_009'
+ (notifications,'/notifications-2026-01.txt')∆Line'First' 'ok'
+ (notifications,'/notifications-2026-01.txt')∆AppendBytes'UTF-8'⎕UCS'{"type":"published","subj'
+ (notifications,'/notifications-2026-02.txt')∆Line'Second' 'ok'
+ →T.PassesIf 2 0 0≡##.Morse.Pass state
+ →T.PassesIf'First' 'Second'≡state.notifier.delivered
+ log←⊃,/{⊃⎕NGET ⍵}¨⊃0(⎕NINFO⍠1)state.parms.stateFolder,'/Morse_*.log'
+ →T.PassesIf∨/'Left behind an incomplete last line in notifications-2026-01.txt at '⍷log
+ →T.PassesIf∨/'(25 bytes without LF): carrying on with notifications-2026-02.txt'⍷log
+
+ R←T._OK

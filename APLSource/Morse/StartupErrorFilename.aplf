@@ -1,0 +1,3 @@
+ r←StartupErrorFilename configFilename
+⍝ Returns the name of the file in which Morse reports why it cannot start: `startup-error.txt` next to `configFilename`.
+ r←(⊃⎕NPARTS configFilename),'startup-error.txt'

@@ -1,9 +1,10 @@
- (delivered gaveUp waiting)←DeliverPending state;parms;names;cursor;filename;lines;ends;line;end;result;msg;next;record
+ (delivered gaveUp waiting)←DeliverPending state;parms;names;cursor;filename;lines;ends;line;end;result;msg;next;record;size
 ⍝ Delivers every record that has not been delivered yet, file by file, in order.\\
 ⍝ Returns how many records were delivered, how many were given up on (see `failed.txt`), and 1 when the pass ended
 ⍝ at a record that failed for now (0 from `Run`). That record is tried again on the next pass; the order is kept.\\
 ⍝ When Morse reaches the end of a file and a later file exists, it reads the file once more, to catch anything
-⍝ appended at the last moment, and then moves on. A file that has gone is skipped.
+⍝ appended at the last moment, and then moves on. A file that has gone is skipped. An incomplete last line left
+⍝ behind in a file Morse moves on from is logged as an error, because it will never be delivered.
  parms←state.parms
  delivered←gaveUp←waiting←0
  names←ListNotificationFiles parms.(folder stem)
@@ -43,6 +44,8 @@
      :If 0=≢lines
          :If ~⎕NEXISTS filename
              state Log cursor.file,' has gone: carrying on with ',next
+         :ElseIf cursor.offset<size←2 ⎕NINFO filename
+             state LogError'Left behind an incomplete last line in ',cursor.file,' at ',(⍕cursor.offset),' (',(⍕size-cursor.offset),' bytes without LF): carrying on with ',next
          :EndIf
          cursor←NewCursor next 0
          {}parms.stateFolder WriteCursor cursor

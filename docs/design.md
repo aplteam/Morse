@@ -89,7 +89,7 @@ A change of period while files exist breaks that order: `notifications-2026-11.t
 * Each pass reads raw bytes from the cursor to the last LF and decodes them with `'UTF-8'⎕UCS`.
 * An incomplete last line is a record still being written: it is picked up next time.
 * The cursor moves forward after each record that the delivery function has dealt with, so delivery is at least once: if Morse dies between delivering and saving, it delivers that record again.
-* When Morse reaches the end of its file and a later file exists, it reads the old file once more, to catch anything appended at the last moment, and then moves on to the beginning of the next one.
+* When Morse reaches the end of its file and a later file exists, it reads the old file once more, to catch anything appended at the last moment, and then moves on to the beginning of the next one. An incomplete last line left behind in the old file can then never be delivered; Morse logs it as an error. MorseWriter writes each record with a single `⎕NAPPEND`, so this should not happen.
 * When the cursor's file has gone, because somebody deleted it, Morse carries on with the next file and logs that.
 
 ### The first start
@@ -177,7 +177,7 @@ At the start of every pass Morse looks for changes, the way the Tatin server doe
 * `folder`, `stem` and `stateFolder` take effect only after a restart: a change to them would make the cursor meaningless or lose it. Morse logs that such a change is waiting for a restart. Everything else takes effect straight away.
 * When the build ID of the workspace on disk differs from the one it had at start-up and `reloadWS` is 1, Morse does a `⎕LOAD ⎕WSID`. That happens only between passes; the cursor is saved after every record, so nothing is lost or delivered twice.
 
-At start-up there is nothing to fall back on: a configuration or a Notifier that cannot be used ends Morse with a non-zero exit code.
+At start-up there is nothing to fall back on: a configuration or a Notifier that cannot be used ends Morse with exit code 1. Without a usable configuration there is no state folder and so no log, so Morse reports the reason in two other places: with `⍞`, which reaches `docker logs` from the runtime (`⎕←` does not), and in `startup-error.txt` next to the configuration file. Morse deletes that file once it has started successfully.
 
 ### When Morse itself fails
 
@@ -290,7 +290,7 @@ A record's `mode`, when it has one, decides the answer. This is what a real serv
 
 * `"later"`: `0`, as long as there is no file `allow` in the folder; once there is one, the record is delivered
 * `"never"`: `¯1`
-* `"crash"`: `Run` signals a DOMAIN ERROR, which Morse counts as `0`
+* `"crash"`: `Run` signals a DOMAIN ERROR, which Morse counts as `0`, until there is a file `allow`, like `"later"`. Without that, a record that always crashes would hold up every record after it for good
 * anything else, or no `mode`: delivered
 
 Real records have no `mode`, so a copy of a real notifications file is delivered in full; a few records with a `mode`, added by hand, test the rest. `Admin.Make` does not copy this Notifier into `Dist/`: for a test, it goes into the folder named by `notifierFolder` in place of the Postmark one.

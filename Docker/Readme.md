@@ -14,3 +14,5 @@ The steps:
 4. Call `./BuildImage.sh`, then `./CreateMorseDockerContainer.sh`, then `./start-morse.sh`.
 
 `docker inspect --format '{{.State.Health.Status}}' morse` says whether Morse is still making passes.
+
+When the container keeps restarting, Morse cannot start: `docker logs morse` and `/var/morse/morse/startup-error.txt` say why.
