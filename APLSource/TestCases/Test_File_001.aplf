@@ -1,0 +1,17 @@
+ R←Test_File_001(stopFlag batchFlag);⎕TRAP;parms;ref;msg
+⍝ The file Notifier loads and creates its folder, and refuses a configuration without a folder.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ (parms ref msg)←∆FileNotifier'Test_File_001'
+ →T.PassesIf''≡msg
+ →T.PassesIf ref≡##.Notifier
+ →T.PassesIf ⎕NEXISTS parms.notifier.folder
+
+ ##.⎕EX'Notifier'
+ parms.notifier.⎕EX'folder'
+ (ref msg)←parms ##.Morse.LoadNotifier ##.CiderConfig.HOME,'/Notifiers/File/Notifier.apln'
+ →T.PassesIf ⍬≡ref
+ →T.PassesIf∨/'"folder" must name'⍷msg
+
+ R←T._OK

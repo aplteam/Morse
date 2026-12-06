@@ -1,0 +1,6 @@
+ (parms ref msg)←∆FileNotifier name
+⍝ Loads the file Notifier with a fresh state folder `name`; it writes to the sub-folder "out", which does not exist yet.
+ parms←∆Parms name
+ parms.notifier←⎕NS''
+ parms.notifier.folder←parms.stateFolder,'/out'
+ (ref msg)←parms ##.Morse.LoadNotifier ##.CiderConfig.HOME,'/Notifiers/File/Notifier.apln'

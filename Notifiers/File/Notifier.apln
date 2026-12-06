@@ -1,0 +1,72 @@
+:Namespace Notifier
+⍝ Morse's Notifier for testing Morse: it writes every record it delivers to a file instead of sending it.\\
+⍝ Its section of Morse's configuration:
+⍝ * `folder`: where it writes `delivered.txt`; it is created when it does not exist yet\\
+⍝ Every record delivered becomes one line of JSON in `delivered.txt`, with the time of delivery in `deliveredAt`
+⍝ and the record in `record`.\\
+⍝ A record's `mode`, when it has one, decides what `Run` answers:
+⍝ * "later": 0, as long as there is no file `allow` in `folder`; delivered once there is one
+⍝ * "never": ¯1
+⍝ * "crash": `Run` signals a DOMAIN ERROR
+⍝ * anything else, or no `mode`: delivered
+
+    ⎕IO←1 ⋄ ⎕ML←1
+
+    ∇ Init config;msg
+    ⍝ Checks `config` and creates its folder when needed.
+      msg←CheckConfig config
+      msg ⎕SIGNAL 11/⍨0<≢msg
+      {}3 ⎕MKDIR config.folder
+    ∇
+
+    ∇ r←config Run record;mode
+    ⍝ Returns Morse's `(result msg)` for `record` according to its `mode`.
+      mode←record Value'mode'
+      :If 'later'≡mode
+      :AndIf ~⎕NEXISTS config.folder,'/allow'
+          r←0('Waiting for the file "allow" in ',config.folder)
+      :ElseIf 'never'≡mode
+          r←¯1 'The record asks to be given up on'
+      :ElseIf 'crash'≡mode
+          'The record asks for a crash'⎕SIGNAL 11
+      :Else
+          config Write record
+          r←1 ''
+      :EndIf
+    ∇
+
+    ∇ msg←CheckConfig config
+    ⍝ Returns why `config` cannot be used, or ''.
+      msg←''
+      :If ~IsText config Value'folder'
+          msg←'"folder" must name the folder for "delivered.txt"'
+      :EndIf
+    ∇
+
+    ∇ config Write record;entry
+    ⍝ Appends `record` to `delivered.txt` as one line of JSON.
+      entry←⎕NS''
+      entry.deliveredAt←Now
+      entry.record←record
+      {}(⊂⎕JSON entry)⎕NPUT(config.folder,'/delivered.txt')2
+    ∇
+
+    ∇ r←Now
+    ⍝ Returns the local time as "YYYY-MM-DD hh:mm:ss".
+      r←,'ZI4,<->,ZI2,<->,ZI2,< >,ZI2,<:>,ZI2,<:>,ZI2'⎕FMT 1 6⍴⎕TS
+    ∇
+
+    ∇ r←ns Value name
+    ⍝ Returns the value of `name` in `ns`, or ⍬ when there is none.
+      r←⍬
+      :If 0≠ns.⎕NC⊂name
+          r←ns⍎name
+      :EndIf
+    ∇
+
+    ∇ r←IsText y
+    ⍝ Returns 1 when `y` is a character vector that is not empty.
+      r←(1=≢⍴y)∧(0<≢y)∧##.APLTreeUtils2.IsChar y
+    ∇
+
+:EndNamespace

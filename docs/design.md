@@ -280,6 +280,21 @@ An invalid address in a route also produces `ErrorCode` 300, so a typo there sen
 
 The test cases call Postmark with the token `POSTMARK_API_TEST`. Postmark's documentation says it is for test emails "that don't actually get delivered" when "you just need to know if your data is valid". Tried on 2026-12-03, it answers HTTP 200 with "Test job accepted" for a valid email, and rejects an invalid `From` or `To` address, a missing body and an `.exe` attachment just as a real send would. It accepts any sender domain and any message stream, so those two show up only with the real token. A wrong token gets HTTP 401. The test that talks to Postmark reports itself as not applicable when there is no connection.
 
+## The file Notifier
+
+`Notifiers/File/` holds a Notifier for testing Morse itself. Whether email arrives is the Postmark Notifier's business, and its own test cases cover that. Everything else (reading, the cursor, retrying, `failed.txt`, the heartbeat, restarts, the Docker setup) can be tested without sending anything.
+
+Its section of Morse's configuration has one entry, `folder`, which `Init` creates when needed. Every record it delivers becomes one line of JSON in `delivered.txt` in that folder, with the time of delivery in `deliveredAt` and the record in `record`.
+
+A record's `mode`, when it has one, decides the answer. This is what a real service cannot give you: a record that fails for now and goes through later.
+
+* `"later"`: `0`, as long as there is no file `allow` in the folder; once there is one, the record is delivered
+* `"never"`: `¯1`
+* `"crash"`: `Run` signals a DOMAIN ERROR, which Morse counts as `0`
+* anything else, or no `mode`: delivered
+
+Real records have no `mode`, so a copy of a real notifications file is delivered in full; a few records with a `mode`, added by hand, test the rest. `Admin.Make` does not copy this Notifier into `Dist/`: for a test, it goes into the folder named by `notifierFolder` in place of the Postmark one.
+
 ## Misc
 
 ### Flood control
