@@ -1,5 +1,5 @@
  R←Test_File_002(stopFlag batchFlag);⎕TRAP;parms;ref;msg;result;filename;lines;entry;qdmx
-⍝ The file Notifier writes delivered records to its file and answers according to a record's mode.
+⍝ The file Notifier writes delivered records to its file and answers according to a record's mode, and lets a waiting or crashing record through once there is a file allow.
  ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
  R←T._Failed
 
@@ -27,8 +27,10 @@
  (⊂'')⎕NPUT parms.notifier.folder,'/allow'
  (result msg)←parms.notifier ref.Run ∆Rec'later'
  →T.PassesIf(1 '')≡result msg
+ (result msg)←parms.notifier ref.Run ∆Rec'crash'
+ →T.PassesIf(1 '')≡result msg
  lines←⊃⎕NGET filename 1
- →T.PassesIf 2=≢lines
+ →T.PassesIf 3=≢lines
  entry←⎕JSON 2⊃lines
  →T.PassesIf'later'≡entry.record.mode
  →T.PassesIf'published'≡entry.record.type

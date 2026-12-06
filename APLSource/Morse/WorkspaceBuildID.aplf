@@ -1,8 +1,11 @@
- r←WorkspaceBuildID
+ r←WorkspaceBuildID;filename
 ⍝ Returns the build ID of the workspace file Morse was loaded from, or '' when there is none:
 ⍝ in the project, the workspace was never saved.
+⍝ `⎕WSID` has no extension after a load (seen in 18.2 on Windows and 20.0 on Linux), so `.dws` is added.
  r←''
  :If 'CLEAR WS'≢⎕WSID
- :AndIf ⎕NEXISTS ⎕WSID
-     r←2 ⎕NQ #'GetBuildID'⎕WSID
+     filename←⎕WSID,(~'.dws'≡⎕C ¯4↑⎕WSID)/'.dws'
+     :If ⎕NEXISTS filename
+         r←2 ⎕NQ #'GetBuildID'filename
+     :EndIf
  :EndIf

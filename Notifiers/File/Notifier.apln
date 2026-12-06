@@ -7,7 +7,7 @@
 ⍝ A record's `mode`, when it has one, decides what `Run` answers:
 ⍝ * "later": 0, as long as there is no file `allow` in `folder`; delivered once there is one
 ⍝ * "never": ¯1
-⍝ * "crash": `Run` signals a DOMAIN ERROR
+⍝ * "crash": `Run` signals a DOMAIN ERROR, as long as there is no file `allow` in `folder`; delivered once there is one
 ⍝ * anything else, or no `mode`: delivered
 
     ⎕IO←1 ⋄ ⎕ML←1
@@ -22,13 +22,12 @@
     ∇ r←config Run record;mode
     ⍝ Returns Morse's `(result msg)` for `record` according to its `mode`.
       mode←record Value'mode'
-      :If 'later'≡mode
-      :AndIf ~⎕NEXISTS config.folder,'/allow'
-          r←0('Waiting for the file "allow" in ',config.folder)
-      :ElseIf 'never'≡mode
+      :If 'never'≡mode
           r←¯1 'The record asks to be given up on'
-      :ElseIf 'crash'≡mode
-          'The record asks for a crash'⎕SIGNAL 11
+      :ElseIf (⊂mode)∊'later' 'crash'
+      :AndIf ~⎕NEXISTS config.folder,'/allow'
+          'The record asks for a crash'⎕SIGNAL 11/⍨'crash'≡mode
+          r←0('Waiting for the file "allow" in ',config.folder)
       :Else
           config Write record
           r←1 ''
