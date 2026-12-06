@@ -3,4 +3,4 @@
 ⍝ The name of the configuration file comes from MORSE_CONFIG, given on the command line (MORSE_CONFIG=/morse/morse.json5)
 ⍝ or as an environment variable.
  rc←Run GetConfigFilename
- ⎕OFF rc                              ⍝ Not `⎕OFF Run …`: that ends the interpreter without calling `Run`
+ rc OFF ⍬
