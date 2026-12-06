@@ -1,3 +1,4 @@
- r←ConfigKeys
-⍝ Returns the names a configuration file may define; see `CreateParms`.
- r←'folder' 'stem' 'stateFolder' 'notifierFolder' 'interval' 'stuckAfter' 'pingUrl' 'reloadWS' 'debug' 'notifier'
+ r←ConfigKeys;p
+⍝ Returns the names a configuration file may define: those `CreateParms` gives a default to.
+ p←CreateParms
+ r←p.⎕NL ¯2 ¯9                         ⍝ 9: `notifier` is a namespace
