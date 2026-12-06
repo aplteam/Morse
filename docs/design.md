@@ -181,7 +181,7 @@ At start-up there is nothing to fall back on: a configuration or a Notifier that
 
 ### When Morse itself fails
 
-Morse writes its log with the APLTree `Logger` package into its state folder. One trap at the top logs any error that nobody else dealt with and ends Morse with a non-zero exit code; Docker then restarts it. The exit codes are 0 for a normal end, 1 when Morse cannot start (a configuration or Notifier it cannot use) and 2 after an error nobody handled. Morse does not use HandleError: it could not deliver its own crash report anyway.
+Morse writes its log with the APLTree `Logger` package into its state folder. One trap at the top logs any error that nobody else dealt with and ends Morse with a non-zero exit code; Docker then restarts it. The exit codes are 0 for a normal end, 1 when Morse cannot start (a configuration or Notifier it cannot use) and 2 after an error nobody handled. `docker stop` sends SIGTERM, which arrives as a weak interrupt, event 1002 (seen in the 20.0 runtime; to be checked in 18.2). The trap at the top catches 1002, and only 1002, so Morse logs that it was stopped and ends with 0. It does not trap 1000, which would also catch stops set in the Tracer or in RIDE. With `debug` set to 1 neither trap is active. Morse does not use HandleError: it could not deliver its own crash report anyway.
 
 ### Who notices
 
