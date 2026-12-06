@@ -1,6 +1,6 @@
  {r}←Make;M;C;path;path2;zipFilename;noOf;answer;q;flag;aplVersion;report
 ⍝ "Make"s Morse: builds the workspace Morse.dws, which starts Morse through ⎕LX, in the sub-folder Morse of the
-⍝ distribution folder, together with LICENSE and NOTICE.md, and puts all that into a ZIP file.\\
+⍝ distribution folder, together with LICENSE, NOTICE.md and the Postmark Notifier, and puts all that into a ZIP file.\\
 ⍝ Must run under Dyalog 18.2, the version in Morse's Docker image: an interpreter cannot load a workspace saved
 ⍝ by a later version.\\
 ⍝ The function checks whether `MakeHelpers` is available in `⎕SE`. If it is, the user is asked whether she wants
@@ -49,6 +49,7 @@
      SaveProjectWorkspace C.HOME
      M←⎕SE.MakeHelpers
      (C.HOME,'/LICENSE')M.CopyTo path2,'/'
+     (C.HOME,'/Notifiers/Postmark/Notifier.apln')M.CopyTo path2,'/'
      report←('# Third-Party Licenses' '')M.CreateNoticeFile(C.HOME,'/packages')path2
      ('Missing a license file: ',⊃{⍺,', ',⍵}/report,⊂'')⎕SIGNAL 11/⍨0<≢report
      zipFilename←M.CreateZipFile'Morse'path2 #.Morse.Version

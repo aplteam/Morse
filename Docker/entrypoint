@@ -1,0 +1,23 @@
+#!/bin/bash
+
+## This docker image includes a copy of Dyalog APL that should only be used within this container to run Morse and must not be extracted.
+
+## This file replaces the Dyalog mapl script
+
+export DYALOG=/opt/mdyalog/{{DYALOG_RELEASE}}/64/unicode/
+export LD_LIBRARY_PATH="${DYALOG}:${LD_LIBRARY_PATH}"
+export TERM=dumb
+export APL_TEXTINAPLCORE=${APL_TEXTINAPLCORE-1}
+export TRACE_ON_ERROR=0
+export SESSION_FILE="${SESSION_FILE-$DYALOG/default.dse}"
+
+export CLASSICMODE=1
+export SINGLETRACE=1
+
+## Morse reads the name of its configuration file from MORSE_CONFIG; `docker create -e MORSE_CONFIG=...` overrides this
+export MORSE_CONFIG="${MORSE_CONFIG-/morse/morse.json5}"
+
+WS="/morse/Morse.dws"
+
+## exec: Dyalog replaces this script, so it receives Docker's signals and its exit code is the container's
+exec $DYALOG/dyalog.rt +s -q ${WS} "$@"

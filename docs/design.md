@@ -135,14 +135,14 @@ A record that keeps failing with `0` is logged when it first fails and again onl
 
 ## Configuration
 
-Morse's configuration is a JSON5 file, read with `FilesAndDirs.NGET` and `⎕JSON⍠'Dialect' 'JSON5'`. People write it by hand, so comments and trailing commas help, and it matches the other configuration files around Tatin and Cider. Its name is passed as `MORSE_CONFIG`, either on the command line (`MORSE_CONFIG=/app/morse.json5`) or as an environment variable.
+Morse's configuration is a JSON5 file, read with `FilesAndDirs.NGET` and `⎕JSON⍠'Dialect' 'JSON5'`. People write it by hand, so comments and trailing commas help, and it matches the other configuration files around Tatin and Cider. Its name is passed as `MORSE_CONFIG`, either on the command line (`MORSE_CONFIG=/morse/morse.json5`) or as an environment variable.
 
 ```json5
 {
   folder: "/notifications",        // where the notifications files are
   stem: "notifications",
   stateFolder: "/state",           // cursor, heartbeat, log, failed.txt
-  notifierFolder: "/app",          // holds Notifier.apln
+  notifierFolder: "/morse",        // holds Notifier.apln
   interval: 60,                    // seconds between two passes
   stuckAfter: 3600,                // seconds after which a record counts as stuck
   pingUrl: "",                     // dead man's switch; empty means no ping
@@ -210,22 +210,23 @@ The Tatin server runs in a Docker container. Morse gets a container of its own r
 * **Docker does the restarting.** A restart policy brings a dead loop back.
 * **Other applications can use Morse**, or a Morse of their own, by mounting their notifications folder.
 
-Morse follows the practice of the Tatin server: an image of its own, built from a copy of Tatin's Dockerfile with an entrypoint that starts `Morse.dws`, and a script that creates the container with bind mounts. Roughly, with the host paths still to be decided:
+Morse follows the practice of the Tatin server. The folder `Docker/` holds a copy of Tatin's Dockerfile with an entrypoint that starts `/morse/Morse.dws`, scripts that build the image, create the container and start it, and `morse.json5`, the configuration for the Tatin server with the addresses still to be filled in. Its `Readme.md` lists the steps. The container is created like this:
 
 ```bash
 docker create --name morse --user 1001 \
-  --mount type=bind,source=/var/morse/app,target=/app \
+  --mount type=bind,source=/var/morse/morse,target=/morse \
   --mount type=bind,source=/var/morse/state,target=/state \
-  --mount type=bind,source=<Tatin's notifications folder>,target=/notifications,readonly \
-  --mount type=bind,source=<Tatin's error folder>,target=<the same path as in Tatin's container>,readonly \
+  --mount type=bind,source=/var/tatin/prod/ServerData/Notifications,target=/app/ServerData/Notifications,readonly \
   --health-cmd 'test -n "$(find /state/heartbeat -mmin -5)"' \
   --log-driver local morse/v1
 docker update --restart always morse
 ```
 
-* `/app` holds `Morse.dws`, the configuration and `Notifier.apln`.
+* `/morse` holds `Morse.dws`, `morse.json5` and `Notifier.apln`. `Admin.Make` puts the workspace and the Notifier into `Dist/Morse/`.
 * `/state` holds the cursor, the heartbeat, the log, `failed.txt` and the Postmark token (mode 600).
-* Tatin's error folder is mounted at the same path it has in Tatin's container, so the paths in a crash record's `attachments` work unchanged.
+* Tatin writes its crash reports into the sub-folder `reports` of its notifications folder (`[TRAP]Folder` in its INI file). One mount therefore covers the records and the reports. It uses the path the folder has in Tatin's container, so the paths in a crash record's `attachments` work unchanged. Morse's own files cannot live in `/app` for that reason.
+* The entrypoint sets `MORSE_CONFIG` to `/morse/morse.json5` unless the container is created with another one, and starts Dyalog with `exec`, so Dyalog gets Docker's signals and its exit code becomes the container's.
+* The files in `Docker/` are checked out with LF line endings on every platform (see `.gitattributes`); a CRLF after `#!/bin/bash` would stop the entrypoint from running.
 
 Both containers run on the same Linux kernel, and a bind mount is an ordinary directory on the host's file system, not a network share.
 
@@ -293,4 +294,4 @@ A recurring crash produces a stream of near-identical records. Throttling them i
 
 Tatin already writes its notifications with MorseWriter: `NotifyCrash`, `NotifyMaintenanceCrash`, `NotifyPublished` and `NotifyDeleted` call `WriteNotification`, which takes its parameters from the `[NOTIFICATIONS]` section of the INI file. The SMTP code and the `[EMAIL]` section are gone. The recipients that used to be there (`To`, `CC`, `gatekeeper`) belong in the `routes` of Morse's configuration.
 
-Tatin's code needs nothing more. On the server, Morse's container mounts Tatin's notifications folder and error folder read-only (see "With Docker: a container of its own").
+Tatin's code needs nothing more. On the server, Morse's container mounts Tatin's notifications folder, which holds the crash reports as well, read-only (see "With Docker: a container of its own").

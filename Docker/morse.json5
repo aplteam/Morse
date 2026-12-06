@@ -1,0 +1,23 @@
+// Morse's configuration for the Tatin production server: copy it to /var/morse/morse and fill in the addresses
+{
+  folder: "/app/ServerData/Notifications",   // Tatin's notifications folder, mounted read-only
+  stem: "notifications",
+  stateFolder: "/state",
+  notifierFolder: "/morse",                  // holds Notifier.apln
+  interval: 60,
+  stuckAfter: 3600,
+  pingUrl: "",                               // the dead man's switch, once there is one
+  reloadWS: 1,
+  debug: 0,
+  notifier: {
+    tokenFile: "/state/postmark-token",
+    from: "notifications@tatin.dev",
+    messageStream: "outbound",
+    routes: {
+      crash:     { to: ["..."] },
+      published: { to: ["..."] },            // the gatekeeper
+      deleted:   { to: ["..."] },
+      "*":       { to: ["..."] },
+    },
+  },
+}
