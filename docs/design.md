@@ -22,6 +22,8 @@ Writing a record to a file takes milliseconds and does not depend on anything ou
 * **MorseWriter** is a Tatin package the application calls. It appends one record to the notifications file and returns. It does not know how, or whether, the record will be delivered.
 * **Morse** is a separate APL program that runs permanently (see "Running Morse"). It reads the records that have not been delivered yet and hands each one to the delivery function.
 
+![How a notification travels from the application to its recipients, and what watches Morse](Overview.svg)
+
 They live in two projects and two repositories: MorseWriter in `aplteam/MorseWriter`, Morse in `aplteam/Morse`. MorseWriter's README describes the file format in full, because that format is the contract between the two, and points to this document.
 
 One repository for both would have been natural, since the reader and the writer have to agree on the format. It does not fit the tools, though:
@@ -152,6 +154,8 @@ Morse runs permanently. Each pass:
 3. touches the file `heartbeat` in its state folder;
 4. pings `pingUrl`, unless a record has been stuck for longer than `stuckAfter`;
 5. waits `interval` seconds.
+
+![One pass of Morse's loop](OnePass.svg)
 
 ### Changes on the fly
 

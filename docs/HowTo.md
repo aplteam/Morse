@@ -9,6 +9,8 @@ This document describes how to set up, run, update and watch Morse, either by st
 
 Running the workspace directly suits trying Morse out, testing it and running it on Windows. The Docker container is meant for production next to an application that runs in Docker itself, such as the Tatin server.
 
+![How a notification travels from the application to its recipients, and what watches Morse](Overview.svg)
+
 ## What you need
 
 * **The workspace.** `Admin.Make` puts `Morse-<version>.zip` into `Dist/`. It holds `Morse.dws`, the Postmark Notifier `Notifier.apln`, `LICENSE` and `NOTICE.md`. `Make` runs under Dyalog 18.2, so the workspace can be loaded by 18.2 and any later version.
