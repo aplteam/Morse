@@ -135,22 +135,7 @@ A record that keeps failing with `0` is logged when it first fails and again onl
 
 ## Configuration
 
-Morse's configuration is a JSON5 file, read with `FilesAndDirs.NGET` and `⎕JSON⍠'Dialect' 'JSON5'`. People write it by hand, so comments and trailing commas help, and it matches the other configuration files around Tatin and Cider. Its name is passed as `MORSE_CONFIG`, either on the command line (`MORSE_CONFIG=/morse/morse.json5`) or as an environment variable.
-
-```json5
-{
-  folder: "/notifications",        // where the notifications files are
-  stem: "notifications",
-  stateFolder: "/state",           // cursor, heartbeat, log, failed.txt
-  notifierFolder: "/morse",        // holds Notifier.apln
-  interval: 60,                    // seconds between two passes
-  stuckAfter: 3600,                // seconds after which a record counts as stuck
-  pingUrl: "",                     // dead man's switch; empty means no ping
-  reloadWS: 1,                     // reload the workspace when it changes on disk
-  debug: 0,                        // 1 switches the traps off
-  notifier: { … },                 // passed to Init and Run unchanged
-}
-```
+Morse's configuration is a JSON5 file, read with `FilesAndDirs.NGET` and `⎕JSON⍠'Dialect' 'JSON5'`. People write it by hand, so comments and trailing commas help, and it matches the other configuration files around Tatin and Cider. Its name is passed as `MORSE_CONFIG`, either on the command line (`MORSE_CONFIG=/morse/morse.json5`) or as an environment variable. The keys are described in "The configuration file" in [HowTo.md](HowTo.md).
 
 Unknown keys are rejected, so a typo does not go unnoticed. With `debug` set to 1, the traps around `Init` and `Run` and the trap at the top are switched off, so an error suspends Morse where it happened.
 
@@ -193,7 +178,7 @@ An external dead man's switch (healthchecks.io or similar) expects a ping from e
 
 ### Building
 
-`Admin.Make` builds `Dist/Morse/Morse.dws`, reorganised the way Plodder's is: the code from `#.Morse.Morse` becomes `#.Morse`, the packages go into `#`, and `Admin` and `TestCases` are not part of it. `⎕LX` starts the loop. `LICENSE` and a `NOTICE.md` with the licences of the packages go next to the workspace, and all of it into a ZIP file. `Make` must run under Dyalog 18.2, the version in Tatin's image: an interpreter cannot load a workspace saved by a later version.
+`Admin.Make` builds `Morse.dws`, reorganised the way Plodder's is: the code from `#.Morse.Morse` becomes `#.Morse`, the packages go into `#`, and `Admin` and `TestCases` are not part of it. `⎕LX` starts the loop. `LICENSE` and a `NOTICE.md` with the licences of the packages go next to the workspace, together with the Postmark Notifier, and all of it into `Dist/Morse-<version>.zip`. `Make` must run under Dyalog 18.2, the version in Tatin's image: an interpreter cannot load a workspace saved by a later version.
 
 Morse's dependencies are HttpCommand, FilesAndDirs, Logger and APLTreeUtils2. MorseWriter and Tester2 are development dependencies.
 
@@ -210,7 +195,7 @@ The Tatin server runs in a Docker container. Morse gets a container of its own r
 * **Docker does the restarting.** A restart policy brings a dead loop back.
 * **Other applications can use Morse**, or a Morse of their own, by mounting their notifications folder.
 
-Morse follows the practice of the Tatin server. The folder `Docker/` holds a copy of Tatin's Dockerfile with an entrypoint that starts `/morse/Morse.dws`, scripts that build the image, create the container and start it, and `morse.json5`, the configuration for the Tatin server with the addresses still to be filled in. Its `Readme.md` lists the steps. The container is created like this:
+Morse follows the practice of the Tatin server. The folder `Docker/` holds a copy of Tatin's Dockerfile with an entrypoint that starts `/morse/Morse.dws`, scripts that build the image, create the container and start it, and `morse.json5`, the configuration for the Tatin server with the addresses still to be filled in. The steps are in "Running in a Docker container" in [HowTo.md](HowTo.md). The container is created like this:
 
 ```bash
 docker create --name morse --user 1001 \
@@ -222,7 +207,7 @@ docker create --name morse --user 1001 \
 docker update --restart always morse
 ```
 
-* `/morse` holds `Morse.dws`, `morse.json5` and `Notifier.apln`. `Admin.Make` puts the workspace and the Notifier into `Dist/Morse/`.
+* `/morse` holds `Morse.dws`, `morse.json5` and `Notifier.apln`. `Admin.Make` puts the workspace and the Notifier into its ZIP file.
 * `/state` holds the cursor, the heartbeat, the log, `failed.txt` and the Postmark token (mode 600).
 * Tatin writes its crash reports into the sub-folder `reports` of its notifications folder (`[TRAP]Folder` in its INI file). One mount therefore covers the records and the reports. It uses the path the folder has in Tatin's container, so the paths in a crash record's `attachments` work unchanged. Morse's own files cannot live in `/app` for that reason.
 * The entrypoint sets `MORSE_CONFIG` to `/morse/morse.json5` unless the container is created with another one, and starts Dyalog with `exec`, so Dyalog gets Docker's signals and its exit code becomes the container's.
@@ -239,25 +224,11 @@ Both containers run on the same Linux kernel, and a bind mount is an ordinary di
 
 The repository holds a Notifier that sends email through Postmark's HTTP API, in `Notifiers/Postmark/`. The interface to Postmark is described in "Postmark: plan, 2026-11-25". It uses `##.HttpCommand`, a dependency of Morse.
 
-Its section of Morse's configuration:
-
-```json5
-notifier: {
-  tokenFile: "/state/postmark-token",
-  from: "notifications@tatin.dev",
-  messageStream: "outbound",
-  routes: {
-    crash:     { to: ["…"], cc: ["…"] },
-    published: { to: ["…"] },          // the gatekeeper
-    deleted:   { to: ["…"] },
-    "*":       { to: ["…"] },          // any other type
-  },
-}
-```
+Its section of Morse's configuration is described in "The Postmark Notifier's section" in [HowTo.md](HowTo.md).
 
 The mail is built from the record:
 
-* `To`, `Cc` and `Bcc` come from the route for the record's type, or from the route `"*"`. Each is an address or a list of addresses. `messageStream` is optional and defaults to `outbound`.
+* `To`, `Cc` and `Bcc` come from the route for the record's type, or from the route `"*"`.
 * `Subject` is `record.subject`, or the type when there is no subject.
 * `TextBody` is `record.body`, followed by every other field of the record as `name: value`, `type` and `created` first. Values that are not text are shown as JSON.
 * The files named in `attachments` are attached, with a media type judged by the extension. A file that does not exist, or one that would take the attachments past 9 MB of base64 (Postmark accepts 10 MB per email), is left out, and a line at the end of the text says so. The record's information still arrives.

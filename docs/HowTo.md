@@ -1,0 +1,214 @@
+[parm]:title = 'Morse - How-To'
+[parm]:toc   = 2 3 4
+[parm]:width = 1200
+
+
+# Morse: how to run it
+
+This document describes how to set up, run, update and watch Morse, either by starting the workspace directly or in a Docker container of its own. Why Morse works the way it does is in [design.md](design.md).
+
+Running the workspace directly suits trying Morse out, testing it and running it on Windows. The Docker container is meant for production next to an application that runs in Docker itself, such as the Tatin server.
+
+## What you need
+
+* **The workspace.** `Admin.Make` puts `Morse-<version>.zip` into `Dist/`. It holds `Morse.dws`, the Postmark Notifier `Notifier.apln`, `LICENSE` and `NOTICE.md`. `Make` runs under Dyalog 18.2, so the workspace can be loaded by 18.2 and any later version.
+* **A Notifier**, the namespace script `Notifier.apln` that delivers a record. There are two in the repository:
+  * `Notifiers/Postmark/`: sends email through Postmark. This is the one in the ZIP file.
+  * `Notifiers/File/`: writes every record to a file instead of delivering it, for testing Morse without sending anything.
+
+  What a Notifier of your own must look like is described in "The delivery mechanism" in [design.md](design.md).
+* **A configuration file**, described in the next section.
+* **The folder with the notifications files** written by the application through MorseWriter. Morse only reads it.
+
+## The configuration file
+
+The configuration is a JSON5 file, so comments and trailing commas are allowed. Morse takes its name from `MORSE_CONFIG` (see "Running the workspace").
+
+| Key | Default | Meaning |
+|---|---|---|
+| `folder` | none, required | The folder with the notifications files. |
+| `stem` | `"notifications"` | The first part of their names: Morse reads `<stem>-*.txt`. |
+| `stateFolder` | none, required | Morse's own folder; see "The state folder". Created when it does not exist. |
+| `notifierFolder` | none, required | The folder holding `Notifier.apln`. |
+| `interval` | `60` | Seconds between two passes. |
+| `stuckAfter` | `3600` | Seconds after which a record that keeps failing counts as stuck: Morse logs it and stops pinging `pingUrl`. |
+| `pingUrl` | `""` | The URL of a dead man's switch, such as healthchecks.io, pinged after every pass. Empty means no ping. |
+| `reloadWS` | `1` | `1` loads the workspace again when it has changed on disk. |
+| `debug` | `0` | `1` switches the traps off, so that an error suspends Morse where it happens. Use it in a session, not in a container. |
+| `notifier` | `{}` | The Notifier's own section. Morse passes it to the Notifier's `Init` and `Run` without looking inside. |
+
+Morse refuses to start with a configuration that has a key it does not know (a typo, most likely), a required key that is missing or empty, an `interval` or `stuckAfter` that is not a number greater than 0, or a `reloadWS` or `debug` other than 0 or 1.
+
+An example, as used in the Docker container:
+
+```json5
+{
+  folder: "/app/ServerData/Notifications",
+  stateFolder: "/state",
+  notifierFolder: "/morse",
+  pingUrl: "https://hc-ping.com/…",
+  notifier: {
+    tokenFile: "/state/postmark-token",
+    from: "notifications@tatin.dev",
+    routes: {
+      crash: { to: ["…"] },
+      "*":   { to: ["…"] },
+    },
+  },
+}
+```
+
+### The Postmark Notifier's section
+
+| Key | Meaning |
+|---|---|
+| `tokenFile` | The file holding the Postmark server token, and nothing else. White space around the token is ignored. |
+| `from` | The sender's address. It must belong to a sender signature or domain confirmed in Postmark. |
+| `messageStream` | Optional, `"outbound"` by default. |
+| `routes` | One object per type of record, with `to` and optionally `cc` and `bcc`, each an address or a list of addresses. The route `"*"` serves every type without a route of its own. |
+
+A record whose type has no route goes to `failed.txt`, unless there is a route `"*"`. How the email is built from a record, and how Postmark's answers are treated, is described in "The Postmark Notifier" in [design.md](design.md).
+
+### The file Notifier's section
+
+It has one key, `folder`: where the Notifier writes `delivered.txt`, one line of JSON per record. The folder is created when it does not exist. Records with a `mode` let you test failures; see "The file Notifier" in [design.md](design.md).
+
+## The state folder
+
+Morse keeps everything of its own in the state folder:
+
+| File | Content |
+|---|---|
+| `cursor.json` | The notifications file and the byte offset up to which records have been delivered. Morse may leave `cursor.tmp` instead, and reads that when `cursor.json` is missing. |
+| `heartbeat` | The time of the last pass, in UTC. |
+| `Morse_<yyyymmdd>.log` | The log, one file per day. |
+| `failed.txt` | One line of JSON per record Morse has given up on: `failedAt`, `message`, and the record as `record`, or as `line` when it was not a valid record. |
+
+When Morse cannot start, it writes the reason into `startup-error.txt` next to the configuration file, not into the state folder: without a usable configuration there is no state folder. The file is deleted as soon as Morse has started successfully.
+
+### The first start
+
+Without a cursor, Morse starts with the oldest notifications file and delivers every record in it and in the files after it. To skip what has been written so far, create `cursor.json` before the first start, with the name of the newest file and its size in bytes as the offset:
+
+```json
+{"file":"notifications-2026.txt","offset":48213}
+```
+
+On Linux, `stat -c %s notifications-2026.txt` gives the size.
+
+## Running the workspace
+
+`⎕LX` starts Morse, which runs until it is stopped. Morse takes the name of the configuration file from `MORSE_CONFIG`, given either on the command line or as an environment variable. On Windows:
+
+```
+"C:\Program Files\Dyalog\Dyalog APL-64 18.2 Unicode\dyalog.exe" C:\Morse\Morse.dws MORSE_CONFIG=C:/Morse/morse.json5
+```
+
+or:
+
+```
+set MORSE_CONFIG=C:/Morse/morse.json5
+"C:\Program Files\Dyalog\Dyalog APL-64 18.2 Unicode\dyalog.exe" C:\Morse\Morse.dws
+```
+
+When Morse ends, the interpreter ends with one of these exit codes:
+
+| Exit code | Meaning |
+|---|---|
+| 0 | Stopped by a weak interrupt, which is what `docker stop` sends. |
+| 1 | Morse could not start: the configuration or the Notifier cannot be used. The reason is in `startup-error.txt`, and Morse prints it; in a container it shows up in `docker logs`. |
+| 2 | An error nobody dealt with. It is in the log. |
+
+To stop Morse on Windows, end the process, for example with the Task Manager. The cursor is saved after every record, so at most the record being delivered at that moment is delivered again after the next start.
+
+### From a session
+
+To run Morse in a session, for testing or for debugging, load the workspace without running `⎕LX` and call `Run` yourself. Its optional left argument is the number of passes; without it, Morse runs until it is interrupted:
+
+```apl
+      )XLOAD C:\Morse\Morse
+      3 #.Morse.Run 'C:/Morse/morse.json5'
+```
+
+`Run` returns the exit code instead of ending the interpreter. In the project itself, the function is `#.Morse.Morse.Run`. With `debug` set to 1 in the configuration, an error suspends Morse where it happens.
+
+## Running in a Docker container
+
+The folder `Docker/` holds:
+
+* `Dockerfile` and `entrypoint`: the image, with Dyalog 18.2, which starts `/morse/Morse.dws`.
+* `BuildImage.sh`: builds the image `morse/v1`.
+* `CreateMorseDockerContainer.sh`: creates the container `morse` with its mounts and a healthcheck. It does not start it.
+* `start-morse.sh`: starts the container and sets its restart policy to `always`, so that Docker restarts it after a crash and after a reboot.
+* `morse.json5`: Morse's configuration for the Tatin server, with the addresses still to be filled in.
+
+The container sees three folders:
+
+| In the container | On the host | Content |
+|---|---|---|
+| `/morse` | `/var/morse/morse` | `Morse.dws`, `Notifier.apln`, `morse.json5` and, when Morse cannot start, `startup-error.txt` |
+| `/state` | `/var/morse/state` | the state folder, and the Postmark token |
+| `/app/ServerData/Notifications` | `/var/tatin/prod/ServerData/Notifications` | Tatin's notifications folder, read-only |
+
+The notifications folder is mounted at the path it has in Tatin's container, so the paths in a crash record's `attachments` work unchanged. For another application, change that mount in `CreateMorseDockerContainer.sh` and `folder` in the configuration.
+
+### Setting up
+
+1. Put the Dyalog installation file into `Docker/`. The Dockerfile expects `linux_64_18.2.45645_unicode.x86_64.deb`.
+2. Create the folders, owned by user 1001, the user the container runs as:
+
+   ```bash
+   sudo mkdir -p /var/morse/morse /var/morse/state
+   sudo chown 1001:1001 /var/morse/morse /var/morse/state
+   ```
+3. Unzip `Morse-<version>.zip` into `/var/morse/morse`, copy `Docker/morse.json5` there and fill in the addresses, and `pingUrl` if there is a dead man's switch.
+4. Put the Postmark server token into `/var/morse/state/postmark-token`, readable by user 1001 only:
+
+   ```bash
+   sudo chmod 600 /var/morse/state/postmark-token
+   sudo chown 1001:1001 /var/morse/state/postmark-token
+   ```
+5. To skip the records written so far, create `/var/morse/state/cursor.json` (see "The first start").
+6. In `Docker/`, build the image, create the container and start it:
+
+   ```bash
+   ./BuildImage.sh
+   ./CreateMorseDockerContainer.sh
+   ./start-morse.sh
+   ```
+
+### Watching it
+
+* `docker ps` shows whether the container is running, and its health.
+* `docker inspect --format '{{.State.Health.Status}}' morse` says `healthy` as long as Morse finishes a pass at least every 5 minutes. Keep `interval` well below that.
+* `docker logs morse` shows what Morse printed: the reason when it cannot start.
+* `/var/morse/state/Morse_<yyyymmdd>.log` is Morse's own log.
+* `/var/morse/state/failed.txt` holds the records Morse has given up on.
+
+### Stopping and starting
+
+* `docker stop morse` stops Morse. It logs "Morse stops: interrupted" and ends with exit code 0. Docker does not restart a container that was stopped by hand, but it does start it again after a reboot, because of the restart policy `always`.
+* `docker start morse` starts it again.
+* `docker restart morse` does both.
+
+### Changing things while Morse runs
+
+At the start of every pass Morse checks whether the configuration file, `Notifier.apln` or the workspace has changed.
+
+* **The configuration:** edit `/var/morse/morse/morse.json5`. It takes effect with the next pass, except for `folder`, `stem` and `stateFolder`, which need `docker restart morse`; Morse logs that such a change is waiting for a restart.
+* **The Notifier:** replace `/var/morse/morse/Notifier.apln`. It is fixed again and its `Init` called again with the next pass.
+* **The workspace:** replace `/var/morse/morse/Morse.dws`. With `reloadWS` set to 1, Morse loads it between two passes. Copy the new workspace next to the old one under another name first and then rename it, so that Morse never sees half a file.
+
+A changed configuration or Notifier that cannot be used is logged once, and Morse carries on with the old one. It tries again when the file changes again.
+
+### Another version of Dyalog
+
+`BuildImage.sh` builds with Dyalog 18.2. For another version, pass `--build-arg DYALOG_RELEASE=…` and `--build-arg DYALOG_VERSION=…` to `docker build`, and put the matching `.deb` file into `Docker/`. The workspace must have been saved by the same version or an earlier one.
+
+## When something goes wrong
+
+* **The container keeps restarting:** Morse cannot start. `docker logs morse` and `/var/morse/morse/startup-error.txt` say why, typically a mistake in the configuration, a missing token file, or a Notifier that does not fix.
+* **Records are not delivered:** the log says "Not delivered, trying again on the next pass" together with the Notifier's reason. Morse keeps the order of the records, so the records after that one wait as well. After `stuckAfter` seconds the log says "Stuck" and the pings to `pingUrl` stop, so the dead man's switch raises the alarm. A wrong Postmark token, for example, ends up here.
+* **A record is in `failed.txt`:** the Notifier gave up on it, or the line was not a valid record. Morse carries on with the next one. An invalid address in a route sends every record of that type there.
+* **The container is unhealthy:** no pass has finished for 5 minutes. Either the loop hangs, or a pass is taking very long, for example because a large backlog is being delivered. The log tells which; when it shows no progress, `docker restart morse`.
+* **A change has no effect:** look in the log for "changed but could not be established" or "changed but is invalid", or, for `folder`, `stem` and `stateFolder`, for "takes effect after a restart".
