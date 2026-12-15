@@ -220,7 +220,7 @@ docker create --name morse --user 1001 \
 docker update --restart always morse
 ```
 
-* `/morse` holds `Morse.dws`, `morse.cfg` and `Notifier.apln`. `Admin.Make` puts the workspace and the Notifier into its ZIP file.
+* `/morse` holds `Morse.dws`, `morse.cfg` and the folder `Notifiers`; the Notifier Morse uses is `Notifiers/Postmark/Notifier.apln`. `Admin.Make` puts the workspace and the folder `Notifiers` into its ZIP file.
 * `/state` holds the cursor, the heartbeat, the log, `failed.txt` and the Postmark token (mode 600).
 * Tatin writes its crash reports into the sub-folder `reports` of its notifications folder (`[TRAP]Folder` in its INI file). One mount therefore covers the records and the reports. It uses the path the folder has in Tatin's container, so the paths in a crash record's `attachments` work unchanged. Morse's own files cannot live in `/app` for that reason.
 * Morse reads `/morse/morse.cfg`, next to the workspace; `docker create -e MORSE_CONFIG=…` names another file. The entrypoint starts Dyalog with `exec`, so Dyalog gets Docker's signals and its exit code becomes the container's.
@@ -277,7 +277,7 @@ A record's `mode`, when it has one, decides the answer. This is what a real serv
 * `"crash"`: `Run` signals a DOMAIN ERROR, which Morse counts as `0`, until there is a file `allow`, like `"later"`. Without that, a record that always crashes would hold up every record after it for good
 * anything else, or no `mode`: delivered
 
-Real records have no `mode`, so a copy of a real notifications file is delivered in full; a few records with a `mode`, added by hand, test the rest. `Admin.Make` does not copy this Notifier into `Dist/`: for a test, it goes into the folder named by `notifierFolder` in place of the Postmark one.
+Real records have no `mode`, so a copy of a real notifications file is delivered in full; a few records with a `mode`, added by hand, test the rest. `Admin.Make` puts this Notifier into the ZIP file as well, in `Notifiers/File`; for a test, point `notifierFolder` at that folder instead of the Postmark one.
 
 ## Misc
 

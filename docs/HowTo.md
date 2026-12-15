@@ -15,7 +15,7 @@ Running the workspace directly suits trying Morse out, testing it and running it
 
 ## What you need
 
-* **The workspace.** `Admin.Make` puts `Morse-<version>.zip` into `Dist/`. It holds `Morse.dws`, the Postmark Notifier `Notifier.apln`, the configuration template `morse.cfg.template`, `LICENSE` and `NOTICE.md`. `Make` runs under Dyalog 18.2, so the workspace can be loaded by 18.2 and any later version.
+* **The workspace.** `Admin.Make` puts `Morse-<version>.zip` into `Dist/`. It holds `Morse.dws`, `LICENSE`, `NOTICE.md`, this document and the design as HTML, and the folder `Notifiers` with both Notifiers: `Notifiers/Postmark/Notifier.apln`, next to the configuration template `morse.cfg.template`, and `Notifiers/File/Notifier.apln`. `Make` runs under Dyalog 18.2, so the workspace can be loaded by 18.2 and any later version.
 * **A Notifier**, the namespace script `Notifier.apln` that delivers a record. There are two in the repository:
   * `Notifiers/Postmark/`: sends email through Postmark. This is the one in the ZIP file.
   * `Notifiers/File/`: writes every record to a file instead of delivering it, for testing Morse without sending anything.
@@ -51,7 +51,7 @@ An example, as used in the Docker container:
 {
   folder: "/app/ServerData/Notifications",
   stateFolder: "/state",
-  notifierFolder: "/morse",
+  notifierFolder: "/morse/Notifiers/Postmark",
   pingUrl: "https://hc-ping.com/…",
   notifier: {
     tokenFile: "/state/postmark-token",
@@ -182,7 +182,7 @@ The container sees three folders:
 
 | In the container | On the host | Content |
 |---|---|---|
-| `/morse` | `/var/morse/morse` | `Morse.dws`, `Notifier.apln`, `morse.cfg` and, when Morse cannot start, `startup-error.txt` |
+| `/morse` | `/var/morse/morse` | `Morse.dws`, `morse.cfg`, the folder `Notifiers` with the Postmark Notifier in `Notifiers/Postmark` and, when Morse cannot start, `startup-error.txt` |
 | `/state` | `/var/morse/state` | the state folder, and the Postmark token |
 | `/app/ServerData/Notifications` | `/var/tatin/prod/ServerData/Notifications` | Tatin's notifications folder, read-only |
 
@@ -197,7 +197,7 @@ The notifications folder is mounted at the path it has in Tatin's container, so 
    sudo mkdir -p /var/morse/morse /var/morse/state
    sudo chown 1001:1001 /var/morse/morse /var/morse/state
    ```
-3. Unzip `Morse-<version>.zip` into `/var/morse/morse`, copy `Docker/morse.cfg` there and fill in the addresses, and `pingUrl` if there is a dead man's switch.
+3. Unzip `Morse-<version>.zip` into `/var/morse/morse`, which puts the Postmark Notifier into `Notifiers/Postmark`, where `Docker/morse.cfg` expects it. Copy `Docker/morse.cfg` there and fill in the addresses, and `pingUrl` if there is a dead man's switch.
 4. Put the Postmark server token into `/var/morse/state/postmark-token`, readable by user 1001 only:
 
    ```bash
@@ -232,7 +232,7 @@ The notifications folder is mounted at the path it has in Tatin's container, so 
 At the start of every pass Morse checks whether the configuration file, `Notifier.apln` or the workspace has changed.
 
 * **The configuration:** edit `/var/morse/morse/morse.cfg`. It takes effect with the next pass, except for `folder`, `stem` and `stateFolder`, which need `docker restart morse`; Morse logs that such a change is waiting for a restart.
-* **The Notifier:** replace `/var/morse/morse/Notifier.apln`. It is fixed again and its `Init` called again with the next pass.
+* **The Notifier:** replace `/var/morse/morse/Notifiers/Postmark/Notifier.apln`. It is fixed again and its `Init` called again with the next pass.
 * **The workspace:** replace `/var/morse/morse/Morse.dws`. With `reloadWS` set to 1, Morse loads it between two passes. Copy the new workspace next to the old one under another name first and then rename it, so that Morse never sees half a file.
 
 A changed configuration or Notifier that cannot be used is logged once, and Morse carries on with the old one. It tries again when the file changes again.

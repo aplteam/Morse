@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Creates the container "morse", which delivers the notifications of the Tatin production server.
-# * /var/morse/morse holds Morse.dws, morse.cfg and Notifier.apln
+# * /var/morse/morse holds Morse.dws, morse.cfg and the folder Notifiers, with the Postmark Notifier in Notifiers/Postmark
 # * /var/morse/state holds the cursor, the heartbeat, the log, failed.txt and postmark-token (mode 600)
 # * Tatin's notifications folder is mounted read-only at the path it has in Tatin's container. Its sub-folder
 #   "reports" holds the crash reports, so the paths in a crash record's "attachments" work unchanged.
