@@ -1,7 +1,7 @@
  config←∆PostmarkConfig tokenFile
 ⍝ Returns a configuration for the Postmark Notifier, as Morse reads it from its configuration file:
-⍝ crash records go to two addresses with a copy to a third, all other types to a fourth.
+⍝ crash records go to two addresses with a copy to a third, all other types to the fallback, a fourth.
  config←'{tokenFile: "',tokenFile,'", from: "sender@example.com",'
- config,←' routes: {crash: {to: ["dev1@example.com", "dev2@example.com"], cc: "boss@example.com"},'
- config,←' "*": {to: "all@example.com"}}}'
+ config,←' routes: [{types: "crash", to: ["dev1@example.com", "dev2@example.com"], cc: "boss@example.com"}],'
+ config,←' fallback: {to: "all@example.com"}}'
  config←⎕JSON⍠'Dialect' 'JSON5'⊢config

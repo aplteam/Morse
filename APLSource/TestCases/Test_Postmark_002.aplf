@@ -1,5 +1,5 @@
- R←Test_Postmark_002(stopFlag batchFlag);⎕TRAP;parms;ref;msg;record;payload
-⍝ The Postmark Notifier addresses a record by the route for its type, or else by the route for any type.
+ R←Test_Postmark_002(stopFlag batchFlag);⎕TRAP;parms;ref;msg;record;payload;route
+⍝ The Postmark Notifier addresses a record by the route listing its type, or else by the fallback, and leaves empty copy lists out.
  ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
  R←T._Failed
 
@@ -25,6 +25,16 @@
  →T.PassesIf'all@example.com'≡payload.To
  →T.PassesIf 0=payload.⎕NC'Cc'
  →T.PassesIf'published'≡payload.Subject
+
+ record←⎕NS''
+ record.type←'crash'
+ route←⊃parms.notifier.routes
+ route.cc←⍬
+ route.bcc←''
+ (payload msg)←parms.notifier ref.BuildMessage record
+ →T.PassesIf''≡msg
+ →T.PassesIf 0=payload.⎕NC'Cc'
+ →T.PassesIf 0=payload.⎕NC'Bcc'
 
  parms.notifier.messageStream←'notifications'
  (payload msg)←parms.notifier ref.BuildMessage record

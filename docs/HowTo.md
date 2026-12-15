@@ -52,10 +52,10 @@ An example, as used in the Docker container:
   notifier: {
     tokenFile: "/state/postmark-token",
     from: "notifications@tatin.dev",
-    routes: {
-      crash: { to: ["…"] },
-      "*":   { to: ["…"] },
-    },
+    routes: [
+      { types: ["crash"], to: ["…"] },
+    ],
+    fallback: { to: ["…"] },
   },
 }
 ```
@@ -67,9 +67,33 @@ An example, as used in the Docker container:
 | `tokenFile` | The file holding the Postmark server token, and nothing else. White space around the token is ignored. |
 | `from` | The sender's address. It must belong to a sender signature or domain confirmed in Postmark. |
 | `messageStream` | Optional, `"outbound"` by default. |
-| `routes` | One object per type of record, with `to` and optionally `cc` and `bcc`, each an address or a list of addresses. The route `"*"` serves every type without a route of its own. |
+| `routes` | Optional: a list of routes, each for one or more types of record; see "Routes" below. |
+| `fallback` | Optional: the route for every type that no route lists; see "Routes" below. |
 
-A record whose type has no route goes to `failed.txt`, unless there is a route `"*"`. How the email is built from a record, and how Postmark's answers are treated, is described in "The Postmark Notifier" in [design.md](design.md).
+How the email is built from a record, and how Postmark's answers are treated, is described in "The Postmark Notifier" in [design.md](design.md).
+
+#### Routes
+
+Every record has a type, which the application sets when it writes the record: the Tatin server, for example, writes `crash`, `published` and `deleted`. A route says who gets the email for records of the types it lists. It is an object with `types`, a type or a list of types, and `to` and, optionally, `cc` and `bcc`, each an address or a list of addresses. `to` must not be empty; an empty `cc` or `bcc` means no copies. A type may appear in one route only. `fallback` is a route without `types`.
+
+For each record, the Notifier takes the route that lists the record's type. If there is none, it takes `fallback`. If there is no `fallback` either, it gives up on the record, and the record goes to `failed.txt`. The type must match an entry in `types` exactly, including case. There must be at least one route or a `fallback`.
+
+```json5
+routes: [
+  { types: "crash",     to: ["dev1@example.com", "dev2@example.com"], cc: "boss@example.com" },
+  { types: "published", to: "gatekeeper@example.com" },
+],
+fallback: { to: "admin@example.com" },
+```
+
+Here a crash report goes to two developers, with a copy to a third person, and a published package goes to the gatekeeper. Everything else, such as a deleted package, goes to the admin. To send two types to the same people, list both in one route: `types: ["deleted", "published"]`.
+
+A type can be any text, `package-deleted` for example: Morse compares it as text and never turns it into an APL name.
+
+Keep a `fallback`, even when every type you know of has a route of its own, for two reasons:
+
+* A record of a type the application only starts writing later would otherwise go straight to `failed.txt`, and nobody gets told.
+* A typo in `types`, such as `Crash` or `crsah` for `crash`, leaves that type without a route. With a `fallback` its records still reach somebody, who can then spot the mistake; without it, they all end up in `failed.txt`.
 
 ### The file Notifier's section
 

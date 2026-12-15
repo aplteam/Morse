@@ -4,8 +4,11 @@
 ⍝ * `tokenFile`: the file holding Postmark's server token
 ⍝ * `from`: the sender
 ⍝ * `messageStream`: optional, "outbound" by default
-⍝ * `routes`: for every type of record an object with `to` and optionally `cc` and `bcc`, each an address or a
-⍝   list of addresses. The route `"*"` serves every type without a route of its own.\\
+⍝ * `routes`: optional, a list of routes. A route is an object with `types`, a type of record or a list of types,
+⍝   and `to` and optionally `cc` and `bcc`, each an address or a list of addresses. `cc` and `bcc` may also be
+⍝   empty, which means no copies. A type may appear in one route only.
+⍝ * `fallback`: optional, a route without `types`; it serves every type that no route lists.\\
+⍝ The types are values, never keys, so that no type has to be a valid APL name.\\
 ⍝ Uses `##.HttpCommand`, a dependency of Morse.
 
     ⎕IO←1 ⋄ ⎕ML←1
@@ -29,30 +32,50 @@
       r←Interpret response.(rc msg HttpStatus Data)
     ∇
 
-    ∇ msg←CheckConfig config;routes;name;route
+    ∇ msg←CheckConfig config;routes;i;types
     ⍝ Returns why `config` cannot be used, or ''.
       msg←''
+      routes←config Value'routes'
       :If ~IsText config Value'tokenFile'
           msg←'"tokenFile" must name the file holding the server token'
       :ElseIf ~IsText config Value'from'
           msg←'"from" must be an address'
-      :ElseIf (0≠config.⎕NC⊂'messageStream')∧~IsText config Value'messageStream'
+      :ElseIf (0<config.⎕NC⊂'messageStream')∧~IsText config Value'messageStream'
           msg←'"messageStream" must be the ID of a message stream'
-      :ElseIf 9≠⌊config.⎕NC⊂'routes'
-          msg←'"routes" must be an object'
-      :ElseIf 0=≢config.routes.⎕NL ¯9
-          msg←'"routes" holds no route'
+      :ElseIf ~(1=≢⍴routes)∧∧/IsObject¨routes
+          msg←'"routes" must be a list of routes'
+      :ElseIf (0<config.⎕NC⊂'fallback')∧~IsObject config Value'fallback'
+          msg←'"fallback" must be a route'
+      :ElseIf (0=≢routes)∧0=config.⎕NC⊂'fallback'
+          msg←'There is neither a route nor a fallback'
       :Else
-          routes←config.routes
-          :For name :In routes.⎕NL ¯9
-              route←routes⍎name
-              :If ~IsAddressList route Value'to'
-              :OrIf (0≠route.⎕NC⊂'cc')∧~IsAddressList route Value'cc'
-              :OrIf (0≠route.⎕NC⊂'bcc')∧~IsAddressList route Value'bcc'
-                  msg←'Route "',(JSONName name),'": "to", "cc" and "bcc" must each be an address or a list of addresses'
+          types←0⍴⊂''
+          :For i :In ⍳≢routes
+              :If ~IsTextList(i⊃routes)Value'types'
+                  msg←'Route ',(⍕i),': "types" must be a type or a list of types'
+              :Else
+                  msg←('Route ',⍕i)CheckAddresses i⊃routes
+              :EndIf
+              :If 0<≢msg
                   :Return
               :EndIf
+              types,←⊆(i⊃routes).types
           :EndFor
+          :If (≢types)≠≢∪types
+              msg←'The type "',(⊃types/⍨~(⍳≢types)=types⍳types),'" appears in more than one route'
+          :ElseIf 0<config.⎕NC⊂'fallback'
+              msg←'"fallback"'CheckAddresses config.fallback
+          :EndIf
+      :EndIf
+    ∇
+
+    ∇ msg←name CheckAddresses route
+    ⍝ Returns why the addresses of `route` cannot be used, starting with `name`, or ''.
+      msg←''
+      :If ~IsTextList route Value'to'
+      :OrIf ~IsCopyList route Value'cc'
+      :OrIf ~IsCopyList route Value'bcc'
+          msg←name,': "to", "cc" and "bcc" must each be an address or a list of addresses; "cc" and "bcc" may also be empty'
       :EndIf
     ∇
 
@@ -71,7 +94,7 @@
           msg←'The record has no type'
           :Return
       :EndIf
-      route←config.routes FindRoute type
+      route←config FindRoute type
       :If ⍬≡route
           msg←'No route for records of type "',type,'"'
           :Return
@@ -80,10 +103,10 @@
       payload←⎕NS''
       payload.From←config.from
       payload.To←JoinAddresses route.to
-      :If 0≠route.⎕NC⊂'cc'
+      :If 0<≢route Value'cc'
           payload.Cc←JoinAddresses route.cc
       :EndIf
-      :If 0≠route.⎕NC⊂'bcc'
+      :If 0<≢route Value'bcc'
           payload.Bcc←JoinAddresses route.bcc
       :EndIf
       payload.MessageStream←MessageStream config
@@ -95,15 +118,14 @@
       :EndIf
     ∇
 
-    ∇ route←routes FindRoute type;name
-    ⍝ Returns the route for `type`, or else the route "*", or ⍬ when there is neither.
-      route←⍬
-      :For name :In (APLName type)(APLName'*')
-          :If 9=⌊routes.⎕NC⊂name
-              route←routes⍎name
+    ∇ route←config FindRoute type
+    ⍝ Returns the route whose `types` hold `type`, or else the fallback, or ⍬ when there is neither.
+      :For route :In config Value'routes'
+          :If (⊂type)∊⊆route.types
               :Return
           :EndIf
       :EndFor
+      route←config Value'fallback'
     ∇
 
     ∇ r←MessageStream config
@@ -124,10 +146,15 @@
 
     ∇ r←notes TextBody record;body;names;first;lines;name
     ⍝ Returns the text of the email: the record's `body`, then every other field as "name: value", then `notes`.
-    ⍝ `type` and `created` come first among the fields; values that are not text are shown as JSON.
+    ⍝ `type` and `created` come first among the fields; values that are not text are shown as JSON.\\
+    ⍝ `attachments` is left out: it holds paths on the server, which the recipients must not see. `subject` is left
+    ⍝ out when it is the email's subject (see `Subject`), so that it does not appear twice.
       body←record Value'body'
       lines←0⍴⊂''
-      names←record.⎕NL ¯2 ¯9
+      names←(record.⎕NL ¯2 ¯9)~⊂'attachments'
+      :If (Subject record)≡record Value'subject'
+          names~←⊂'subject'
+      :EndIf
       :If IsText body
           lines,←(⊂body),⊂''
           names~←⊂'body'
@@ -154,21 +181,23 @@
 
     ∇ (attachments notes)←ReadAttachments filenames;filename;content;size
     ⍝ Returns the files named in `filenames` as Postmark attachments, and a note for every file left out:
-    ⍝ because it does not exist, or because Postmark would reject the email as too large.
+    ⍝ because it does not exist, or because Postmark would reject the email as too large. A note names a file by its
+    ⍝ name only, without the path, which the recipients must not see.
       (attachments notes)←⍬(0⍴⊂'')
       size←0
       :If 0=≢filenames
           :Return
       :EndIf
       :For filename :In ⊆filenames
+          filename←##.FilesAndDirs.EnforceSlash filename
           :If ~IsText filename
               notes,←⊂'Not attached, not a file name: ',⎕JSON filename
           :ElseIf ~##.FilesAndDirs.IsFile filename
-              notes,←⊂'Not attached, not found: ',filename
+              notes,←⊂'Not attached, not found: ',FileName filename
           :Else
               content←##.HttpCommand.Base64Encode ReadBytes filename
               :If MaxAttachments<size+≢content
-                  notes,←⊂'Not attached, too large: ',filename
+                  notes,←⊂'Not attached, too large: ',FileName filename
               :Else
                   size+←≢content
                   attachments,←⊂filename Attachment content
@@ -179,11 +208,16 @@
 
     ∇ r←filename Attachment content;name
     ⍝ Returns a Postmark attachment for `filename` with the base64-encoded `content`.
-      name←(-⊥⍨~filename∊'/\')↑filename
+      name←FileName filename
       r←⎕NS''
       r.Name←name
       r.Content←content
       r.ContentType←ContentType name
+    ∇
+
+    ∇ r←FileName path
+    ⍝ Returns the name of the file `path`, without its folder.
+      r←(-⊥⍨~path∊'/\')↑path
     ∇
 
     ∇ r←ContentType name;ext;types;i
@@ -253,7 +287,7 @@
       :If 9≠⎕NC'answer'
           :Return
       :EndIf
-      :If 0≠answer.⎕NC⊂'ErrorCode'
+      :If 0<answer.⎕NC⊂'ErrorCode'
           code←answer.ErrorCode
       :EndIf
       :If IsText answer Value'Message'
@@ -275,13 +309,14 @@
 
     ∇ r←JoinAddresses addresses
     ⍝ Returns an address, or a list of addresses, as one text separated by commas.
+      r←''
       r←⊃{⍺,', ',⍵}/⊆addresses
     ∇
 
     ∇ r←ns Value name
     ⍝ Returns the value of `name` in `ns`, or ⍬ when there is none.
       r←⍬
-      :If 0≠ns.⎕NC⊂name
+      :If 0<ns.⎕NC⊂name
           r←ns⍎name
       :EndIf
     ∇
@@ -291,8 +326,8 @@
       r←(1=≢⍴y)∧(0<≢y)∧##.APLTreeUtils2.IsChar y
     ∇
 
-    ∇ r←IsAddressList y
-    ⍝ Returns 1 when `y` is an address or a list of addresses that is not empty.
+    ∇ r←IsTextList y
+    ⍝ Returns 1 when `y` is a text or a list of texts that is not empty, such as an address or a list of addresses.
       :If IsText y
           r←1
       :Else
@@ -301,9 +336,14 @@
       :EndIf
     ∇
 
-    ∇ r←APLName name
-    ⍝ Returns the name `⎕JSON` gives the JSON name `name`.
-      r←0(7162⌶)name
+    ∇ r←IsCopyList y
+    ⍝ Returns 1 when `y` is empty or an address list (see `IsTextList`): an empty `cc` or `bcc` means no copies.
+      r←(0=≢y)∨IsTextList y
+    ∇
+
+    ∇ r←IsObject y
+    ⍝ Returns 1 when `y` is a namespace, which is what `⎕JSON` makes of a JSON object.
+      r←9=⌊⎕NC⊂,'y'                          ⍝ , because ⊂ does nothing on the scalar 'y'
     ∇
 
     ∇ r←JSONName name

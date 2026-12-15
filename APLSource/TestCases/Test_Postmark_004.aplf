@@ -1,5 +1,5 @@
  R←Test_Postmark_004(stopFlag batchFlag);⎕TRAP;parms;ref;msg;record;payload;lines
-⍝ The Postmark Notifier's text is the body, then type, created and the other fields, with values that are not text as JSON.
+⍝ The Postmark Notifier's text is the body, then type, created and the other fields but the subject, with values that are not text as JSON.
  ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
  R←T._Failed
 
@@ -15,12 +15,18 @@
  →T.PassesIf'type: published' 'created: 2026-12-03T10:00:00'≡2↑2↓lines
  →T.PassesIf(⊂'my-count: 3')∊lines
  →T.PassesIf(⊂'version: 1.2.0')∊lines
- →T.PassesIf(⊂'subject: Published')∊lines
+ →T.PassesIf'Published'≡payload.Subject
+ →T.PassesIf~∨/'subject:'⍷payload.TextBody
  →T.PassesIf~∨/'body:'⍷payload.TextBody
 
  record←⎕NS''
  record.type←'deleted'
  (payload msg)←parms.notifier ref.BuildMessage record
  →T.PassesIf'type: deleted'≡payload.TextBody
+
+ record.subject←42                                         ⍝ Not text: the type is the subject, so the field is shown
+ (payload msg)←parms.notifier ref.BuildMessage record
+ →T.PassesIf'deleted'≡payload.Subject
+ →T.PassesIf(⊂'subject: 42')∊(⎕UCS 10)(≠⊆⊢)payload.TextBody
 
  R←T._OK

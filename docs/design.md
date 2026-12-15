@@ -232,10 +232,10 @@ Its section of Morse's configuration is described in "The Postmark Notifier's se
 
 The mail is built from the record:
 
-* `To`, `Cc` and `Bcc` come from the route for the record's type, or from the route `"*"`.
+* `To`, `Cc` and `Bcc` come from the route that lists the record's type, or from `fallback`.
 * `Subject` is `record.subject`, or the type when there is no subject.
-* `TextBody` is `record.body`, followed by every other field of the record as `name: value`, `type` and `created` first. Values that are not text are shown as JSON.
-* The files named in `attachments` are attached, with a media type judged by the extension. A file that does not exist, or one that would take the attachments past 9 MB of base64 (Postmark accepts 10 MB per email), is left out, and a line at the end of the text says so. The record's information still arrives.
+* `TextBody` is `record.body`, followed by every other field of the record as `name: value`, `type` and `created` first, except `attachments`, and except `subject` when it is the email's subject already. Values that are not text are shown as JSON.
+* The files named in `attachments` are attached, with a media type judged by the extension. A file that does not exist, or one that would take the attachments past 9 MB of base64 (Postmark accepts 10 MB per email), is left out, and a line at the end of the text says so. The record's information still arrives. The email names a file by its name only and never shows its path, because paths on the server are none of the recipients' business.
 
 `Init` checks this section and reads the token. A missing token file, a missing `from` or a route without addresses therefore stops Morse from starting, or a reload from taking effect.
 
@@ -249,7 +249,7 @@ Postmark's answers map onto `Run`'s result:
 | HTTP 422 with any other `ErrorCode` | `0` | the account or the message stream: pending approval, unknown stream, IP not allowed. A configuration fault, so the record waits |
 | HTTP 401 | `0` | wrong token: a configuration fault; the record waits, gets stuck, and the pings stop |
 | HTTP 429, 5xx, no connection | `0` | transient |
-| A type with neither a route nor `"*"`, a record without a type | `¯1` | the message names the type |
+| A type no route lists when there is no `fallback`, a record without a type | `¯1` | the message names the type |
 
 An invalid address in a route also produces `ErrorCode` 300, so a typo there sends every record of that type to `failed.txt`. `failed.txt` and the log show it, but no alarm goes off.
 

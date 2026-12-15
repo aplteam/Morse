@@ -1,5 +1,5 @@
  R←Test_Postmark_005(stopFlag batchFlag);⎕TRAP;parms;ref;msg;record;payload;html;missing;a;lines
-⍝ The Postmark Notifier attaches the files a record names and notes in the text those it cannot find.
+⍝ The Postmark Notifier attaches the files a record names, notes in the text those it cannot find, and shows no path.
  ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
  R←T._Failed
 
@@ -20,7 +20,8 @@
  →T.PassesIf'text/html'≡a.ContentType
  →T.PassesIf'<p>Ä</p>'≡##.HttpCommand.Base64Decode a.Content
  lines←(⎕UCS 10)(≠⊆⊢)payload.TextBody
- →T.PassesIf(⊂'Not attached, not found: ',missing)∊lines
+ →T.PassesIf(⊂'Not attached, not found: gone.html')∊lines
+ →T.PassesIf~∨/'Morse_TestCases'⍷payload.TextBody                 ⍝ A folder in every path, however it is written
 
  record.attachments←html
  (payload msg)←parms.notifier ref.BuildMessage record

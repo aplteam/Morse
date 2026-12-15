@@ -1,5 +1,5 @@
  R←Test_Postmark_003(stopFlag batchFlag);⎕TRAP;parms;ref;msg;record;result
-⍝ The Postmark Notifier gives up on a record without a type, and on one whose type has no route, without sending.
+⍝ The Postmark Notifier gives up on a record without a type, and on one whose type has no route when there is no fallback, without sending.
  ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
  R←T._Failed
 
@@ -12,7 +12,7 @@
  →T.PassesIf ¯1≡result
  →T.PassesIf'The record has no type'≡msg
 
- parms.notifier.routes.⎕EX ref.APLName'*'
+ parms.notifier.⎕EX'fallback'
  record.type←'published'
  (result msg)←parms.notifier ref.Run record
  →T.PassesIf ¯1≡result

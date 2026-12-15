@@ -1,5 +1,5 @@
- R←Test_Postmark_001(stopFlag batchFlag);⎕TRAP;parms;ref;msg;config
-⍝ The Postmark Notifier loads, reads its token without white space, and refuses a missing token file or a bad route.
+ R←Test_Postmark_001(stopFlag batchFlag);⎕TRAP;parms;ref;msg;config;route
+⍝ The Postmark Notifier loads, reads its token without white space, accepts empty copy lists, and refuses a missing token file or bad routes.
  ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
  R←T._Failed
 
@@ -10,14 +10,33 @@
 
  config←∆PostmarkConfig'x'
  →T.PassesIf''≡ref.CheckConfig config
- config.routes.crash.to←⍬
- →T.PassesIf∨/'Route "crash"'⍷ref.CheckConfig config
+ route←⊃config.routes
+ route.cc←⍬
+ route.bcc←''
+ →T.PassesIf''≡ref.CheckConfig config
+ route.to←⍬
+ →T.PassesIf∨/'Route 1:'⍷ref.CheckConfig config
+ config←∆PostmarkConfig'x'
+ config.fallback.to←⍬
+ →T.PassesIf∨/'"fallback":'⍷ref.CheckConfig config
+ config←∆PostmarkConfig'x'
+ (⊃config.routes).types←⍬
+ →T.PassesIf∨/'Route 1: "types"'⍷ref.CheckConfig config
+ config←∆PostmarkConfig'x'
+ config.routes,←⎕NS''
+ (2⊃config.routes).(types to)←('deleted' 'crash')'x@example.com'
+ →T.PassesIf'The type "crash" appears in more than one route'≡ref.CheckConfig config
+ config←∆PostmarkConfig'x'
+ config.routes←⊃config.routes
+ →T.PassesIf'"routes" must be a list of routes'≡ref.CheckConfig config
  config←∆PostmarkConfig'x'
  config.⎕EX'from'
  →T.PassesIf∨/'"from"'⍷ref.CheckConfig config
  config←∆PostmarkConfig'x'
- config.routes.⎕EX config.routes.⎕NL ¯9
- →T.PassesIf'"routes" holds no route'≡ref.CheckConfig config
+ config.⎕EX'fallback'
+ →T.PassesIf''≡ref.CheckConfig config
+ config.routes←⍬
+ →T.PassesIf'There is neither a route nor a fallback'≡ref.CheckConfig config
 
  ##.⎕EX'Notifier'
  parms.notifier.tokenFile←parms.stateFolder,'/no-such-file'
