@@ -1,14 +1,14 @@
- rc←{passes}Run configFilename;parms;msg;state;ref;qdmx;count
+ rc←{noOfPasses}Run configFilename;parms;msg;state;ref;qdmx;count
 ⍝ Morse's main function: reads the configuration `configFilename`, loads the Notifier and runs the loop.\\
-⍝ `passes` is how many passes to run; the default is no limit. Between two passes Morse waits `interval` seconds.\\
-⍝ Returns an exit code: 0 after the passes asked for, 1 when the configuration or the Notifier cannot be used at
+⍝ `noOfPasses` is how many noOfPasses to run; the default is no limit. Between two noOfPasses Morse waits `interval` seconds.\\
+⍝ Returns an exit code: 0 after the noOfPasses asked for, 1 when the configuration or the Notifier cannot be used at
 ⍝ start-up (see `ReportStartupError`), 2 after an error nobody else dealt with. Such an error is logged; whatever
 ⍝ started Morse restarts it.\\
 ⍝ A weak interrupt (event 1002; `docker stop` sends SIGTERM, which arrives as one) ends Morse with 0 and a line in
 ⍝ the log. Only 1002 is trapped, not 1000: that would also catch stops set in the Tracer or in RIDE. With `debug`
 ⍝ set to 1 neither trap is active.
- :If 0=⎕NC'passes'
-     passes←⌊/⍬
+ :If 0=⎕NC'noOfPasses'
+     noOfPasses←⌊/⍬
  :EndIf
  CreateRefs ⍬
  (parms msg)←ReadConfig configFilename
@@ -35,12 +35,12 @@
  count←0
  :Trap (~parms.debug)/1002 0                        ⍝ The top-level trap: see below
      :Repeat
-         {}Pass state
+         {}Pass state                               ⍝ Waits `interval` whatever the pass achieved: the counts are for the tests
          count+←1
-         :If count<passes
+         :If count<noOfPasses
              ⎕DL state.parms.interval
          :EndIf
-     :Until count≥passes
+     :Until count≥noOfPasses
  :Case 1002                                         ⍝ A weak interrupt: SIGTERM from `docker stop` arrives as one
      state Log'Morse stops: interrupted (docker stop sends SIGTERM)'
      rc←0
