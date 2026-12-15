@@ -1,4 +1,4 @@
- (parms msg)←ReadConfig filename;config;names;unknown;name;qdmx
+ (parms msg)←ReadConfig filename;config;names;unknown;qdmx
 ⍝ Reads the JSON5 configuration file `filename` and returns Morse's parameters: the defaults from `CreateParms`
 ⍝ overridden by the file, and an empty message.\\
 ⍝ When the file cannot be read, is not valid JSON5, has entries Morse does not know (a typo, most likely), or does
@@ -23,9 +23,7 @@
      :Return
  :EndIf
  parms←CreateParms
- :For name :In names
-     ⍎'parms.',name,'←config.',name
- :EndFor
+ 'parms'⎕NS config                                  ⍝ Name, not ref: 18.2 refuses a ref as left argument
  msg←CheckParms parms
  :If 0<≢msg
      parms←⍬

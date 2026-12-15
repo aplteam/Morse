@@ -15,8 +15,8 @@
          changed←(parms⍎¨RestartKeys)≢¨state.parms⍎¨RestartKeys
          :For name :In changed/RestartKeys
              state Log'"',name,'" changed in the configuration: takes effect after a restart'
-             ⍎'parms.',name,'←state.parms.',name
          :EndFor
+         'parms'⎕NS(⊂'state.parms.'),¨changed/RestartKeys  ⍝ Name, not ref: 18.2 refuses a ref as left argument
          (ref msg)←(parms state.parms)LoadNotifier state.notifierFilename
          state.notifierAt←ModifiedAt state.notifierFilename
          :If 0<≢msg
