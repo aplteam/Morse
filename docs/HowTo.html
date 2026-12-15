@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en" style="scroll-behavior:smooth" >
+<head>
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morse - How-To</title>
+<style media="screen">
+html{line-height:1.15;-webkit-text-size-adjust:100%;}body{margin:0;}main{display:block;}h1{font-size:2em;margin:0.67em 0;}hr{box-sizing:content-box;height:0;overflow:visible;}pre{font-family:monospace, monospace;font-size:1em;}a{background-color:transparent;}abbr[title]{border-bottom:none;text-decoration:underline;text-decoration:underline dotted;}b,strong{font-weight:bolder;}code,kbd,samp{font-family:monospace, monospace;font-size:1em;}small{font-size:80%;}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline;}sub{bottom:-0.25em;}sup{top:-0.5em;}img{border-style:none;}button,input,optgroup,select,textarea{font-family:inherit;font-size:100%;line-height:1.15;margin:0;}button,input{overflow:visible;}button,select{text-transform:none;}button,[type="button"],[type="reset"],[type="submit"]{-webkit-appearance:button;}button::-moz-focus-inner,[type="button"]::-moz-focus-inner,[type="reset"]::-moz-focus-inner,[type="submit"]::-moz-focus-inner{border-style:none;padding:0;}button:-moz-focusring,[type="button"]:-moz-focusring,[type="reset"]:-moz-focusring,[type="submit"]:-moz-focusring{outline:1px dotted ButtonText;}fieldset{padding:0.35em 0.75em 0.625em;}legend{box-sizing:border-box;color:inherit;display:table;max-width:100%;padding:0;white-space:normal;}progress{vertical-align:baseline;}textarea{overflow:auto;}[type="checkbox"],[type="radio"]{box-sizing:border-box;padding:0;}[type="number"]::-webkit-inner-spin-button,[type="number"]::-webkit-outer-spin-button{height:auto;}[type="search"]{-webkit-appearance:textfield;outline-offset:-2px;}[type="search"]::-webkit-search-decoration{-webkit-appearance:none;}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit;}details{display:block;}summary{display:list-item;}template{display:none;}[hidden]{display:none;}body{margin:0;font-family:Georgia, "Palatino Linotype", "Book Antiqua", Palatino, Garamond, "Times New Roman", serif;background-color:#f8f4ea;background-image:linear-gradient(#f8f4ea, #f5f0e2);background-attachment:fixed;font-size:19px;line-height:1.55;max-width:1200px;padding:1.5em 1.2em 3em 1.2em;color:#2e2a24;margin-left:auto;margin-right:auto;overflow-wrap:break-word;}h1,h2,h3,h4,h5,h6{color:#402a20;font-weight:700;padding-left:0;font-family:"Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;line-height:1.25;}h1,h2,h3,h4,p{margin-bottom:0.88em;}h1{font-size:2.1em;font-weight:700;text-align:center;margin:0.4em 0 0.9em 0;padding-bottom:0.35em;border-bottom:3px double #b08d57;}h1 > code,h2 > code,h3 > code,h4 > code,h5 > code,h6 > code{font-size:0.9em;background-color:inherit;font-variant:normal;}h2{font-size:1.5em;margin:1.1em 0 0.5em 0;padding-bottom:0.15em;border-bottom:1px solid #cdbb95;}h3{margin:0;margin-top:0.9em;font-size:1.28em;}nav h3{font-size:1.2em;margin:0 0 0.75em 0;}h4{font-size:1.1em;margin:0;margin-top:0.85em;}h5{font-size:1em;margin:0;margin-top:0.65em;padding:0;}h6{font-size:0.95em;color:#6a5a48;margin:0;margin-top:0.6em;padding:0;}a{color:#8b2635;text-decoration:underline;text-decoration-color:#c99aa0;text-underline-offset:2px;margin:0;padding:0;vertical-align:baseline;}a:hover{color:#a83544;text-decoration-color:#a83544;}a:visited{color:#5c4a6b;}a.autoheader_anchor{text-decoration:none;}img{margin-top:0.55em;margin-bottom:0.27em;max-width:100%;}ul{list-style-type:disc;}dd{padding-top:0.25em;}p.first_dd{padding-top:0.25em;}li > ul,li > ol{padding-bottom:0;}li{line-height:1.45;margin-left:1.38em;margin-bottom:0.25em;}ul > li{margin-left:1.5em;}ol > li{margin-left:1.5em;}li ul{margin-left:0.55em;}li ul{margin-left:0.27em;}p + p{padding-top:0.3em;}li p{padding:1px 0 0 0;margin:0.55em 0 0.27em 0;line-height:1.45;}ul, ol{line-height:1.45;padding:0;margin:0.6em 0.5em;}ul ul,ul ol,ol ol,ol ul{margin-top:0.25em;margin-bottom:0.5em;}ul + ul,ul + ol,ol + ul,ol + ol{margin-top:1.2em;}p{line-height:1.45;padding:0.2em 0 0 0;margin:0;}pre{position:relative;overflow:auto;padding:0.25em 0.5em;margin:0.9em 0 0.9em 0 !important;background-color:#f2ead8;color:#3a352c;border:1px solid #d8caa8;border-left:4px solid #b08d57;box-shadow:inset 0 0 0.5em rgba(176, 141, 87, 0.12);display:block;line-height:1.25;font-family:APLFont, monospace;font-weight:normal;}pre > code{line-height:1.25;border:0;padding:0;margin:0;background-color:inherit;color:inherit;font-weight:inherit;white-space:pre-wrap;}td code{padding:0;}a code{padding:0;font-size:1em;}nav code{background-color:inherit;font-weight:400;color:inherit;}mark{background-color:yellow;color:black;}code{font-family:APLFont, monospace;font-weight:400;color:#8a2b1b;background-color:#efe7d3;line-height:1.1;font-size:88%;white-space:nowrap;margin:0;padding:0.12em 0.4em;border:1px solid #e0d4b6;border-radius:2px;}tbody tr:nth-child(even){background-color:#f3ecdb;}th{background-color:#e7dcbf;color:#402a20;}th, td{padding:0.28em 0.7em;vertical-align:top;}table td + td{border-left:1px solid #cdbb95;}table th + th{border-left:1px solid #cdbb95;}table{border-color:#b08d57;margin:1em 0;border-collapse:collapse;font-family:APLFont;font-size:0.9em;line-height:1.35;border:1px solid #b08d57;}thead{border-bottom:2px solid #b08d57;}li > table{margin:0.55em 0 0.55em 0;}tr{margin:1.11em;}th{font-weight:bold;}tfoot td{font-weight:bold;border-top:2px solid #b08d57;}blockquote{border-left:3px solid #b08d57;padding:0.1em 1em;margin:1em 0.25em 1em 0.5em;color:#4a4235;font-style:italic;}blockquote p{padding:0 0.25em;}blockquote p + p{padding-top:0.3em;}blockquote code{font-style:normal;}blockquote ul li{padding-left:0;}blockquote ol li{padding-left:0;}li > blockquote{margin-left:0;}nav{background-color:#f2ead8;border:1px solid #cdbb95;padding:0.7em 1em;margin:0.5em 0.3em 2em 0.3em;margin-right:0;box-shadow:0.25em 0.25em 0.4em rgba(120, 100, 70, 0.25);overflow:hidden;}nav#main_nav{width:auto;}nav ul{list-style-type:None;margin:0 1em 0.11em 0;padding:0;}nav a{text-decoration:none;}nav a:hover{text-decoration:underline;}nav a:visited{color:#5c4a6b;}nav ul li{margin:0 0 0.16em 0;}nav li p{margin:0;padding:0;line-height:1;}nav li{line-height:1.5;padding:0;margin-top:0;margin-bottom:0;margin-left:2em;}nav p{font-weight:bold;font-size:1em;padding-top:0;margin-bottom:0.5em;}dl{margin-top:0.1em;margin-bottom:0.1em;}dt{margin-top:0.75em;margin-bottom:0.1em;font-weight:700;}.toc-container{height:auto;margin:0;padding:0;}nav h2{font-size:1.4em;margin:0.27em 1em 0.27em 1em;border-bottom:none;}div.toc-container ul{margin-right:1em;padding-left:1em;}[type="checkbox"]{position:absolute;left:-9999px;}label{display:block;width:100%;height:1.1em;cursor:pointer;top:0;padding-left:1em;}div#footnotes_div{margin-top:2em;padding-top:0.5em;font-size:0.92em;}div#footnotes_div p{line-height:1.2;padding-bottom:0;padding-top:0;}div#footnotes_div ol{padding-top:0;}@font-face{font-family:"APLFont";src:local("APL385 Unicode"), url("https://misc.aplteam.com/apl385.ttf") format("truetype");}.no_screen{display:none;}.hide{display:none;}.red{color:#8b2635;}.center{text-align:center;margin-left:auto;margin-right:auto;}.left{text-align:left;margin-right:0;}.right{text-align:right;margin-left:0;}.print_only{display:none;}div.leanpub{padding:0.83em 0.55em 1.11em 0;margin:0.55em 0 0 0.27em;overflow:auto;display:grid;grid-template-columns:auto 1fr;grid-gap:10px;align-items:center;}div.leanpub_A{border:1px solid #cdbb95;background-color:#f2ead8;padding:0.55em;margin:1.11em 0 0.83em 0;}div.leanpub h3,div.leanpub_A h3{font-size:1.2em;padding:0;margin:0;}div.leanpub h4,div.leanpub_A h4{font-size:1.1em;padding:0.27em 0 0 0;margin:0;}div.leanpub h5,div.leanpub h5{font-size:1.0em;padding:0.27em 0 0 0;margin:0;}div.leanpub_A h5,div.leanpub_A h5{font-size:1.0em;padding:0.27em 0 0 0;margin:0;}div.leanpub img{padding:0;margin:0 1.11em 0.27em 0;}div.leanpub_A > p:first-child{padding-top:0;margin-top:0;}div.leanpub img{float:left;padding:0;margin:0.55em 1.11em 0 0;clear:both;}div.leanpub tbody *{background-color:transparent;}div.leanpub p{padding:0.17em 0 0 0;margin:0;}span.leanpub_code{color:#8b2635;}div.leanpub p{display:block;padding:0.44em 0 0 0;}div.leanpub > div{margin-left:2.27em;}pre[class*="language-"]{position:relative;margin:5px 0;padding:1.75em 0 1.75em 1em;}details summary{cursor:pointer;}details summary > *{display:inline;}div.accordion{border:1px solid #cdbb95;padding:0;margin:0.5em 0;background-color:#f2ead8;}div.accordion > div{border:1px solid #cdbb95;padding:0.5em;margin:0 0;}div.accordion > div p,div.accordion > div ul,div.accordion > div ol,div.accordion > div img,div.accordion > div table{margin-block-end:0.1em;}div.collapsible{border:1px solid #cdbb95;padding:0.5em;margin:0.5em 0;background-color:#f2ead8;}div.collapsible p,div.collapsible ul,div.collapsible ol,div.collapsible img,div.collapsible table{margin-block-end:0.1em;}li{text-indent:0;padding-left:0;}li.checkbox{list-style:none;}li.checkbox::before{content:"☐";display:inline-block;width:1.3em;margin-left:-1.3em;}li.checkbox.checked::before{content:"☒";}pre > button{position:absolute;top:8px;right:10px;padding:0;line-height:0;color:#a2896a;background-color:transparent;border:none;cursor:pointer;opacity:0.6;transition:opacity 150ms, color 150ms;}pre button:hover{cursor:pointer;background-color:transparent;color:#8b2635;opacity:1;}#main_nav{position:relative;overflow:visible;}#main_nav h2{font-size:1.4em;margin:0;padding:0.5em;border-bottom:1px solid #b08d57;}#toc-toggle{position:absolute;top:1.5em;right:1em;}#toc-list{margin:1em 1em 0.25em 0;}#toc-list.floating{position:absolute;left:12.5%;width:75%;top:100%;z-index:100;max-height:80vh;overflow:auto;margin:0;padding:0.5em 1em;box-sizing:border-box;background-color:#f2ead8;border:1px solid #cdbb95;box-shadow:0.25em 0.25em 0.6em rgba(120, 100, 70, 0.35);}@media (max-width:600px){table{display:block;overflow-x:auto;max-width:100%;}pre{overflow-x:auto;}}
+</style>
+<style media="print">
+@page{margin:25mm 20mm 25mm 20mm;}img{max-width:100%;}body{font-family:Georgia, "Palatino Linotype", "Book Antiqua", Palatino, Garamond, "Times New Roman", serif;font-size:9pt;line-height:1.2;}h1{font-size:170%;}h2{font-size:110%;}h3{font-size:110%;}h4{font-size:105%;}h5{font-size:100%;}h6{font-size:95%;}h1{margin:0 0 20pt 0;}h2{margin:15pt 0 3pt 0;}h3{margin:10pt 0 0pt 0;}h4{margin:10pt 0 0pt 0;}h5{margin:9pt 0 0pt 0;}h6{margin:9pt 0 0pt 0;}h1,h2,h3,h4,h5,h6{color:black;font-family:"Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;page-break-after:avoid;}h1 > code,h2 > code,h3 > code,h4 > code,h5 > code,h6 > code{font-size:100%;}h2{border-bottom:1pt solid Silver;padding-bottom:2pt;}.h_tag{page-break-after:avoid;break-after:avoid;}abbr[title]{border-bottom:0;text-decoration:none;}a{color:black;margin:0;padding:0;vertical-align:baseline;text-decoration:none;font-style:italic;}a.autoheader_anchor{text-decoration:none;font-style:normal;page-break-after:avoid;break-after:avoid;}ul{list-style-type:square;}ul, ol{padding:0;margin:0;margin-top:10pt;}li > ul,li > ol{padding-bottom:0;padding-top:0;}li{line-height:1.3;margin:2pt 5pt 2pt 13pt;}ul > li{margin-left:15pt;}ol > li{margin-left:15pt;}li ul{margin-left:5pt;}li ul,li ol{margin:0 3pt 0 3pt;}li p{padding:1pt 0 0 0;margin:3pt 0 3pt 0;line-height:1.3;}p,ul,ol{line-height:1.3;padding:4pt 0 0 0;margin:0;color:black;}ul,ol{margin-top:0.5em;}pre{padding:3pt;margin:5pt 0;white-space:pre-wrap;overflow-wrap:anywhere;background-color:#FAFAFA;border:1pt Silver solid;display:block;font-family:APLFont, monospace;page-break-inside:avoid;}pre code{background-color:#FAFAFA;color:Black;padding:0;margin:0 0 -6pt 0;line-height:1.1;border:0;white-space:pre-wrap;overflow-wrap:anywhere;}mark{background-color:transparent;font-weight:bold;font-style:italic;}code{font-family:APLFont, monospace;line-height:1.2;font-size:9pt;color:black;border:1pt solid silver;padding:0 3pt;white-space:nowrap;}tbody th, tfoot tr{background-color:#e6e6e6;}tbody tr:nth-child(even){background-color:#fafafa;}th{background-color:#F0F0F0;}th, td{padding:1pt 5pt;border:1pt solid #cccccc;vertical-align:top;}table td + td{border-left:1pt solid gray;}table th + th{border-left:1pt solid gray;}table code{font-style:normal;padding-left:0;padding-right:0;}table{margin:0.75em 0;font-family:APLFont;font-size:9pt;padding:0;border:1pt solid #b3b3b3;border-collapse:collapse;}li > table{margin:10pt 0 10pt 0;}tr{margin:20pt;}th{font-weight:bold;}tfoot td{font-weight:bold;}blockquote{border-left:2pt solid #595959;padding-left:5pt;margin:8pt 3pt 8pt 8pt;}nav{background-color:#f8f8f8;border:1pt solid Gray;width:auto;padding:5pt 5pt 5pt 0;margin:5pt 0;overflow:hidden;}nav ul{list-style-type:none;margin:5pt 0 2pt 0;padding:0;}nav ul li{margin-top:2pt;margin-bottom:2pt;}nav li p{margin:0;padding:0;line-height:1;margin:0;padding:0;}nav li{line-height:1;padding:0;margin-top:0;margin-bottom:0;margin-left:8pt;}dl{margin-top:0;margin-bottom:10pt;}dt{margin-top:10pt;margin-bottom:0;font-weight:800;page-break-inside:avoid;}dd{margin-top:2pt;}label#hide_toc_label{font-size:65%;}.toc-container{background-color:inherit;}.toc-container h3{margin:0 0 2pt 7pt;}[type="checkbox"]{display:none;}label{display:block;width:100%;height:1.1em;top:0;padding-left:10pt;}a.external_link::before{content:" 🔗\FE0E\0020";}a.bookmark_link::before{content:" ➯ ";}a.mailto_link::before{content:" ✉ "}nav a.bookmark_link{font-style:normal;}nav p{margin-left:10pt;font-weight:bold;font-size:9pt;}nav a{font-style:normal;}nav a.bookmark_link::before{content:"";}div#footnotes_div a::before{content:"";}div#footnotes_div a{font-style:normal;}div#footnotes_div{page-break-inside:avoid;}@font-face{font-family:"APLFont";src:local("APL385 Unicode"), url("https://misc.aplteam.com/apl385.ttf") format("truetype");}.no_print{display:none;}.hide{display:none;}.red{color:red;}.center{text-align:center;margin:0 auto;}.left{text-align:left;margin-right:0;}.right{text-align:right;margin-left:0;}.avoid_page_break{page-break-inside:avoid;}.page_break_before{page-break-before:always;}@page landscape{size:landscape;}.landscape{page:landscape;}img.landscape{display:block;}div.leanpub{margin:10pt 0 10pt 8pt;page-break-inside:avoid;display:grid;grid-template-columns:auto 1fr;grid-gap:10px;align-items:center;}div.leanpub_A{border:1pt solid black;background-color:#f9f9f9;padding:5pt;margin:10pt 0 10pt 0;page-break-inside:avoid;}div.leanpub h3,div.leanpub_A h3{font-size:1.2em;padding:3pt 0 0 0;margin:0;}div.leanpub h4,div.leanpub_A h4{font-size:1.1em;padding:3pt 0 0 0;margin:0;}div.leanpub h5,div.leanpub h5{font-size:1.0em;padding:3pt 0 0 0;margin:0;}div.leanpub_A h5,div.leanpub_A h5{font-size:1.0em;padding:3pt 0 0 0;margin:0;}div.leanpub img{padding:0;margin:0 10pt 2pt 0;}div.leanpub_A > p:first-child{padding-top:0;margin-top:0;}div.leanpub > div > h1:first-child{padding-top:5pt;}div.leanpub img{float:left;padding:0;margin:5pt 10pt 0 0;clear:both;}div.leanpub p{padding:3pt 0 0 0;margin:0;}span.leanpub_code{font-weight:bold;}div.leanpub p{display:block;padding:8pt 0 0 0;}div.leanpub > div{margin-left:35pt;}sup{font-size:0.75em;line-height:0;position:relative;vertical-align:baseline;top:-0.4em;}pre[class*="language-"]{position:relative;margin:5pt 0;padding:1.75rem 0 1.75rem 1rem;}pre[class*="language-"] button{position:absolute;top:5pt;right:5pt;}div.accordion{padding:0;margin:0.5em 0;}div.accordion > div{border:1pt solid silver;padding:0.5em;margin:0 0;}div.accordion > div p,div.accordion > div ul,div.accordion > div ol,div.accordion > div img,div.accordion > div table{margin-block-end:0.1em;}summary{display:block;}summary::before{content:"\25BE ";}div.collapsible{border:1pt solid silver;padding:0.5em;margin:0.5em 0;}div.collapsible p,div.collapsible ul,div.collapsible ol,div.collapsible img,div.collapsible table{margin-block-end:0.1em;}li{padding-left:0.25rem;text-indent:0;}li.checkbox{list-style:none;}li.checkbox::before{content:"☐";display:inline-block;width:1.3em;margin-left:-1.3em;}li.checkbox.checked::before{content:"☒";}pre > button{display:none;}#toc-toggle{display:none;}#toc-list{display:block !important;}#toc-list,#toc-list li,#toc-list a{font-size:9pt;font-weight:normal;}#toc-list ul{margin-left:12pt;}#main_nav h2{margin:0;padding:0.5em 1em;border-bottom:1pt solid silver;}
+</style>
+
+</head>
+<body>
+<div class="h_tag">
+<a href="#morse-how-to-run-it" id="morse-how-to-run-it" class="autoheader_anchor">
+<h1 data-id="Morse-how-to-run-it">Morse: how to run it</h1>
+</a>
+</div>
+<nav id="main_nav" class="toc">
+<h2 id="toc-heading">Table of contents</h2>
+<button id="toc-toggle" aria-controls="toc-list" aria-expanded="true">Hide</button>
+
+<div class="toc-container">
+<ul id="toc-list" class="print">
+<li class="toc-entry toc-h2"><a href="#what-you-need">What you need</a></li>
+<li class="toc-entry toc-h2"><a href="#the-configuration-file">The configuration file</a>
+<ul>
+<li class="toc-entry toc-h3"><a href="#the-postmark-notifiers-section">The Postmark Notifier's section</a>
+<ul>
+<li class="toc-entry toc-h4"><a href="#routes">Routes</a></li>
+</ul></li>
+<li class="toc-entry toc-h3"><a href="#the-file-notifiers-section">The file Notifier's section</a></li>
+</ul></li>
+<li class="toc-entry toc-h2"><a href="#the-state-folder">The state folder</a>
+<ul>
+<li class="toc-entry toc-h3"><a href="#the-first-start">The first start</a></li>
+</ul></li>
+<li class="toc-entry toc-h2"><a href="#running-the-workspace">Running the workspace</a>
+<ul>
+<li class="toc-entry toc-h3"><a href="#from-a-session">From a session</a></li>
+</ul></li>
+<li class="toc-entry toc-h2"><a href="#running-in-a-docker-container">Running in a Docker container</a>
+<ul>
+<li class="toc-entry toc-h3"><a href="#setting-up">Setting up</a></li>
+<li class="toc-entry toc-h3"><a href="#watching-it">Watching it</a></li>
+<li class="toc-entry toc-h3"><a href="#stopping-and-starting">Stopping and starting</a></li>
+<li class="toc-entry toc-h3"><a href="#changing-things-while-morse-runs">Changing things while Morse runs</a></li>
+<li class="toc-entry toc-h3"><a href="#another-version-of-dyalog">Another version of Dyalog</a></li>
+</ul></li>
+<li class="toc-entry toc-h2"><a href="#when-something-goes-wrong">When something goes wrong</a>
+</ul>
+</div>
+</nav>
+<p>This document describes how to set up, run, update and watch Morse, either by starting the workspace directly or in a Docker container of its own. Why Morse works the way it does is in <a href="design.md" class="external_link">design.md</a>.</p>
+<p>Morse runs in an endless loop. Each pass reads the records the application has added to the notifications files since the last pass and hands each one to the Notifier for delivery. Morse then waits <code>interval</code> seconds (60 by default; see “The configuration file”) and starts the next pass. A notification therefore usually reaches its recipients within <code>interval</code> seconds of being written. Morse keeps running until it is stopped. “The loop” in <a href="design.md" class="external_link">design.md</a> lists everything a pass does.</p>
+<p>Running the workspace directly suits trying Morse out, testing it and running it on Windows. The Docker container is meant for production next to an application that runs in Docker itself, such as the Tatin server.</p>
+<p><img src="Overview.svg" class="landscape" alt="How a notification travels from the application to its recipients, and what watches Morse" title="How a notification travels from the application to its recipients, and what watches Morse"></p>
+<div class="h_tag">
+<a href="#what-you-need" id="what-you-need" class="autoheader_anchor">
+<h2 data-id="What-you-need">What you need</h2>
+</a>
+</div>
+<ul>
+<li><strong>The workspace.</strong> <code>Admin.Make</code> puts <code>Morse-&lt;version&gt;.zip</code> into <code>Dist/</code>. It holds <code>Morse.dws</code>, the Postmark Notifier <code>Notifier.apln</code>, the configuration template <code>morse.cfg.template</code>, <code>LICENSE</code> and <code>NOTICE.md</code>. <code>Make</code> runs under Dyalog 18.2, so the workspace can be loaded by 18.2 and any later version.</li>
+<li><strong>A Notifier</strong>, the namespace script <code>Notifier.apln</code> that delivers a record. There are two in the repository:
+<ul>
+<li><code>Notifiers/Postmark/</code>: sends email through Postmark. This is the one in the ZIP file.</li>
+<li><code>Notifiers/File/</code>: writes every record to a file instead of delivering it, for testing Morse without sending anything.</li>
+</ul>
+<p>What a Notifier of your own must look like is described in “The delivery mechanism” in <a href="design.md" class="external_link">design.md</a>.</p></li>
+<li><strong>A configuration file</strong>, described in the next section.</li>
+<li><strong>The folder with the notifications files</strong> written by the application through MorseWriter. Morse only reads it.</li>
+</ul>
+<div class="h_tag">
+<a href="#the-configuration-file" id="the-configuration-file" class="autoheader_anchor">
+<h2 data-id="The-configuration-file">The configuration file</h2>
+</a>
+</div>
+<p>The configuration is a JSON5 file, so comments and trailing commas are allowed. Morse reads it from <code>morse.cfg</code> in the folder of the workspace (see “Running the workspace”).</p>
+<p>The ZIP file holds <code>morse.cfg.template</code>: every key below with its default, and the section of the Postmark Notifier. Copy it to <code>morse.cfg</code> next to <code>Morse.dws</code>, fill in the empty entries and replace the example addresses in <code>fallback</code>; until the empty entries are filled in, Morse refuses to start and says which entry is missing. In the repository, the template is in <code>Notifiers/Postmark/</code>.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Key</th>
+<th style="text-align: left;">Default</th>
+<th style="text-align: left;">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>folder</code></td>
+<td>none, required</td>
+<td>The folder with the notifications files.</td>
+</tr>
+<tr>
+<td><code>stem</code></td>
+<td><code>"notifications"</code></td>
+<td>The first part of their names: Morse reads <code>&lt;stem&gt;-*.txt</code>.</td>
+</tr>
+<tr>
+<td><code>stateFolder</code></td>
+<td>none, required</td>
+<td>Morse's own folder; see “The state folder”. Created when it does not exist.</td>
+</tr>
+<tr>
+<td><code>notifierFolder</code></td>
+<td>none, required</td>
+<td>The folder holding <code>Notifier.apln</code>.</td>
+</tr>
+<tr>
+<td><code>interval</code></td>
+<td><code>60</code></td>
+<td>Seconds between two passes.</td>
+</tr>
+<tr>
+<td><code>stuckAfter</code></td>
+<td><code>3600</code></td>
+<td>Seconds after which a record that keeps failing counts as stuck: Morse logs it and stops pinging <code>pingUrl</code>.</td>
+</tr>
+<tr>
+<td><code>pingUrl</code></td>
+<td><code>""</code></td>
+<td>The URL of a dead man's switch, such as healthchecks.io, pinged after every pass. Empty means no ping.</td>
+</tr>
+<tr>
+<td><code>reloadWS</code></td>
+<td><code>1</code></td>
+<td><code>1</code> loads the workspace again when it has changed on disk.</td>
+</tr>
+<tr>
+<td><code>trapLevel</code></td>
+<td><code>0</code></td>
+<td><code>1</code> switches off the traps around the Notifier and the one at the top, so that an error suspends Morse where it happens. <code>2</code> switches off every trap, including those that turn an invalid line or configuration into a message. Use it in a session, not in a container.</td>
+</tr>
+<tr>
+<td><code>notifier</code></td>
+<td><code>{}</code></td>
+<td>The Notifier's own section. Morse passes it to the Notifier's <code>Init</code> and <code>Run</code> without looking inside.</td>
+</tr>
+</tbody>
+</table>
+<p>Morse refuses to start with a configuration that has a key it does not know (a typo, most likely), a required key that is missing or empty, an <code>interval</code> or <code>stuckAfter</code> that is not a number greater than 0, a <code>reloadWS</code> other than 0 or 1, or a <code>trapLevel</code> other than 0, 1 or 2.</p>
+<p>An example, as used in the Docker container:</p>
+<pre class="json5" tabindex="0"><code>{
+  folder: "/app/ServerData/Notifications",
+  stateFolder: "/state",
+  notifierFolder: "/morse",
+  pingUrl: "https://hc-ping.com/…",
+  notifier: {
+    tokenFile: "/state/postmark-token",
+    from: "notifications@tatin.dev",
+    routes: [
+      { types: ["crash"], to: ["…"] },
+    ],
+    fallback: { to: ["…"] },
+  },
+}</code></pre>
+<div class="h_tag">
+<a href="#the-postmark-notifiers-section" id="the-postmark-notifiers-section" class="autoheader_anchor">
+<h3 data-id="The-Postmark-Notifiers-section">The Postmark Notifier's section</h3>
+</a>
+</div>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Key</th>
+<th style="text-align: left;">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tokenFile</code></td>
+<td>The file holding the Postmark server token, and nothing else. White space around the token is ignored.</td>
+</tr>
+<tr>
+<td><code>from</code></td>
+<td>The sender's address. It must belong to a sender signature or domain confirmed in Postmark.</td>
+</tr>
+<tr>
+<td><code>messageStream</code></td>
+<td>Optional, <code>"outbound"</code> by default.</td>
+</tr>
+<tr>
+<td><code>routes</code></td>
+<td>Optional: a list of routes, each for one or more types of record; see “Routes” below.</td>
+</tr>
+<tr>
+<td><code>fallback</code></td>
+<td>Optional: the route for every type that no route lists; see “Routes” below.</td>
+</tr>
+</tbody>
+</table>
+<p>How the email is built from a record, and how Postmark's answers are treated, is described in “The Postmark Notifier” in <a href="design.md" class="external_link">design.md</a>.</p>
+<div class="h_tag">
+<a href="#routes" id="routes" class="autoheader_anchor">
+<h4 data-id="Routes">Routes</h4>
+</a>
+</div>
+<p>Every record has a type, which the application sets when it writes the record: the Tatin server, for example, writes <code>crash</code>, <code>published</code> and <code>deleted</code>. A route says who gets the email for records of the types it lists. It is an object with <code>types</code>, a type or a list of types, and <code>to</code> and, optionally, <code>cc</code> and <code>bcc</code>, each an address or a list of addresses. <code>to</code> must not be empty; an empty <code>cc</code> or <code>bcc</code> means no copies. A type may appear in one route only. <code>fallback</code> is a route without <code>types</code>.</p>
+<p>For each record, the Notifier takes the route that lists the record's type. If there is none, it takes <code>fallback</code>. If there is no <code>fallback</code> either, it gives up on the record, and the record goes to <code>failed.txt</code>. The type must match an entry in <code>types</code> exactly, including case. There must be at least one route or a <code>fallback</code>.</p>
+<pre class="json5" tabindex="0"><code>routes: [
+  { types: "crash",     to: ["dev1@example.com", "dev2@example.com"], cc: "boss@example.com" },
+  { types: "published", to: "gatekeeper@example.com" },
+],
+fallback: { to: "admin@example.com" },</code></pre>
+<p>Here a crash report goes to two developers, with a copy to a third person, and a published package goes to the gatekeeper. Everything else, such as a deleted package, goes to the admin. To send two types to the same people, list both in one route: <code>types: ["deleted", "published"]</code>.</p>
+<p>A type can be any text, <code>package-deleted</code> for example: Morse compares it as text and never turns it into an APL name.</p>
+<p>Keep a <code>fallback</code>, even when every type you know of has a route of its own, for two reasons:</p>
+<ul>
+<li>A record of a type the application only starts writing later would otherwise go straight to <code>failed.txt</code>, and nobody gets told.</li>
+<li>A typo in <code>types</code>, such as <code>Crash</code> or <code>crsah</code> for <code>crash</code>, leaves that type without a route. With a <code>fallback</code> its records still reach somebody, who can then spot the mistake; without it, they all end up in <code>failed.txt</code>.</li>
+</ul>
+<div class="h_tag">
+<a href="#the-file-notifiers-section" id="the-file-notifiers-section" class="autoheader_anchor">
+<h3 data-id="The-file-Notifiers-section">The file Notifier's section</h3>
+</a>
+</div>
+<p>It has one key, <code>folder</code>: where the Notifier writes <code>delivered.txt</code>, one line of JSON per record. The folder is created when it does not exist. Records with a <code>mode</code> let you test failures; see “The file Notifier” in <a href="design.md" class="external_link">design.md</a>.</p>
+<div class="h_tag">
+<a href="#the-state-folder" id="the-state-folder" class="autoheader_anchor">
+<h2 data-id="The-state-folder">The state folder</h2>
+</a>
+</div>
+<p>Morse keeps everything of its own in the state folder:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">File</th>
+<th style="text-align: left;">Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cursor.json</code></td>
+<td>The notifications file and the byte offset up to which records have been delivered. Morse may leave <code>cursor.tmp</code> instead, and reads that when <code>cursor.json</code> is missing.</td>
+</tr>
+<tr>
+<td><code>heartbeat</code></td>
+<td>The time of the last pass, in UTC.</td>
+</tr>
+<tr>
+<td><code>Morse_&lt;yyyymmdd&gt;.log</code></td>
+<td>The log, one file per day.</td>
+</tr>
+<tr>
+<td><code>failed.txt</code></td>
+<td>One line of JSON per record Morse has given up on: <code>failedAt</code>, <code>message</code>, and the record as <code>record</code>, or as <code>line</code> when it was not a valid record.</td>
+</tr>
+</tbody>
+</table>
+<p>When Morse cannot start, it writes the reason into <code>startup-error.txt</code> next to the configuration file, not into the state folder: without a usable configuration there is no state folder. The file is deleted as soon as Morse has started successfully.</p>
+<div class="h_tag">
+<a href="#the-first-start" id="the-first-start" class="autoheader_anchor">
+<h3 data-id="The-first-start">The first start</h3>
+</a>
+</div>
+<p>Without a cursor, Morse starts with the oldest notifications file and delivers every record in it and in the files after it. To skip what has been written so far, create <code>cursor.json</code> before the first start, with the name of the newest file and its size in bytes as the offset:</p>
+<pre class="json" tabindex="0"><code>{"file":"notifications-2026.txt","offset":48213}</code></pre>
+<p>On Linux, <code>stat -c %s notifications-2026.txt</code> gives the size.</p>
+<div class="h_tag">
+<a href="#running-the-workspace" id="running-the-workspace" class="autoheader_anchor">
+<h2 data-id="Running-the-workspace">Running the workspace</h2>
+</a>
+</div>
+<p><code>⎕LX</code> starts Morse, which runs until it is stopped. Morse first makes the folder of the workspace the current directory, so relative names in the configuration refer to that folder. It reads its configuration from <code>morse.cfg</code> there, so with <code>C:\Morse\morse.cfg</code> in place, on Windows:</p>
+<pre tabindex="0"><code>"C:\Program Files\Dyalog\Dyalog APL-64 18.2 Unicode\dyalog.exe" C:\Morse\Morse.dws</code></pre>
+<p><code>MORSE_CONFIG</code> names another file instead, given either on the command line or as an environment variable:</p>
+<pre tabindex="0"><code>"C:\Program Files\Dyalog\Dyalog APL-64 18.2 Unicode\dyalog.exe" C:\Morse\Morse.dws MORSE_CONFIG=C:/Morse/test.cfg</code></pre>
+<p>or:</p>
+<pre tabindex="0"><code>set MORSE_CONFIG=C:/Morse/test.cfg
+"C:\Program Files\Dyalog\Dyalog APL-64 18.2 Unicode\dyalog.exe" C:\Morse\Morse.dws</code></pre>
+<p>When Morse ends, the interpreter ends with one of these exit codes:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Exit code</th>
+<th style="text-align: left;">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0</td>
+<td>Stopped by a weak interrupt, which is what <code>docker stop</code> sends.</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td>Morse could not start: the configuration or the Notifier cannot be used. The reason is in <code>startup-error.txt</code>, and Morse prints it; in a container it shows up in <code>docker logs</code>.</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td>An error nobody dealt with. It is in the log.</td>
+</tr>
+</tbody>
+</table>
+<p>To stop Morse on Windows, end the process, for example with the Task Manager. The cursor is saved after every record, so at most the record being delivered at that moment is delivered again after the next start.</p>
+<div class="h_tag">
+<a href="#from-a-session" id="from-a-session" class="autoheader_anchor">
+<h3 data-id="From-a-session">From a session</h3>
+</a>
+</div>
+<p>To run Morse in a session, for testing or for debugging, load the workspace without running <code>⎕LX</code> and call <code>Run</code> yourself. Its optional left argument is the number of passes; without it, Morse runs until it is interrupted:</p>
+<pre class="apl" tabindex="0"><code>      )XLOAD C:\Morse\Morse
+      3 #.Morse.Run 'C:/Morse/morse.cfg'</code></pre>
+<p><code>Run</code> returns the exit code instead of ending the interpreter. In the project itself, the function is <code>#.Morse.Morse.Run</code>. With <code>trapLevel</code> set to 1 or 2 in the configuration, an error suspends Morse where it happens (see the table above). You can also set the variable <code>#.Morse.TrapLevel</code> before calling <code>Run</code>. The configuration can raise that value while Morse runs but not lower it, and <code>Run</code> sets it back when it returns. Only <code>TrapLevel</code> reaches the traps that run before the configuration has been read.</p>
+<div class="h_tag">
+<a href="#running-in-a-docker-container" id="running-in-a-docker-container" class="autoheader_anchor">
+<h2 data-id="Running-in-a-Docker-container">Running in a Docker container</h2>
+</a>
+</div>
+<p>The folder <code>Docker/</code> holds:</p>
+<ul>
+<li><code>Dockerfile</code> and <code>entrypoint</code>: the image, with Dyalog 18.2, which starts <code>/morse/Morse.dws</code>.</li>
+<li><code>BuildImage.sh</code>: builds the image <code>morse/v1</code>.</li>
+<li><code>CreateMorseDockerContainer.sh</code>: creates the container <code>morse</code> with its mounts and a healthcheck. It does not start it.</li>
+<li><code>start-morse.sh</code>: starts the container and sets its restart policy to <code>always</code>, so that Docker restarts it after a crash and after a reboot.</li>
+<li><code>morse.cfg</code>: Morse's configuration for the Tatin server, with the addresses still to be filled in.</li>
+</ul>
+<p>The container sees three folders:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">In the container</th>
+<th style="text-align: left;">On the host</th>
+<th style="text-align: left;">Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/morse</code></td>
+<td><code>/var/morse/morse</code></td>
+<td><code>Morse.dws</code>, <code>Notifier.apln</code>, <code>morse.cfg</code> and, when Morse cannot start, <code>startup-error.txt</code></td>
+</tr>
+<tr>
+<td><code>/state</code></td>
+<td><code>/var/morse/state</code></td>
+<td>the state folder, and the Postmark token</td>
+</tr>
+<tr>
+<td><code>/app/ServerData/Notifications</code></td>
+<td><code>/var/tatin/prod/ServerData/Notifications</code></td>
+<td>Tatin's notifications folder, read-only</td>
+</tr>
+</tbody>
+</table>
+<p>The notifications folder is mounted at the path it has in Tatin's container, so the paths in a crash record's <code>attachments</code> work unchanged. For another application, change that mount in <code>CreateMorseDockerContainer.sh</code> and <code>folder</code> in the configuration.</p>
+<div class="h_tag">
+<a href="#setting-up" id="setting-up" class="autoheader_anchor">
+<h3 data-id="Setting-up">Setting up</h3>
+</a>
+</div>
+<ol start="1">
+<li>Put the Dyalog installation file into <code>Docker/</code>. The Dockerfile expects <code>linux_64_18.2.45645_unicode.x86_64.deb</code>.</li>
+<li>Create the folders, owned by user 1001, the user the container runs as:
+<pre class="bash" tabindex="0"><code>sudo mkdir -p /var/morse/morse /var/morse/state
+sudo chown 1001:1001 /var/morse/morse /var/morse/state</code></pre></li>
+<li>Unzip <code>Morse-&lt;version&gt;.zip</code> into <code>/var/morse/morse</code>, copy <code>Docker/morse.cfg</code> there and fill in the addresses, and <code>pingUrl</code> if there is a dead man's switch.</li>
+<li>Put the Postmark server token into <code>/var/morse/state/postmark-token</code>, readable by user 1001 only:
+<pre class="bash" tabindex="0"><code>sudo chmod 600 /var/morse/state/postmark-token
+sudo chown 1001:1001 /var/morse/state/postmark-token</code></pre></li>
+<li>To skip the records written so far, create <code>/var/morse/state/cursor.json</code> (see “The first start”).</li>
+<li>In <code>Docker/</code>, build the image, create the container and start it:
+<pre class="bash" tabindex="0"><code>./BuildImage.sh
+./CreateMorseDockerContainer.sh
+./start-morse.sh</code></pre></li>
+</ol>
+<div class="h_tag">
+<a href="#watching-it" id="watching-it" class="autoheader_anchor">
+<h3 data-id="Watching-it">Watching it</h3>
+</a>
+</div>
+<ul>
+<li><code>docker ps</code> shows whether the container is running, and its health.</li>
+<li><code>docker inspect --format '{{.State.Health.Status}}' morse</code> says <code>healthy</code> as long as Morse finishes a pass at least every 5 minutes. Keep <code>interval</code> well below that.</li>
+<li><code>docker logs morse</code> shows what Morse printed: the reason when it cannot start.</li>
+<li><code>/var/morse/state/Morse_&lt;yyyymmdd&gt;.log</code> is Morse's own log.</li>
+<li><code>/var/morse/state/failed.txt</code> holds the records Morse has given up on.</li>
+</ul>
+<div class="h_tag">
+<a href="#stopping-and-starting" id="stopping-and-starting" class="autoheader_anchor">
+<h3 data-id="Stopping-and-starting">Stopping and starting</h3>
+</a>
+</div>
+<ul>
+<li><code>docker stop morse</code> stops Morse. It logs “Morse stops: interrupted” and ends with exit code 0. Docker does not restart a container that was stopped by hand, but it does start it again after a reboot, because of the restart policy <code>always</code>.</li>
+<li><code>docker start morse</code> starts it again.</li>
+<li><code>docker restart morse</code> does both.</li>
+</ul>
+<div class="h_tag">
+<a href="#changing-things-while-morse-runs" id="changing-things-while-morse-runs" class="autoheader_anchor">
+<h3 data-id="Changing-things-while-Morse-runs">Changing things while Morse runs</h3>
+</a>
+</div>
+<p>At the start of every pass Morse checks whether the configuration file, <code>Notifier.apln</code> or the workspace has changed.</p>
+<ul>
+<li><strong>The configuration:</strong> edit <code>/var/morse/morse/morse.cfg</code>. It takes effect with the next pass, except for <code>folder</code>, <code>stem</code> and <code>stateFolder</code>, which need <code>docker restart morse</code>; Morse logs that such a change is waiting for a restart.</li>
+<li><strong>The Notifier:</strong> replace <code>/var/morse/morse/Notifier.apln</code>. It is fixed again and its <code>Init</code> called again with the next pass.</li>
+<li><strong>The workspace:</strong> replace <code>/var/morse/morse/Morse.dws</code>. With <code>reloadWS</code> set to 1, Morse loads it between two passes. Copy the new workspace next to the old one under another name first and then rename it, so that Morse never sees half a file.</li>
+</ul>
+<p>A changed configuration or Notifier that cannot be used is logged once, and Morse carries on with the old one. It tries again when the file changes again.</p>
+<div class="h_tag">
+<a href="#another-version-of-dyalog" id="another-version-of-dyalog" class="autoheader_anchor">
+<h3 data-id="Another-version-of-Dyalog">Another version of Dyalog</h3>
+</a>
+</div>
+<p><code>BuildImage.sh</code> builds with Dyalog 18.2. For another version, pass <code>--build-arg DYALOG_RELEASE=…</code> and <code>--build-arg DYALOG_VERSION=…</code> to <code>docker build</code>, and put the matching <code>.deb</code> file into <code>Docker/</code>. The workspace must have been saved by the same version or an earlier one.</p>
+<div class="h_tag">
+<a href="#when-something-goes-wrong" id="when-something-goes-wrong" class="autoheader_anchor">
+<h2 data-id="When-something-goes-wrong">When something goes wrong</h2>
+</a>
+</div>
+<ul>
+<li><strong>The container keeps restarting:</strong> Morse cannot start. <code>docker logs morse</code> and <code>/var/morse/morse/startup-error.txt</code> say why, typically a mistake in the configuration, a missing token file, or a Notifier that does not fix.</li>
+<li><strong>Records are not delivered:</strong> the log says “Not delivered, trying again on the next pass” together with the Notifier's reason. Morse keeps the order of the records, so the records after that one wait as well. After <code>stuckAfter</code> seconds the log says “Stuck” and the pings to <code>pingUrl</code> stop, so the dead man's switch raises the alarm. A wrong Postmark token, for example, ends up here.</li>
+<li><strong>A record is in <code>failed.txt</code>:</strong> the Notifier gave up on it, or the line was not a valid record. Morse carries on with the next one. An invalid address in a route sends every record of that type there.</li>
+<li><strong>The container is unhealthy:</strong> no pass has finished for 5 minutes. Either the loop hangs, or a pass is taking very long, for example because a large backlog is being delivered. The log tells which; when it shows no progress, <code>docker restart morse</code>.</li>
+<li><strong>A change has no effect:</strong> look in the log for “changed but could not be established” or “changed but is invalid”, or, for <code>folder</code>, <code>stem</code> and <code>stateFolder</code>, for “takes effect after a restart”.</li>
+</ul>
+
+<script>
+
+// Adds a "Copy" button to every code block & established the event handler
+const copyButtonLabel = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" style="vertical-align:text-bottom"><path d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 0 1 0 1.5h-1.5a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-1.5a.75.75 0 0 1 1.5 0v1.5A1.75 1.75 0 0 1 9.25 16h-7.5A1.75 1.75 0 0 1 0 14.25Z"></path><path d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z"></path></svg>` ;
+
+let blocks = document.querySelectorAll("pre");
+
+blocks.forEach((block) => {
+  if (navigator.clipboard) {
+    let button = document.createElement("button");
+
+    button.innerHTML = copyButtonLabel;
+    button.title = "Copies the code block to the clipboard.";
+    block.appendChild(button);
+     
+    button.addEventListener("click", async () => {
+      await copyCode(block, button);
+    });
+  }  
+});  
+
+async function copyCode(block, button) {
+  let code = block.querySelector("code");
+  let text = code.innerText;
+
+  await navigator.clipboard.writeText(text);
+
+  button.innerHTML = `✓`;
+
+  setTimeout(() => {
+    button.innerHTML = copyButtonLabel;
+  }, 700);
+}
+
+
+// Show/Hide the TOC. It starts in normal flow (open); once toggled it becomes
+// an out-of-flow overlay (`.floating`) so further toggles do not re-composite
+// the whole page (which made the mouse erratic on large documents). Driven by
+// an inline style, so it also works when the stylesheet did not load.
+(function () {
+  var button = document.querySelector("#toc-toggle");
+  var content = document.querySelector("#toc-list");
+  if (!button || !content) { return; }
+  var open = !content.classList.contains("hide");
+  content.classList.remove("hide");
+  function setLabel(state) {
+    button.innerText = state ? "Hide" : "Show";
+    button.setAttribute("aria-expanded", state);
+  }
+  function setOpen(state) {
+    content.classList.add("floating");   // out-of-flow overlay: cheap to toggle
+    content.style.display = state ? "block" : "none";
+    setLabel(state);
+  }
+  if (open) { setLabel(true); } else { setOpen(false); }   // leave it in flow on load
+  button.addEventListener("click", function () {
+    setOpen(content.style.display === "none");
+  });
+  content.addEventListener("click", function (evt) {
+    if (evt.target.closest("a")) { setOpen(false); }   // close after picking an entry
+  });
+})();
+
+</script>
+
+</body>
+</html>
