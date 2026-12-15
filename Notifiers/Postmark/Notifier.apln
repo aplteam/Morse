@@ -13,6 +13,8 @@
 
     ⎕IO←1 ⋄ ⎕ML←1
 
+    TrapLevel←0                ⍝ 2 switches off every trap; Morse sets it before calling `Init` and `Run`
+
     ∇ Init config;msg
     ⍝ Checks `config` and reads the server token from `config.tokenFile`.
       msg←CheckConfig config
@@ -236,7 +238,7 @@
     ∇ r←ReadBytes filename;tie;qdmx
     ⍝ Returns the contents of `filename` as bytes.
       tie←filename ⎕NTIE 0 64
-      :Trap 0                                ⍝ Only to untie the file; the error is signalled again
+      :Trap (TrapLevel<2)/0                  ⍝ Only to untie the file; the error is signalled again
           r←⎕NREAD tie 83(⎕NSIZE tie)0
       :Else
           qdmx←⎕DMX
@@ -278,7 +280,7 @@
     ∇ (code message)←ParseAnswer data;answer;qdmx
     ⍝ Returns `ErrorCode` and `Message` from Postmark's answer, or ¯1 and '' when the answer is not Postmark's JSON.
       (code message)←¯1 ''
-      :Trap 11
+      :Trap (TrapLevel<2)/11
           answer←⎕JSON data
       :Else
           qdmx←⎕DMX

@@ -1,12 +1,13 @@
  {r}←configFilename ReportStartupError msg;filename
 ⍝ Reports why Morse cannot start: with `⍞`, which reaches `docker logs` from the runtime (`⎕←` does not), and in
 ⍝ `startup-error.txt` next to the configuration file. Without a usable configuration there is no log to write to.\\
-⍝ The trap cannot be switched off with `debug`: that comes from the configuration, which may be the problem.
+⍝ Only `TrapLevel` 2 set in the session switches the trap off: `trapLevel` comes from the configuration, which may be
+⍝ the problem.
  r←⍬
  ⍞←'Morse cannot start: ',msg,⎕UCS 10
  :If 0<≢configFilename
      filename←StartupErrorFilename configFilename
-     :Trap 19 22                                      ⍝ The folder may not exist or not be writable: ⍞ has told it
+     :Trap (TrapLevel<2)/19 22                         ⍝ The folder may not exist or not be writable: ⍞ has told it
          (⊂UtcTimestamp,' ',msg)⎕NPUT filename 1
      :EndTrap
  :EndIf

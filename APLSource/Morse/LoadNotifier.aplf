@@ -13,7 +13,7 @@
  :If 2=≢parms
      (parms previous)←parms
  :EndIf
- :Trap 11 19 22
+ :Trap (TrapLevel<2)/11 19 22
      source←⊃F.NGET filename 1
  :Else
      qdmx←⎕DMX
@@ -21,7 +21,7 @@
      :Return
  :EndTrap
  tmp←⎕NS''                                    ⍝ Checked here first, so that a bad one does not replace a good one
- :Trap 2 11
+ :Trap (TrapLevel<2)/2 11
      {}tmp.⎕FIX source
  :Else
      qdmx←⎕DMX

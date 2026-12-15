@@ -40,10 +40,10 @@ The ZIP file holds `morse.cfg.template`: every key below with its default, and t
 | `stuckAfter` | `3600` | Seconds after which a record that keeps failing counts as stuck: Morse logs it and stops pinging `pingUrl`. |
 | `pingUrl` | `""` | The URL of a dead man's switch, such as healthchecks.io, pinged after every pass. Empty means no ping. |
 | `reloadWS` | `1` | `1` loads the workspace again when it has changed on disk. |
-| `debug` | `0` | `1` switches the traps off, so that an error suspends Morse where it happens. Use it in a session, not in a container. |
+| `trapLevel` | `0` | `1` switches off the traps around the Notifier and the one at the top, so that an error suspends Morse where it happens. `2` switches off every trap, including those that turn an invalid line or configuration into a message. Use it in a session, not in a container. |
 | `notifier` | `{}` | The Notifier's own section. Morse passes it to the Notifier's `Init` and `Run` without looking inside. |
 
-Morse refuses to start with a configuration that has a key it does not know (a typo, most likely), a required key that is missing or empty, an `interval` or `stuckAfter` that is not a number greater than 0, or a `reloadWS` or `debug` other than 0 or 1.
+Morse refuses to start with a configuration that has a key it does not know (a typo, most likely), a required key that is missing or empty, an `interval` or `stuckAfter` that is not a number greater than 0, a `reloadWS` other than 0 or 1, or a `trapLevel` other than 0, 1 or 2.
 
 An example, as used in the Docker container:
 
@@ -166,7 +166,7 @@ To run Morse in a session, for testing or for debugging, load the workspace with
       3 #.Morse.Run 'C:/Morse/morse.cfg'
 ```
 
-`Run` returns the exit code instead of ending the interpreter. In the project itself, the function is `#.Morse.Morse.Run`. With `debug` set to 1 in the configuration, an error suspends Morse where it happens.
+`Run` returns the exit code instead of ending the interpreter. In the project itself, the function is `#.Morse.Morse.Run`. With `trapLevel` set to 1 or 2 in the configuration, an error suspends Morse where it happens (see the table above). You can also set the variable `#.Morse.TrapLevel` before calling `Run`. The configuration can raise that value while Morse runs but not lower it, and `Run` sets it back when it returns. Only `TrapLevel` reaches the traps that run before the configuration has been read.
 
 ## Running in a Docker container
 

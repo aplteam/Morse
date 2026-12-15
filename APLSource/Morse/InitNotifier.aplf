@@ -5,7 +5,8 @@
  :If 0=ref.⎕NC⊂'Init'
      :Return
  :EndIf
- :Trap TrapErrors parms
+ ref.TrapLevel←TrapLevel                            ⍝ The Notifier's own traps follow Morse's
+ :Trap TrapErrors
      :If 10 ref.⎕ATX'Init'
          {}ref.Init parms.notifier
      :Else

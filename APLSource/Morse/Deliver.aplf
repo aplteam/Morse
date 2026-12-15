@@ -5,7 +5,8 @@
 ⍝ * ¯1: cannot be delivered; Morse gives up on it
 ⍝ and a message saying why when the result is not 1.\\
 ⍝ An error inside `Run`, or a result that is not one of these with a message, counts as 0.
- :Trap TrapErrors parms
+ ref.TrapLevel←TrapLevel                            ⍝ The Notifier's own traps follow Morse's
+ :Trap TrapErrors
      r←parms.notifier ref.Run record
  :Else
      qdmx←⎕DMX

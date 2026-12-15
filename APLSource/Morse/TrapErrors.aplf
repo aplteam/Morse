@@ -1,4 +1,4 @@
- r←TrapErrors parms
-⍝ Returns the error numbers trapped around the Notifier's `Init` and `Run`.
-⍝ None when `parms.debug` is 1, so that the Tracer stops where the error happens.
- r←(~parms.debug)/2 3 4 5 6 7 10 11 16 19 22 92
+ r←TrapErrors
+⍝ Returns the error numbers trapped around the Notifier's `Init` and `Run` and around the ping.
+⍝ None when `TrapLevel` is 1 or more (see `trapLevel` in `CreateParms`), so that the Tracer stops where the error happens.
+ r←(TrapLevel<1)/2 3 4 5 6 7 10 11 16 19 22 92

@@ -8,6 +8,7 @@
 ⍝   that has been logged as stuck
 ⍝ * `lastMsg`: the last failure logged for that record, so that it is not logged again on every pass
 ⍝ * `log`: the Logger instance
+⍝ * `sessionLevel`: `TrapLevel` as it was before `Run` raised it to `trapLevel` from the configuration
  state←⎕NS''
  state.parms←parms
  state.configFilename←configFilename
@@ -21,3 +22,4 @@
  state.stuckReported←0
  state.lastMsg←''
  state.log←OpenLog parms.stateFolder
+ state.sessionLevel←TrapLevel

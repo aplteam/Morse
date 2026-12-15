@@ -6,7 +6,7 @@
  :Else
      tie←filename ⎕NCREATE 0
  :EndIf
- :Trap 0                                ⍝ Only to untie the file; the error is signalled again
+ :Trap (TrapLevel<2)/0                  ⍝ Only to untie the file; the error is signalled again
      (⎕UCS'UTF-8'⎕UCS text,⎕UCS 10)⎕NAPPEND tie 80
  :Else
      qdmx←⎕DMX

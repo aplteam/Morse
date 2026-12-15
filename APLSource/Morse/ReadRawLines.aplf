@@ -8,7 +8,7 @@
      :Return
  :EndIf
  tie←filename ⎕NTIE 0 64                ⍝ Read-only, deny none: the writer keeps appending
- :Trap 0                                ⍝ Only to untie the file; the error is signalled again
+ :Trap (TrapLevel<2)/0                  ⍝ Only to untie the file; the error is signalled again
      size←⎕NSIZE tie
      bytes←256|⎕NREAD tie 83(0⌈size-offset)offset
  :Else

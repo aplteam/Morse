@@ -8,7 +8,7 @@
  :EndIf
  (record msg)←ParseRecord bytes
  :If ⍬≡record
-     :Trap 11
+     :Trap (TrapLevel<2)/11
          text←'UTF-8'⎕UCS bytes
      :Else
          text←⎕UCS bytes                      ⍝ Not UTF-8: keep the bytes as they are

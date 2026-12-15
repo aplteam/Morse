@@ -17,9 +17,11 @@
              state Log'"',name,'" changed in the configuration: takes effect after a restart'
          :EndFor
          'parms'⎕NS(⊂'state.parms.'),¨changed/RestartKeys  ⍝ Name, not ref: 18.2 refuses a ref as left argument
+         TrapLevel←state.sessionLevel⌈parms.trapLevel
          (ref msg)←(parms state.parms)LoadNotifier state.notifierFilename
          state.notifierAt←ModifiedAt state.notifierFilename
          :If 0<≢msg
+             TrapLevel←state.sessionLevel⌈state.parms.trapLevel     ⍝ The old configuration stays in force
              state LogError'Configuration changed but the Notifier could not be established with it; carrying on with the old configuration and Notifier: ',msg
          :Else
              state.parms←parms

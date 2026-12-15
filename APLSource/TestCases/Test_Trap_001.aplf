@@ -1,0 +1,33 @@
+ R←Test_Trap_001(stopFlag batchFlag);⎕TRAP;state;notifications;level;bytes;result;msg;qdmx
+⍝ TrapLevel 1 switches off the traps around the Notifier, and 2 also lets a line that is not JSON through as an error.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+ level←##.Morse.TrapLevel
+
+ (state notifications)←∆Setup'Test_Trap_001'
+ bytes←⎕UCS'not JSON'
+
+ ##.Morse.TrapLevel←0
+ →T.GoToTidyUp 0=≢##.Morse.TrapErrors
+ (result msg)←state.parms ##.Morse.ProcessLine state.notifier bytes
+ →T.GoToTidyUp ¯1≢result
+ →T.GoToTidyUp~⎕NEXISTS state.parms.stateFolder,'/failed.txt'
+
+ ##.Morse.TrapLevel←1
+ →T.GoToTidyUp 0≠≢##.Morse.TrapErrors
+ (result msg)←state.parms ##.Morse.ProcessLine state.notifier bytes
+ →T.GoToTidyUp ¯1≢result
+
+ ##.Morse.TrapLevel←2
+ :Trap 11
+     {}state.parms ##.Morse.ProcessLine state.notifier bytes
+     →T.GoToTidyUp 1
+ :Else
+     qdmx←⎕DMX
+     →T.GoToTidyUp 11≢qdmx.EN
+ :EndTrap
+
+ R←T._OK
+
+∆TidyUp:
+ ##.Morse.TrapLevel←level

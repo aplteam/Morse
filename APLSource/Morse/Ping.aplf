@@ -8,7 +8,7 @@
  :OrIf IsStuck state
      :Return
  :EndIf
- :Trap TrapErrors state.parms
+ :Trap TrapErrors
      answer←H.Get url
      r←(0=answer.rc)∧200=answer.HttpStatus
      :If ~r

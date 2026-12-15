@@ -5,7 +5,7 @@
 ⍝ not make sense, `parms` is ⍬ and `msg` says why.
  parms←⍬
  msg←''
- :Trap 11 19 22
+ :Trap (TrapLevel<2)/11 19 22
      config←⎕JSON⍠('Dialect' 'JSON5')⊢⊃F.NGET filename
  :Else
      qdmx←⎕DMX

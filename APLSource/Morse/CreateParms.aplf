@@ -7,7 +7,9 @@
 ⍝ * `stuckAfter`: seconds after which a record that keeps failing counts as stuck
 ⍝ * `pingUrl`: the dead man's switch; empty means no ping
 ⍝ * `reloadWS`: 1 reloads the workspace when it has changed on disk
-⍝ * `debug`: 1 switches off the traps around the Notifier, so that the Tracer stops where the error happens
+⍝ * `trapLevel`: 0 leaves every trap in force. 1 switches off the traps around the Notifier's `Init` and `Run`,
+⍝   around the ping and at the top, so that the Tracer stops where the error happens. 2 switches off every trap,
+⍝   including those that turn bad input into a message. `Run` raises the variable `TrapLevel` to this value.
 ⍝ * `notifier`: the Notifier's own section, passed to its `Init` and `Run` unchanged
  parms←⎕NS''
  parms.folder←''
@@ -18,5 +20,5 @@
  parms.stuckAfter←3600
  parms.pingUrl←''
  parms.reloadWS←1
- parms.debug←0
+ parms.trapLevel←0
  parms.notifier←⎕NS''

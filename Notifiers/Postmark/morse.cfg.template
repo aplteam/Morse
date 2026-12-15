@@ -10,7 +10,7 @@
   stuckAfter: 3600,         // seconds after which a record that keeps failing counts as stuck: no more pings
   pingUrl: "",              // a dead man's switch such as healthchecks.io; empty means no ping
   reloadWS: 1,              // 1 loads the workspace again when it has changed on disk
-  debug: 0,                 // 1 switches the traps off; for a session, not for production
+  trapLevel: 0,             // 1 switches the traps off that hide where an error happens, 2 every trap; for a session
   notifier: {               // the Postmark Notifier's section; "messageStream" is optional
     tokenFile: "",          // the file holding the Postmark server token, and nothing else
     from: "",               // the sender, confirmed in Postmark
