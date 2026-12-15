@@ -1,5 +1,5 @@
  {r}←CheckForChanges state;at;parms;msg;ref;name;changed
-⍝ Picks up a changed configuration, `Notifier.apln` or workspace; see "Changes on the fly" in docs/design.md.\\
+⍝ Picks up a changed configuration, `Notifier.apln` or workspace; see "Changes on the fly" in docs/Design.md.\\
 ⍝ A changed configuration or Notifier is read and checked, and the Notifier is fixed and initialised again.
 ⍝ When that fails, Morse logs it once and carries on with what it has; it tries again only when the file changes again.
 ⍝ `folder`, `stem` and `stateFolder` take effect only after a restart.\\

@@ -54,8 +54,8 @@ html{line-height:1.15;-webkit-text-size-adjust:100%;}body{margin:0;}main{display
 </ul>
 </div>
 </nav>
-<p>This document describes how to set up, run, update and watch Morse, either by starting the workspace directly or in a Docker container of its own. Why Morse works the way it does is in <a href="design.md" class="external_link">design.md</a>.</p>
-<p>Morse runs in an endless loop. Each pass reads the records the application has added to the notifications files since the last pass and hands each one to the Notifier for delivery. Morse then waits <code>interval</code> seconds (60 by default; see “The configuration file”) and starts the next pass. A notification therefore usually reaches its recipients within <code>interval</code> seconds of being written. Morse keeps running until it is stopped. “The loop” in <a href="design.md" class="external_link">design.md</a> lists everything a pass does.</p>
+<p>This document describes how to set up, run, update and watch Morse, either by starting the workspace directly or in a Docker container of its own. Why Morse works the way it does is in <a href="Design.md" class="external_link">Design.md</a>.</p>
+<p>Morse runs in an endless loop. Each pass reads the records the application has added to the notifications files since the last pass and hands each one to the Notifier for delivery. Morse then waits <code>interval</code> seconds (60 by default; see “The configuration file”) and starts the next pass. A notification therefore usually reaches its recipients within <code>interval</code> seconds of being written. Morse keeps running until it is stopped. “The loop” in <a href="Design.md" class="external_link">Design.md</a> lists everything a pass does.</p>
 <p>Running the workspace directly suits trying Morse out, testing it and running it on Windows. The Docker container is meant for production next to an application that runs in Docker itself, such as the Tatin server.</p>
 <p><img src="Overview.svg" class="landscape" alt="How a notification travels from the application to its recipients, and what watches Morse" title="How a notification travels from the application to its recipients, and what watches Morse"></p>
 <div class="h_tag">
@@ -70,7 +70,7 @@ html{line-height:1.15;-webkit-text-size-adjust:100%;}body{margin:0;}main{display
 <li><code>Notifiers/Postmark/</code>: sends email through Postmark. This is the one in the ZIP file.</li>
 <li><code>Notifiers/File/</code>: writes every record to a file instead of delivering it, for testing Morse without sending anything.</li>
 </ul>
-<p>What a Notifier of your own must look like is described in “The delivery mechanism” in <a href="design.md" class="external_link">design.md</a>.</p></li>
+<p>What a Notifier of your own must look like is described in “The delivery mechanism” in <a href="Design.md" class="external_link">Design.md</a>.</p></li>
 <li><strong>A configuration file</strong>, described in the next section.</li>
 <li><strong>The folder with the notifications files</strong> written by the application through MorseWriter. Morse only reads it.</li>
 </ul>
@@ -193,7 +193,7 @@ html{line-height:1.15;-webkit-text-size-adjust:100%;}body{margin:0;}main{display
 </tr>
 </tbody>
 </table>
-<p>How the email is built from a record, and how Postmark's answers are treated, is described in “The Postmark Notifier” in <a href="design.md" class="external_link">design.md</a>.</p>
+<p>How the email is built from a record, and how Postmark's answers are treated, is described in “The Postmark Notifier” in <a href="Design.md" class="external_link">Design.md</a>.</p>
 <div class="h_tag">
 <a href="#routes" id="routes" class="autoheader_anchor">
 <h4 data-id="Routes">Routes</h4>
@@ -218,7 +218,7 @@ fallback: { to: "admin@example.com" },</code></pre>
 <h3 data-id="The-file-Notifiers-section">The file Notifier's section</h3>
 </a>
 </div>
-<p>It has one key, <code>folder</code>: where the Notifier writes <code>delivered.txt</code>, one line of JSON per record. The folder is created when it does not exist. Records with a <code>mode</code> let you test failures; see “The file Notifier” in <a href="design.md" class="external_link">design.md</a>.</p>
+<p>It has one key, <code>folder</code>: where the Notifier writes <code>delivered.txt</code>, one line of JSON per record. The folder is created when it does not exist. Records with a <code>mode</code> let you test failures; see “The file Notifier” in <a href="Design.md" class="external_link">Design.md</a>.</p>
 <div class="h_tag">
 <a href="#the-state-folder" id="the-state-folder" class="autoheader_anchor">
 <h2 data-id="The-state-folder">The state folder</h2>
