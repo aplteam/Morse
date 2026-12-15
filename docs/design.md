@@ -1,3 +1,7 @@
+[parm]:title = 'Morse'
+[parm]:toc   = 2 3 4
+[parm]:width = 1200
+
 # Morse
 
 Morse decouples an application from the way its notifications reach people. The application writes a record to a file and carries on. A separate program, Morse, reads the file and hands each record to a delivery function of its own configuration: one that sends an email, an SMS, a TCP message or anything else.
@@ -22,7 +26,7 @@ Writing a record to a file takes milliseconds and does not depend on anything ou
 * **MorseWriter** is a Tatin package the application calls. It appends one record to the notifications file and returns. It does not know how, or whether, the record will be delivered.
 * **Morse** is a separate APL program that runs permanently (see "Running Morse"). It reads the records that have not been delivered yet and hands each one to the delivery function.
 
-![How a notification travels from the application to its recipients, and what watches Morse](Overview.svg)
+![How a notification travels from the application to its recipients, and what watches Morse](Overview.svg{.landscape})
 
 They live in two projects and two repositories: MorseWriter in `aplteam/MorseWriter`, Morse in `aplteam/Morse`. MorseWriter's README describes the file format in full, because that format is the contract between the two, and points to this document.
 
@@ -287,3 +291,5 @@ A recurring crash produces a stream of near-identical records. Throttling them i
 Tatin already writes its notifications with MorseWriter: `NotifyCrash`, `NotifyMaintenanceCrash`, `NotifyPublished` and `NotifyDeleted` call `WriteNotification`, which takes its parameters from the `[NOTIFICATIONS]` section of the INI file. The SMTP code and the `[EMAIL]` section are gone. The recipients that used to be there (`To`, `CC`, `gatekeeper`) belong in the `routes` of Morse's configuration.
 
 Tatin's code needs nothing more. On the server, Morse's container mounts Tatin's notifications folder, which holds the crash reports as well, read-only (see "With Docker: a container of its own").
+
+

@@ -7,13 +7,15 @@
 
 This document describes how to set up, run, update and watch Morse, either by starting the workspace directly or in a Docker container of its own. Why Morse works the way it does is in [design.md](design.md).
 
+Morse runs in an endless loop. Each pass reads the records the application has added to the notifications files since the last pass and hands each one to the Notifier for delivery. Morse then waits `interval` seconds (60 by default; see "The configuration file") and starts the next pass. A notification therefore usually reaches its recipients within `interval` seconds of being written. Morse keeps running until it is stopped. "The loop" in [design.md](design.md) lists everything a pass does.
+
 Running the workspace directly suits trying Morse out, testing it and running it on Windows. The Docker container is meant for production next to an application that runs in Docker itself, such as the Tatin server.
 
-![How a notification travels from the application to its recipients, and what watches Morse](Overview.svg)
+![How a notification travels from the application to its recipients, and what watches Morse](Overview.svg{.landscape})
 
 ## What you need
 
-* **The workspace.** `Admin.Make` puts `Morse-<version>.zip` into `Dist/`. It holds `Morse.dws`, the Postmark Notifier `Notifier.apln`, `LICENSE` and `NOTICE.md`. `Make` runs under Dyalog 18.2, so the workspace can be loaded by 18.2 and any later version.
+* **The workspace.** `Admin.Make` puts `Morse-<version>.zip` into `Dist/`. It holds `Morse.dws`, the Postmark Notifier `Notifier.apln`, the configuration template `morse.cfg.template`, `LICENSE` and `NOTICE.md`. `Make` runs under Dyalog 18.2, so the workspace can be loaded by 18.2 and any later version.
 * **A Notifier**, the namespace script `Notifier.apln` that delivers a record. There are two in the repository:
   * `Notifiers/Postmark/`: sends email through Postmark. This is the one in the ZIP file.
   * `Notifiers/File/`: writes every record to a file instead of delivering it, for testing Morse without sending anything.
@@ -246,3 +248,8 @@ A changed configuration or Notifier that cannot be used is logged once, and Mors
 * **A record is in `failed.txt`:** the Notifier gave up on it, or the line was not a valid record. Morse carries on with the next one. An invalid address in a route sends every record of that type there.
 * **The container is unhealthy:** no pass has finished for 5 minutes. Either the loop hangs, or a pass is taking very long, for example because a large backlog is being delivered. The log tells which; when it shows no progress, `docker restart morse`.
 * **A change has no effect:** look in the log for "changed but could not be established" or "changed but is invalid", or, for `folder`, `stem` and `stateFolder`, for "takes effect after a restart".
+
+
+
+
+
