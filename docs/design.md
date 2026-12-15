@@ -199,7 +199,7 @@ The Tatin server runs in a Docker container. Morse gets a container of its own r
 * **Docker does the restarting.** A restart policy brings a dead loop back.
 * **Other applications can use Morse**, or a Morse of their own, by mounting their notifications folder.
 
-Morse follows the practice of the Tatin server. The folder `Docker/` holds a copy of Tatin's Dockerfile with an entrypoint that starts `/morse/Morse.dws`, scripts that build the image, create the container and start it, and `morse.json5`, the configuration for the Tatin server with the addresses still to be filled in. The steps are in "Running in a Docker container" in [HowTo.md](HowTo.md). The container is created like this:
+Morse follows the practice of the Tatin server. The folder `Docker/` holds a copy of Tatin's Dockerfile with an entrypoint that starts `/morse/Morse.dws`, scripts that build the image, create the container and start it, and `morse.cfg`, the configuration for the Tatin server with the addresses still to be filled in. The steps are in "Running in a Docker container" in [HowTo.md](HowTo.md). The container is created like this:
 
 ```bash
 docker create --name morse --user 1001 \
@@ -211,10 +211,10 @@ docker create --name morse --user 1001 \
 docker update --restart always morse
 ```
 
-* `/morse` holds `Morse.dws`, `morse.json5` and `Notifier.apln`. `Admin.Make` puts the workspace and the Notifier into its ZIP file.
+* `/morse` holds `Morse.dws`, `morse.cfg` and `Notifier.apln`. `Admin.Make` puts the workspace and the Notifier into its ZIP file.
 * `/state` holds the cursor, the heartbeat, the log, `failed.txt` and the Postmark token (mode 600).
 * Tatin writes its crash reports into the sub-folder `reports` of its notifications folder (`[TRAP]Folder` in its INI file). One mount therefore covers the records and the reports. It uses the path the folder has in Tatin's container, so the paths in a crash record's `attachments` work unchanged. Morse's own files cannot live in `/app` for that reason.
-* The entrypoint sets `MORSE_CONFIG` to `/morse/morse.json5` unless the container is created with another one, and starts Dyalog with `exec`, so Dyalog gets Docker's signals and its exit code becomes the container's.
+* Morse reads `/morse/morse.cfg`, next to the workspace; `docker create -e MORSE_CONFIG=…` names another file. The entrypoint starts Dyalog with `exec`, so Dyalog gets Docker's signals and its exit code becomes the container's.
 * The files in `Docker/` are checked out with LF line endings on every platform (see `.gitattributes`); a CRLF after `#!/bin/bash` would stop the entrypoint from running.
 
 Both containers run on the same Linux kernel, and a bind mount is an ordinary directory on the host's file system, not a network share.

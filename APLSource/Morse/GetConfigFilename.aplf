@@ -1,3 +1,8 @@
  r←GetConfigFilename
-⍝ Returns the value of MORSE_CONFIG, from the command line or the environment, or '' when there is none.
+⍝ Returns the absolute name of Morse's configuration file: the one MORSE_CONFIG names, from the command line or the
+⍝ environment, or else `morse.cfg` in the current directory.
  r←2 ⎕NQ'.' 'GetEnvironment' 'MORSE_CONFIG'
+ :If 0=≢r
+     r←'morse.cfg'
+ :EndIf
+ r←∊1 ⎕NPARTS r

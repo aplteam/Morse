@@ -100,16 +100,22 @@ On Linux, `stat -c %s notifications-2026.txt` gives the size.
 
 ## Running the workspace
 
-`⎕LX` starts Morse, which runs until it is stopped. Morse takes the name of the configuration file from `MORSE_CONFIG`, given either on the command line or as an environment variable. On Windows:
+`⎕LX` starts Morse, which runs until it is stopped. Morse first makes the folder of the workspace the current directory, so relative names in the configuration refer to that folder. It reads its configuration from `morse.cfg` there, so with `C:\Morse\morse.cfg` in place, on Windows:
 
 ```
-"C:\Program Files\Dyalog\Dyalog APL-64 18.2 Unicode\dyalog.exe" C:\Morse\Morse.dws MORSE_CONFIG=C:/Morse/morse.json5
+"C:\Program Files\Dyalog\Dyalog APL-64 18.2 Unicode\dyalog.exe" C:\Morse\Morse.dws
+```
+
+`MORSE_CONFIG` names another file instead, given either on the command line or as an environment variable:
+
+```
+"C:\Program Files\Dyalog\Dyalog APL-64 18.2 Unicode\dyalog.exe" C:\Morse\Morse.dws MORSE_CONFIG=C:/Morse/test.cfg
 ```
 
 or:
 
 ```
-set MORSE_CONFIG=C:/Morse/morse.json5
+set MORSE_CONFIG=C:/Morse/test.cfg
 "C:\Program Files\Dyalog\Dyalog APL-64 18.2 Unicode\dyalog.exe" C:\Morse\Morse.dws
 ```
 
@@ -129,7 +135,7 @@ To run Morse in a session, for testing or for debugging, load the workspace with
 
 ```apl
       )XLOAD C:\Morse\Morse
-      3 #.Morse.Run 'C:/Morse/morse.json5'
+      3 #.Morse.Run 'C:/Morse/morse.cfg'
 ```
 
 `Run` returns the exit code instead of ending the interpreter. In the project itself, the function is `#.Morse.Morse.Run`. With `debug` set to 1 in the configuration, an error suspends Morse where it happens.
@@ -142,13 +148,13 @@ The folder `Docker/` holds:
 * `BuildImage.sh`: builds the image `morse/v1`.
 * `CreateMorseDockerContainer.sh`: creates the container `morse` with its mounts and a healthcheck. It does not start it.
 * `start-morse.sh`: starts the container and sets its restart policy to `always`, so that Docker restarts it after a crash and after a reboot.
-* `morse.json5`: Morse's configuration for the Tatin server, with the addresses still to be filled in.
+* `morse.cfg`: Morse's configuration for the Tatin server, with the addresses still to be filled in.
 
 The container sees three folders:
 
 | In the container | On the host | Content |
 |---|---|---|
-| `/morse` | `/var/morse/morse` | `Morse.dws`, `Notifier.apln`, `morse.json5` and, when Morse cannot start, `startup-error.txt` |
+| `/morse` | `/var/morse/morse` | `Morse.dws`, `Notifier.apln`, `morse.cfg` and, when Morse cannot start, `startup-error.txt` |
 | `/state` | `/var/morse/state` | the state folder, and the Postmark token |
 | `/app/ServerData/Notifications` | `/var/tatin/prod/ServerData/Notifications` | Tatin's notifications folder, read-only |
 
@@ -163,7 +169,7 @@ The notifications folder is mounted at the path it has in Tatin's container, so 
    sudo mkdir -p /var/morse/morse /var/morse/state
    sudo chown 1001:1001 /var/morse/morse /var/morse/state
    ```
-3. Unzip `Morse-<version>.zip` into `/var/morse/morse`, copy `Docker/morse.json5` there and fill in the addresses, and `pingUrl` if there is a dead man's switch.
+3. Unzip `Morse-<version>.zip` into `/var/morse/morse`, copy `Docker/morse.cfg` there and fill in the addresses, and `pingUrl` if there is a dead man's switch.
 4. Put the Postmark server token into `/var/morse/state/postmark-token`, readable by user 1001 only:
 
    ```bash
@@ -197,7 +203,7 @@ The notifications folder is mounted at the path it has in Tatin's container, so 
 
 At the start of every pass Morse checks whether the configuration file, `Notifier.apln` or the workspace has changed.
 
-* **The configuration:** edit `/var/morse/morse/morse.json5`. It takes effect with the next pass, except for `folder`, `stem` and `stateFolder`, which need `docker restart morse`; Morse logs that such a change is waiting for a restart.
+* **The configuration:** edit `/var/morse/morse/morse.cfg`. It takes effect with the next pass, except for `folder`, `stem` and `stateFolder`, which need `docker restart morse`; Morse logs that such a change is waiting for a restart.
 * **The Notifier:** replace `/var/morse/morse/Notifier.apln`. It is fixed again and its `Init` called again with the next pass.
 * **The workspace:** replace `/var/morse/morse/Morse.dws`. With `reloadWS` set to 1, Morse loads it between two passes. Copy the new workspace next to the old one under another name first and then rename it, so that Morse never sees half a file.
 

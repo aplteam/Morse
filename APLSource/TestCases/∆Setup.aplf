@@ -6,7 +6,7 @@
  3 ⎕MKDIR notifications
  3 ⎕MKDIR folder,'/state'
  folder ∆Notifier ∆RecordingNotifier
- (⊂'{folder:"',notifications,'",stateFolder:"',folder,'/state",notifierFolder:"',folder,'",interval:1}')⎕NPUT(folder,'/morse.json5')1
- parms←⊃##.Morse.ReadConfig folder,'/morse.json5'
- state←##.Morse.CreateState parms(folder,'/morse.json5')
+ (⊂'{folder:"',notifications,'",stateFolder:"',folder,'/state",notifierFolder:"',folder,'",interval:1}')⎕NPUT(folder,'/morse.cfg')1
+ parms←⊃##.Morse.ReadConfig folder,'/morse.cfg'
+ state←##.Morse.CreateState parms(folder,'/morse.cfg')
  state.notifier←⊃parms ##.Morse.LoadNotifier state.notifierFilename

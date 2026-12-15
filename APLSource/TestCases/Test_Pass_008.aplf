@@ -15,8 +15,8 @@
  →T.PassesIf ⎕NEXISTS state.parms.stateFolder,'/heartbeat'
 
  folder←∆Folder'Test_Pass_008b'
- (⊂'{}')⎕NPUT(folder,'/morse.json5')1
- rc←1 ##.Morse.Run folder,'/morse.json5'
+ (⊂'{}')⎕NPUT(folder,'/morse.cfg')1
+ rc←1 ##.Morse.Run folder,'/morse.cfg'
  →T.PassesIf 1=rc
  report←⊃⎕NGET folder,'/startup-error.txt'
  →T.PassesIf∨/'"folder" must be'⍷report

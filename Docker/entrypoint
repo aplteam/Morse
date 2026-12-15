@@ -14,9 +14,6 @@ export SESSION_FILE="${SESSION_FILE-$DYALOG/default.dse}"
 export CLASSICMODE=1
 export SINGLETRACE=1
 
-## Morse reads the name of its configuration file from MORSE_CONFIG; `docker create -e MORSE_CONFIG=...` overrides this
-export MORSE_CONFIG="${MORSE_CONFIG-/morse/morse.json5}"
-
 WS="/morse/Morse.dws"
 
 ## exec: Dyalog replaces this script, so it receives Docker's signals and its exit code is the container's

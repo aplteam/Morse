@@ -4,7 +4,7 @@
  R←T._Failed
 
  folder←∆Folder'Test_Pass_001'
- filename←folder,'/morse.json5'
+ filename←folder,'/morse.cfg'
  (⊂'// A comment' '{' 'folder: "/notifications",' 'stateFolder: "/state",' 'notifierFolder: "/app",' 'interval: 30,' 'notifier: { to: ["a@b.c"] },' '}')⎕NPUT filename 1
  (parms msg)←##.Morse.ReadConfig filename
  →T.PassesIf''≡msg

@@ -35,7 +35,7 @@ ADD entrypoint /
 RUN sed -i "s/{{DYALOG_RELEASE}}/${DYALOG_RELEASE}/" /entrypoint
 ENTRYPOINT ["/entrypoint"]
 
-# /morse holds Morse.dws, morse.json5 and Notifier.apln; /state the cursor, heartbeat, log, failed.txt and the token.
+# /morse holds Morse.dws, morse.cfg and Notifier.apln; /state the cursor, heartbeat, log, failed.txt and the token.
 # Both are bind mounts; see CreateMorseDockerContainer.sh
 RUN mkdir -p /morse /state
 RUN chmod 777 /morse /state
