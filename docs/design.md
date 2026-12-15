@@ -97,6 +97,7 @@ A change of period while files exist breaks that order: `notifications-2026-11.t
 * The cursor moves forward after each record that the delivery function has dealt with, so delivery is at least once: if Morse dies between delivering and saving, it delivers that record again.
 * When Morse reaches the end of its file and a later file exists, it reads the old file once more, to catch anything appended at the last moment, and then moves on to the beginning of the next one. An incomplete last line left behind in the old file can then never be delivered; Morse logs it as an error. MorseWriter writes each record with a single `⎕NAPPEND`, so this should not happen.
 * When the cursor's file has gone, because somebody deleted it, Morse carries on with the next file and logs that.
+* When the cursor does not point to the start of a line, its file has been rewritten since the cursor was saved: the offset is past the end of the file, or the byte before it is not an LF. That breaks the rule that the file is append-only, which can happen on a test server when somebody removes the test records. Morse logs it as an error and delivers the file again from the beginning, so records may arrive twice but none is lost. A rewritten file in which the old offset happens to fall on a line start goes unnoticed.
 
 ### The first start
 

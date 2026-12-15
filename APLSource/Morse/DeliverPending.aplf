@@ -4,7 +4,10 @@
 ⍝ at a record that failed for now (0 from `Run`). That record is tried again on the next pass; the order is kept.\\
 ⍝ When Morse reaches the end of a file and a later file exists, it reads the file once more, to catch anything
 ⍝ appended at the last moment, and then moves on. A file that has gone is skipped. An incomplete last line left
-⍝ behind in a file Morse moves on from is logged as an error, because it will never be delivered.
+⍝ behind in a file Morse moves on from is logged as an error, because it will never be delivered.\\
+⍝ A cursor that does not point to the start of a line (see `IsLineStart`) belongs to an earlier version of the
+⍝ file, which has been rewritten since. That is logged as an error, and the file is delivered again from the
+⍝ beginning: records may arrive twice, but none is lost.
  parms←state.parms
  delivered←gaveUp←waiting←0
  names←ListNotificationFiles parms.(folder stem)
@@ -15,6 +18,13 @@
          :Return
      :EndIf
      state Log'No cursor yet: starting at the beginning of ',cursor.file
+ :EndIf
+ filename←parms.folder FullFilename cursor.file
+ :If ⎕NEXISTS filename
+ :AndIf ~IsLineStart filename cursor.offset
+     state LogError'The cursor (',cursor.file,' at ',(⍕cursor.offset),') does not fit the file, which must have been rewritten: delivering it again from the beginning'
+     cursor.offset←0
+     {}parms.stateFolder WriteCursor cursor
  :EndIf
  :Repeat
      filename←parms.folder FullFilename cursor.file

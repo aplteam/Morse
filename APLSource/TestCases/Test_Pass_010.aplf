@@ -1,0 +1,26 @@
+ R←Test_Pass_010(stopFlag batchFlag);⎕TRAP;state;notifications;filename;long
+⍝ When the notifications file has been rewritten under the cursor, Morse delivers it again from the beginning.
+⍝ Two cases: the old offset falls into the middle of a line, and the new file is shorter than the old offset.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ (state notifications)←∆Setup'Test_Pass_010'
+ filename←notifications,'/notifications-2026.txt'
+ filename ∆Line'First' 'ok'
+ filename ∆Line'Second' 'ok'
+ →T.PassesIf 2 0 0≡##.Morse.Pass state
+
+ ⎕NDELETE filename
+ long←'Third',100⍴'x'                                   ⍝ Longer than both old lines: the old offset falls into it
+ filename ∆Line long'ok'
+ filename ∆Line'Fourth' 'ok'
+ →T.PassesIf 2 0 0≡##.Morse.Pass state
+ →T.PassesIf'First' 'Second'long'Fourth'≡state.notifier.delivered
+
+ ⎕NDELETE filename
+ filename ∆Line'Fifth' 'ok'                             ⍝ Shorter than the old offset
+ →T.PassesIf 1 0 0≡##.Morse.Pass state
+ →T.PassesIf'Fifth'≡⊃⌽state.notifier.delivered
+ →T.PassesIf(2 ⎕NINFO filename)=(##.Morse.ReadCursor state.parms.stateFolder).offset
+
+ R←T._OK

@@ -1,0 +1,20 @@
+ r←IsLineStart(filename offset);tie;size;qdmx
+⍝ Returns 1 when byte `offset` of the existing file `filename` starts a line: it is 0, or it follows an LF.\\
+⍝ Returns 0 when the file is shorter than `offset`, or when the byte before `offset` is not an LF.
+ r←1
+ :If 0=offset
+     :Return
+ :EndIf
+ tie←filename ⎕NTIE 0 64                ⍝ Read-only, deny none: the writer keeps appending
+ :Trap (TrapLevel<2)/0                  ⍝ Only to untie the file; the error is signalled again
+     size←⎕NSIZE tie
+     r←0
+     :If offset≤size
+         r←10=256|⊃⎕NREAD tie 83 1(offset-1)
+     :EndIf
+ :Else
+     qdmx←⎕DMX
+     ⎕NUNTIE tie
+     ⎕SIGNAL⊂qdmx.(('EN'EN)('Message'Message))
+ :EndTrap
+ ⎕NUNTIE tie
