@@ -1,0 +1,31 @@
+ R←Test_Template_001(stopFlag batchFlag);⎕TRAP;filename;template;defaults;names;name;parms;ref;msg;config;route
+⍝ The configuration template has Morse's keys and defaults, and the Postmark Notifier accepts it once filled in.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ filename←##.CiderConfig.HOME,'/Notifiers/Postmark/morse.cfg.template'
+ template←⎕JSON⍠'Dialect' 'JSON5'⊢⊃FilesAndDirs.NGET filename
+ names←##.Morse.ConfigKeys
+ →T.PassesIf 0=≢names~template.⎕NL ¯2 ¯9
+ →T.PassesIf 0=≢(template.⎕NL ¯2 ¯9)~names
+ defaults←##.Morse.CreateParms
+ :For name :In names~⊂'notifier'
+     →T.PassesIf(defaults⍎name)≡template⍎name
+ :EndFor
+
+ (parms msg)←##.Morse.ReadConfig filename
+ →T.PassesIf ⍬≡parms
+ →T.PassesIf∨/'"folder"'⍷msg
+
+ (parms ref msg)←'abc-123'∆Postmark'Test_Template_001'
+ →T.PassesIf''≡msg
+ config←template.notifier
+ →T.PassesIf 0<≢ref.CheckConfig config
+ config.tokenFile←parms.notifier.tokenFile
+ config.from←'sender@example.com'
+ :For route :In config.routes,⊂config.fallback
+     route.to←'someone@example.com'
+ :EndFor
+ →T.PassesIf''≡ref.CheckConfig config
+
+ R←T._OK

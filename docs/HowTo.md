@@ -24,7 +24,9 @@ Running the workspace directly suits trying Morse out, testing it and running it
 
 ## The configuration file
 
-The configuration is a JSON5 file, so comments and trailing commas are allowed. Morse takes its name from `MORSE_CONFIG` (see "Running the workspace").
+The configuration is a JSON5 file, so comments and trailing commas are allowed. Morse reads it from `morse.cfg` in the folder of the workspace (see "Running the workspace").
+
+The ZIP file holds `morse.cfg.template`: every key below with its default, and the section of the Postmark Notifier. Copy it to `morse.cfg` next to `Morse.dws`, fill in the empty entries and replace the example addresses in `fallback`; until the empty entries are filled in, Morse refuses to start and says which entry is missing. In the repository, the template is in `Notifiers/Postmark/`.
 
 | Key | Default | Meaning |
 |---|---|---|

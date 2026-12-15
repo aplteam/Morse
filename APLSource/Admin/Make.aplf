@@ -1,6 +1,7 @@
- {r}←Make;M;C;path;path2;zipFilename;noOf;answer;q;flag;aplVersion;report
-⍝ "Make"s Morse: builds the workspace Morse.dws, which starts Morse through ⎕LX, in the sub-folder Morse of the
-⍝ distribution folder, together with LICENSE, NOTICE.md and the Postmark Notifier, and puts all that into a ZIP file.\\
+ {r}←Make;M;C;path;zipFilename;noOf;answer;q;flag;aplVersion;report
+⍝ "Make"s Morse: builds the workspace Morse.dws, which starts Morse through ⎕LX, and puts it, together with LICENSE,
+⍝ NOTICE.md, the Postmark Notifier and a template for the configuration, into Morse-<version>.zip in the distribution
+⍝ folder. Only the ZIP file is left there.\\
 ⍝ Must run under Dyalog 18.2, the version in Morse's Docker image: an interpreter cannot load a workspace saved
 ⍝ by a later version.\\
 ⍝ The function checks whether `MakeHelpers` is available in `⎕SE`. If it is, the user is asked whether she wants
@@ -38,21 +39,22 @@
  :EndSection
  :If 1 M.YesOrNo'Sure you want to "make" a new version? The workspace will be destroyed in the process!'
      C←##.CiderConfig
+     M.IncreaseBuildIDInFunction'#.Morse.Morse.Version'
      ##.Morse.⎕ED'Version'
      {}⎕SE.Link.Break'#.Morse'
      path←C.HOME,'/',C.CIDER.distributionFolder
      M.RecreateFolder path
-     path2←path,'/Morse'
-     M.RecreateFolder path2
-     ⎕WSID←path2,'/Morse.dws'
+     ⎕WSID←path,'/Morse.dws'
      ⎕EX'M'
      SaveProjectWorkspace C.HOME
      M←⎕SE.MakeHelpers
-     (C.HOME,'/LICENSE')M.CopyTo path2,'/'
-     (C.HOME,'/Notifiers/Postmark/Notifier.apln')M.CopyTo path2,'/'
-     report←('# Third-Party Licenses' '')M.CreateNoticeFile(C.HOME,'/packages')path2
+     (C.HOME,'/LICENSE')M.CopyTo path,'/'
+     (C.HOME,'/Notifiers/Postmark/Notifier.apln')M.CopyTo path,'/'
+     (C.HOME,'/Notifiers/Postmark/morse.cfg.template')M.CopyTo path,'/'
+     report←('# Third-Party Licenses' '')M.CreateNoticeFile(C.HOME,'/packages')path
      ('Missing a license file: ',⊃{⍺,', ',⍵}/report,⊂'')⎕SIGNAL 11/⍨0<≢report
-     zipFilename←M.CreateZipFile'Morse'path2 #.Morse.Version
+     zipFilename←M.CreateZipFile'Morse'path #.Morse.Version
+     M.##.FilesAndDirs.DeleteFile{⍵/⍨'.zip'∘≢¨⎕C¨{3⊃⎕NPARTS ⍵}¨⍵}M.##.FilesAndDirs.ListFiles2 path,'/'
      ⎕←'*** New version created successfully:',M.CR,'    ',zipFilename,M.CR,'    Note that the current WS got destroyed in the process'
      ⎕←'    )CLEAR'
      r←1

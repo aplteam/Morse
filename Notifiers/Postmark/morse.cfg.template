@@ -1,0 +1,26 @@
+// A template for Morse's configuration with the Postmark Notifier: copy it to morse.cfg next to Morse.dws and fill in
+// the empty entries. Morse refuses to start while an entry it needs is empty. All keys are described in
+// "The configuration file" in docs/HowTo.md, https://github.com/aplteam/Morse
+{
+  folder: "",               // the folder with the notifications files
+  stem: "notifications",    // Morse reads <stem>-*.txt
+  stateFolder: "",          // Morse's own folder: cursor, heartbeat, log, failed.txt; created when it does not exist
+  notifierFolder: "",       // the folder holding Notifier.apln
+  interval: 60,             // seconds between two passes
+  stuckAfter: 3600,         // seconds after which a record that keeps failing counts as stuck: no more pings
+  pingUrl: "",              // a dead man's switch such as healthchecks.io; empty means no ping
+  reloadWS: 1,              // 1 loads the workspace again when it has changed on disk
+  debug: 0,                 // 1 switches the traps off; for a session, not for production
+  notifier: {               // the Postmark Notifier's section; "messageStream" is optional
+    tokenFile: "",          // the file holding the Postmark server token, and nothing else
+    from: "",               // the sender, confirmed in Postmark
+    routes: [               // one route per group of types, for example
+                            //   { types: ["crash"], to: ["dev@example.com"], cc: [], bcc: [] }
+    ],
+    fallback: {             // serves every type that no route lists
+      to: ["john@doe.com", "max@mustermann.de"],   // "to", "cc", "bcc": an address or a list of addresses
+      cc: [],               // "cc" and "bcc" may stay empty
+      bcc: [],
+    },
+  },
+}

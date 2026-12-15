@@ -137,9 +137,11 @@ A record that keeps failing with `0` is logged when it first fails and again onl
 
 ## Configuration
 
-Morse's configuration is a JSON5 file, read with `FilesAndDirs.NGET` and `⎕JSON⍠'Dialect' 'JSON5'`. People write it by hand, so comments and trailing commas help, and it matches the other configuration files around Tatin and Cider. Its name is passed as `MORSE_CONFIG`, either on the command line (`MORSE_CONFIG=/morse/morse.json5`) or as an environment variable. The keys are described in "The configuration file" in [HowTo.md](HowTo.md).
+Morse's configuration is a JSON5 file, read with `FilesAndDirs.NGET` and `⎕JSON⍠'Dialect' 'JSON5'`. People write it by hand, so comments and trailing commas help, and it matches the other configuration files around Tatin and Cider. At start-up `LX` makes the folder of the workspace the current directory, with `FilesAndDirs.PolishCurrentDir`, and the configuration is `morse.cfg` there, so nothing has to be set. Relative names in the configuration refer to that folder as well. `MORSE_CONFIG`, on the command line or as an environment variable, names another file instead, for example to run two instances of Morse from one workspace. The keys are described in "The configuration file" in [HowTo.md](HowTo.md).
 
 Unknown keys are rejected, so a typo does not go unnoticed. With `debug` set to 1, the traps around `Init` and `Run` and the trap at the top are switched off, so an error suspends Morse where it happened.
+
+`Notifiers/Postmark/morse.cfg.template`, which goes into the ZIP file, repeats the keys and defaults of `CreateParms`, with a comment for each, so that whoever fills it in sees what every entry means. Generating it from `CreateParms` would have meant parsing that function's comments. Instead `Test_Template_001` checks that the template has exactly the keys `ConfigKeys` returns and the defaults `CreateParms` sets, that Morse refuses it until it is filled in, and that the Postmark Notifier accepts its section once it is.
 
 `FilesAndDirs.NGET` rather than `⎕NGET`, because it tries again when the file is locked for a moment, for example by an editor that is saving it.
 
@@ -182,7 +184,7 @@ An external dead man's switch (healthchecks.io or similar) expects a ping from e
 
 ### Building
 
-`Admin.Make` builds `Morse.dws`, reorganised the way Plodder's is: the code from `#.Morse.Morse` becomes `#.Morse`, the packages go into `#`, and `Admin` and `TestCases` are not part of it. `⎕LX` starts the loop. `LICENSE` and a `NOTICE.md` with the licences of the packages go next to the workspace, together with the Postmark Notifier, and all of it into `Dist/Morse-<version>.zip`. `Make` must run under Dyalog 18.2, the version in Tatin's image: an interpreter cannot load a workspace saved by a later version.
+`Admin.Make` builds `Morse.dws`, reorganised the way Plodder's is: the code from `#.Morse.Morse` becomes `#.Morse`, the packages go into `#`, and `Admin` and `TestCases` are not part of it. `⎕LX` starts the loop. `LICENSE` and a `NOTICE.md` with the licences of the packages go next to the workspace, together with the Postmark Notifier and `morse.cfg.template`, a template for the configuration, and all of it into `Dist/Morse-<version>.zip`. `Make` must run under Dyalog 18.2, the version in Tatin's image: an interpreter cannot load a workspace saved by a later version.
 
 Morse's dependencies are HttpCommand, FilesAndDirs, Logger and APLTreeUtils2. MorseWriter and Tester2 are development dependencies.
 
