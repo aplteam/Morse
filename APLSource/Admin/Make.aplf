@@ -1,7 +1,8 @@
- {r}←Make;M;C;path;zipFilename;noOf;answer;q;flag;aplVersion;report
-⍝ "Make"s Morse: builds the workspace Morse.dws, which starts Morse through ⎕LX, and puts it, together with LICENSE,
-⍝ NOTICE.md, the Postmark Notifier and a template for the configuration, into Morse-<version>.zip in the distribution
-⍝ folder. Only the ZIP file is left there.\\
+ {r}←Make;M;C;path;zipFilename;noOf;answer;q;flag;aplVersion;report;tempFolder
+⍝ "Make"s Morse: builds the workspace Morse.dws, which starts Morse through ⎕LX, in a temporary folder and adds
+⍝ LICENSE, NOTICE.md, the folder Notifiers (the Notifiers and the template for the configuration) and Design.html and
+⍝ HowTo.html, which it creates from the Markdown files in docs. It zips that folder into Morse-<version>.zip, copies
+⍝ the ZIP file into the distribution folder, which it has emptied first, and removes the temporary folder.\\
 ⍝ Must run under Dyalog 18.2, the version in Morse's Docker image: an interpreter cannot load a workspace saved
 ⍝ by a later version.\\
 ⍝ The function checks whether `MakeHelpers` is available in `⎕SE`. If it is, the user is asked whether she wants
@@ -41,20 +42,25 @@
      C←##.CiderConfig
      M.IncreaseBuildIDInFunction'#.Morse.Morse.Version'
      ##.Morse.⎕ED'Version'
+     tempFolder←(M.##.FilesAndDirs.GetTempSubDir'MorseBuild'),'/'
      {}⎕SE.Link.Break'#.Morse'
      path←C.HOME,'/',C.CIDER.distributionFolder
      M.RecreateFolder path
-     ⎕WSID←path,'/Morse.dws'
+     ⎕WSID←tempFolder,'Morse.dws'
      ⎕EX'M'
-     SaveProjectWorkspace C.HOME
+     SaveProjectWorkspace C.HOME,'/packages'
      M←⎕SE.MakeHelpers
-     (C.HOME,'/LICENSE')M.CopyTo path,'/'
-     (C.HOME,'/Notifiers/Postmark/Notifier.apln')M.CopyTo path,'/'
-     (C.HOME,'/Notifiers/Postmark/morse.cfg.template')M.CopyTo path,'/'
-     report←('# Third-Party Licenses' '')M.CreateNoticeFile(C.HOME,'/packages')path
+     (C.HOME,'/LICENSE')M.CopyTo tempFolder
+     (C.HOME,'/Notifiers')M.CopyTo tempFolder
+     report←('# Third-Party Licenses' '')M.CreateNoticeFile(C.HOME,'/packages')tempFolder
      ('Missing a license file: ',⊃{⍺,', ',⍵}/report,⊂'')⎕SIGNAL 11/⍨0<≢report
-     zipFilename←M.CreateZipFile'Morse'path #.Morse.Version
-     M.##.FilesAndDirs.DeleteFile{⍵/⍨'.zip'∘≢¨⎕C¨{3⊃⎕NPARTS ⍵}¨⍵}M.##.FilesAndDirs.ListFiles2 path,'/'
+     M.ConvertMarkdownToHtml5 2⍴⊂C.HOME,'/docs'
+     (C.HOME,'/docs/Design.html')M.CopyTo tempFolder
+     (C.HOME,'/docs/HowTo.html')M.CopyTo tempFolder
+     zipFilename←M.CreateZipFile'Morse'tempFolder #.Morse.Version
+     zipFilename M.CopyTo path,'/'
+     zipFilename←path,'/',⊃,/1↓⎕NPARTS zipFilename
+     {}M.##.FilesAndDirs.RmDirByForce tempFolder
      ⎕←'*** New version created successfully:',M.CR,'    ',zipFilename,M.CR,'    Note that the current WS got destroyed in the process'
      ⎕←'    )CLEAR'
      r←1
