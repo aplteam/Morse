@@ -9,7 +9,7 @@
      msg←'Notifier.Run must be a function that takes a left and a right argument'
  :ElseIf ~hasResult
      msg←'Notifier.Run must return a result'
- :ElseIf 0≠ref.⎕NC⊂'Init'
+ :ElseIf 0<ref.⎕NC⊂'Init'
  :AndIf ~(11 ref.⎕ATX'Init')∊1 ¯2
      msg←'Notifier.Init must be a function that takes a right argument'
  :EndIf

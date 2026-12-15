@@ -58,7 +58,7 @@
     ∇ r←ns Value name
     ⍝ Returns the value of `name` in `ns`, or ⍬ when there is none.
       r←⍬
-      :If 0≠ns.⎕NC⊂name
+      :If 0<ns.⎕NC⊂name
           r←ns⍎name
       :EndIf
     ∇

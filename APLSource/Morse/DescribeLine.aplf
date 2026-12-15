@@ -3,9 +3,9 @@
  r←''
  (record msg)←ParseRecord bytes
  :If ⍬≢record
- :AndIf 0≠record.⎕NC'type'
+ :AndIf 0<record.⎕NC'type'
      r←' (',(⍕record.type),')'
-     :If 0≠record.⎕NC'subject'
+     :If 0<record.⎕NC'subject'
          r,←' ',⍕record.subject
      :EndIf
  :EndIf
