@@ -1,60 +1,16 @@
- rc←{noOfPasses}Run configFilename;parms;msg;state;ref;qdmx;count;sessionLevel
-⍝ Morse's main function: reads the configuration `configFilename`, loads the Notifier and runs the loop.\\
-⍝ `noOfPasses` is how many noOfPasses to run; the default is no limit. Between two noOfPasses Morse waits `interval` seconds.\\
-⍝ Returns an exit code: 0 after the noOfPasses asked for, 1 when the configuration or the Notifier cannot be used at
-⍝ start-up (see `ReportStartupError`), 2 after an error nobody else dealt with. Such an error is logged; whatever
-⍝ started Morse restarts it.\\
-⍝ A weak interrupt (event 1002; `docker stop` sends SIGTERM, which arrives as one) ends Morse with 0 and a line in
-⍝ the log. Only 1002 is trapped, not 1000: that would also catch stops set in the Tracer or in RIDE. With
-⍝ `TrapLevel` 1 or more neither trap is active.\\
+ rc←{noOfPasses}Run configFilename;state
+⍝ Morse's main function: reads the configuration `configFilename`, loads the Notifier and runs the loop.\
+⍝ `noOfPasses` is how many passes to run; the default is no limit.\
+⍝ Returns an exit code: 0 after the passes asked for or after a request to stop, 1 when the configuration or the
+⍝ Notifier cannot be used at start-up, 2 after an error nobody else dealt with.\
 ⍝ `TrapLevel` is raised to `trapLevel` from the configuration while Morse runs, and set back when `Run` returns.
 ⍝ A value set in the session before calling `Run` therefore stays in force whatever the configuration says.
+ (rc state)←PrepareMorse configFilename
+ :If 0≠rc
+     :Return
+ :EndIf
  :If 0=⎕NC'noOfPasses'
-     noOfPasses←⌊/⍬
+     rc←RunPasses state
+ :Else
+     rc←noOfPasses RunPasses state
  :EndIf
- CreateRefs ⍬
- sessionLevel←TrapLevel
- (parms msg)←ReadConfig configFilename
- :If 0<≢msg
-     configFilename ReportStartupError msg
-     rc←1
-     :Return
- :EndIf
- TrapLevel←sessionLevel⌈parms.trapLevel
- 3 ⎕MKDIR parms.stateFolder
- state←CreateState parms configFilename
- state.sessionLevel←sessionLevel
- state Log'Morse ',Version,' starting with ',configFilename
- (ref msg)←parms LoadNotifier state.notifierFilename
- :If 0<≢msg
-     state LogError'Morse cannot start: ',msg
-     configFilename ReportStartupError msg
-     TrapLevel←sessionLevel
-     rc←1
-     :Return
- :EndIf
- :If ⎕NEXISTS StartupErrorFilename configFilename
-     ⎕NDELETE StartupErrorFilename configFilename         ⍝ Morse has started: the report is out of date
- :EndIf
- state.notifier←ref
- rc←0
- count←0
- :Trap (TrapLevel<1)/1002 0                         ⍝ The top-level trap: see below
-     :Repeat
-         {}Pass state                               ⍝ Waits `interval` whatever the pass achieved: the counts are for the tests
-         count+←1
-         :If count<noOfPasses
-             ⎕DL state.parms.interval
-         :EndIf
-     :Until count≥noOfPasses
- :Case 1002                                         ⍝ A weak interrupt: SIGTERM from `docker stop` arrives as one
-     state Log'Morse stops: interrupted (docker stop sends SIGTERM)'
-     rc←0
- :Else                                              ⍝ Any error nobody else dealt with: log it
-     qdmx←⎕DMX
-     state LogError'Morse stops after an error: ',qdmx.EM,(0<≢qdmx.Message)/': ',qdmx.Message
-     state LogError qdmx.DM
-     ⎕←'Morse stops after an error: ',qdmx.EM
-     rc←2
- :EndTrap
- TrapLevel←sessionLevel

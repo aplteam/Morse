@@ -1,7 +1,13 @@
  LX;rc;cfgFilename
 ⍝ Starts Morse from `⎕LX` in the built workspace and ends the interpreter with Morse's exit code.\\
 ⍝ First makes the workspace's folder the current directory, so that relative file names refer to that folder.
+⍝ Running as a Windows service, Morse also answers the requests of the Service Control Manager (SCM).
  ##.FilesAndDirs.PolishCurrentDir
+ CreateRefs ⍬
  cfgFilename←GetConfigFilename
- rc←Run cfgFilename
+ :If S.IsRunningAsService
+     rc←RunAsService cfgFilename
+ :Else
+     rc←Run cfgFilename
+ :EndIf
  rc OFF ⍬

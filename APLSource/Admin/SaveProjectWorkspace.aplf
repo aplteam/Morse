@@ -5,7 +5,7 @@
 ⍝ * `⎕LX` starts Morse
 ⍝ `Admin` and `TestCases` are not part of it. The project is saved first, so that `⎕CY` can copy from it.
  r←⍬
- #.Morse.Morse.⎕EX¨'AFHL'            ⍝ References to the packages: `CreateRefs` establishes them at start-up
+ #.Morse.Morse.⎕EX¨'AFHLS'           ⍝ References to the packages: `CreateRefs` establishes them at start-up
  0 ⎕SAVE ⎕WSID
  #.⎕EX #.⎕NL⍳16
  '#.Morse.Morse'#.⎕CY ⎕WSID

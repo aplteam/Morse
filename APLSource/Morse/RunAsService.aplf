@@ -1,0 +1,21 @@
+ rc←RunAsService configFilename;result;tid;state
+⍝ Runs Morse as a Windows service with the configuration `configFilename` and returns its exit code.\
+⍝ Morse runs its passes in a thread of its own while this function waits in `⎕DQ`: ServiceState's documentation asks
+⍝ for a `⎕DQ`, so that the interpreter hands the requests of the Service Control Manager (SCM) to ServiceState's
+⍝ callback. The `⎕DQ` ends on ServiceState's `eventQuitDQ`, which arrives after a request to stop and when Morse ends.\
+⍝ ServiceState is set up once, as soon as the log is open, so that it logs every request. Until then, while Morse
+⍝ reads its configuration and loads the Notifier, no callback is registered.\
+⍝ The exit code comes back in `result.rc`, not through `⎕TSYNC`: a thread that has ended before `⎕TSYNC` waits
+⍝ for it loses its result (checked in 18.2), and Morse may well have ended by the time `⎕DQ` returns.
+ (rc state)←PrepareMorse configFilename
+ :If 0≠rc
+     :Return
+ :EndIf
+ InitServiceState state.log
+ result←⎕NS''
+ tid←result RunThenQuitDQ&state
+ ⎕DQ'.'
+ :While tid∊⎕TNUMS                                 ⍝ A stop ends the ⎕DQ while Morse may still be finishing a pass
+     ⎕DL 0.2
+ :EndWhile
+ rc←result.rc

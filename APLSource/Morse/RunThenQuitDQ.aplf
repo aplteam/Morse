@@ -1,0 +1,7 @@
+ {r}←result RunThenQuitDQ state
+⍝ Runs Morse's passes with `state` and puts the exit code into `result.rc`, then sends ServiceState's
+⍝ `eventQuitDQ` to `#`, which ends a `⎕DQ` waiting for it.\
+⍝ Returns ⍬, and shy: a thread's result is displayed when nobody waits for it with `⎕TSYNC`.
+ r←⍬
+ result.rc←RunPasses state
+ ⎕NQ'#'S.eventQuitDQ

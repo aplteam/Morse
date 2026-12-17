@@ -151,11 +151,13 @@ When Morse ends, the interpreter ends with one of these exit codes:
 
 | Exit code | Meaning |
 |---|---|
-| 0 | Stopped by a weak interrupt, which is what `docker stop` sends. |
+| 0 | Stopped by a weak interrupt, which is what `docker stop` sends, or, as a Windows service, stopped through the service. |
 | 1 | Morse could not start: the configuration or the Notifier cannot be used. The reason is in `startup-error.txt`, and Morse prints it; in a container it shows up in `docker logs`. |
 | 2 | An error nobody dealt with. It is in the log. |
 
 To stop Morse on Windows, end the process, for example with the Task Manager. The cursor is saved after every record, so at most the record being delivered at that moment is delivered again after the next start.
+
+When Morse runs as a Windows service, stop the service instead. Morse answers the Service Control Manager through the package ServiceState: it finishes the current pass, logs "Morse stops: the Windows service was asked to stop" and ends with exit code 0. Pausing the service holds Morse between two passes until the service is continued. Every request from the Service Control Manager shows up in the log.
 
 ### From a session
 

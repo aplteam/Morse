@@ -1,0 +1,9 @@
+ {r}←InitServiceState log;ps
+⍝ Lets ServiceState answer the requests of the Windows Service Control Manager (SCM) and log them with `log`,
+⍝ a Logger instance.\
+⍝ Call it once only: ServiceState forgets any request not yet confirmed when it is set up again.
+ r←⍬
+ ps←S.CreateParmSpace
+ ps.logFunctionParent←log
+ ps.logFunction←'Log'
+ S.Init ps

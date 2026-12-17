@@ -1,0 +1,18 @@
+ stop←WaitForNextPass state;until
+⍝ Waits `interval` seconds before the next pass; returns 1 when Morse runs as a Windows service that is to stop.\\
+⍝ As a service, Morse waits in steps of one second and asks ServiceState after each step whether the Service Control
+⍝ Manager (SCM) wants it to pause or to stop. ServiceState confirms either request; during a pause it waits until
+⍝ "continue" or "stop" arrives. A stop ends the wait at once with 1.
+ stop←0
+ :If ~state.isService
+     ⎕DL state.parms.interval
+     :Return
+ :EndIf
+ until←Now+state.parms.interval
+ :Repeat
+     stop←(state.log.Log S.CheckServiceMessages)state.isService
+     :If stop
+         :Leave
+     :EndIf
+     ⎕DL 1
+ :Until until≤Now

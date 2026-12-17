@@ -1,8 +1,10 @@
  {r}←CreateRefs dummy
-⍝ Establishes `A` (APLTreeUtils2), `F` (FilesAndDirs), `H` (HttpCommand) and `L` (Logger) in this namespace.
+⍝ Establishes `A` (APLTreeUtils2), `F` (FilesAndDirs), `H` (HttpCommand), `L` (Logger) and `S` (ServiceState) in this
+⍝ namespace.
 ⍝ The packages live in the parent namespace: `#.Morse` in the project, `#` in the built workspace.
  r←⍬
  A←##.APLTreeUtils2
  F←##.FilesAndDirs
  H←##.HttpCommand
  L←##.Logger
+ S←##.ServiceState

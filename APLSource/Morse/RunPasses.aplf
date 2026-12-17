@@ -1,0 +1,37 @@
+ rc←{noOfPasses}RunPasses state;count;qdmx
+⍝ Runs Morse's passes with `state` and returns an exit code.\
+⍝ `noOfPasses` is how many passes to run; the default is no limit. Between two passes Morse waits `interval` seconds.\
+⍝ Returns 0 after the passes asked for, and 2 after an error nobody else dealt with. Such an error is logged; whatever
+⍝ started Morse restarts it.\
+⍝ A weak interrupt (event 1002; `docker stop` sends SIGTERM, which arrives as one) ends Morse with 0 and a line in
+⍝ the log. Only 1002 is trapped, not 1000: that would also catch stops set in the Tracer or in RIDE. With
+⍝ `TrapLevel` 1 or more neither trap is active.\
+⍝ Running as a Windows service, Morse also ends with 0 and a line in the log when the Service Control Manager asks
+⍝ it to stop; it notices that between two passes.\
+⍝ Sets `TrapLevel` back to `state.sessionLevel` before it returns.
+ :If 0=⎕NC'noOfPasses'
+     noOfPasses←⌊/⍬
+ :EndIf
+ rc←0
+ count←0
+ :Trap (TrapLevel<1)/1002 0                         ⍝ The top-level trap: see below
+     :Repeat
+         {}Pass state                               ⍝ Waits `interval` whatever the pass achieved: the counts are for the tests
+         count+←1
+         :If count<noOfPasses
+         :AndIf WaitForNextPass state
+             state Log'Morse stops: the Windows service was asked to stop'
+             :Leave
+         :EndIf
+     :Until count≥noOfPasses
+ :Case 1002                                         ⍝ A weak interrupt: SIGTERM from `docker stop` arrives as one
+     state Log'Morse stops: interrupted (docker stop sends SIGTERM)'
+     rc←0
+ :Else                                              ⍝ Any error nobody else dealt with: log it
+     qdmx←⎕DMX
+     state LogError'Morse stops after an error: ',qdmx.EM,(0<≢qdmx.Message)/': ',qdmx.Message
+     state LogError qdmx.DM
+     ⎕←'Morse stops after an error: ',qdmx.EM
+     rc←2
+ :EndTrap
+ TrapLevel←state.sessionLevel

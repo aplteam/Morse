@@ -1,0 +1,34 @@
+ (rc state)←PrepareMorse configFilename;parms;msg;ref;sessionLevel
+⍝ Prepares Morse to run with the configuration `configFilename`: reads the configuration, opens the log and loads
+⍝ the Notifier. Returns an exit code and the state Morse carries from one pass to the next.\
+⍝ The exit code is 0 when Morse is ready to run, and 1 when the configuration or the Notifier cannot be used; that is
+⍝ reported with `ReportStartupError`. With 1, `state` must not be used.\
+⍝ `TrapLevel` is raised to `trapLevel` from the configuration, and set back at once when the exit code is 1. Its value
+⍝ before the call is kept in `state.sessionLevel`.
+ CreateRefs ⍬
+ state←⍬
+ sessionLevel←TrapLevel
+ (parms msg)←ReadConfig configFilename
+ :If 0<≢msg
+     configFilename ReportStartupError msg
+     rc←1
+     :Return
+ :EndIf
+ TrapLevel←sessionLevel⌈parms.trapLevel
+ 3 ⎕MKDIR parms.stateFolder
+ state←CreateState parms configFilename
+ state.sessionLevel←sessionLevel
+ state Log'Morse ',Version,' starting with ',configFilename
+ (ref msg)←parms LoadNotifier state.notifierFilename
+ :If 0<≢msg
+     state LogError'Morse cannot start: ',msg
+     configFilename ReportStartupError msg
+     TrapLevel←sessionLevel
+     rc←1
+     :Return
+ :EndIf
+ :If ⎕NEXISTS StartupErrorFilename configFilename
+     ⎕NDELETE StartupErrorFilename configFilename         ⍝ Morse has started: the report is out of date
+ :EndIf
+ state.notifier←ref
+ rc←0
