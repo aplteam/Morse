@@ -16,7 +16,7 @@
  ##.Morse.CheckForChanges state
  →T.PassesIf 7=state.parms.interval
 
- config←'{folder:"/elsewhere",stateFolder:"',state.parms.stateFolder,'",notifierFolder:"',folder,'",interval:8}'
+ config←'{folder:"',folder,'",stateFolder:"',state.parms.stateFolder,'",notifierFolder:"',folder,'",interval:8}'
  (⊂config)⎕NPUT state.configFilename 1
  state.configAt←⍬
  ##.Morse.CheckForChanges state

@@ -1,14 +1,14 @@
  R←Test_Pass_001(stopFlag batchFlag);⎕TRAP;folder;filename;parms;msg
-⍝ ReadConfig overrides the defaults with a JSON5 file, and rejects unknown entries and entries that make no sense.
+⍝ ReadConfig overrides the defaults with a JSON5 file, and rejects unknown entries, entries that make no sense and a missing folder.
  ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
  R←T._Failed
 
- folder←∆Folder'Test_Pass_001'
+ folder←FilesAndDirs.EnforceSlash ∆Folder'Test_Pass_001'
  filename←folder,'/morse.cfg'
- (⊂'// A comment' '{' 'folder: "/notifications",' 'stateFolder: "/state",' 'notifierFolder: "/app",' 'interval: 30,' 'notifier: { to: ["a@b.c"] },' '}')⎕NPUT filename 1
+ (⊂'// A comment' '{' ('folder: "',folder,'",') 'stateFolder: "/state",' 'notifierFolder: "/app",' 'interval: 30,' 'notifier: { to: ["a@b.c"] },' '}')⎕NPUT filename 1
  (parms msg)←##.Morse.ReadConfig filename
  →T.PassesIf''≡msg
- →T.PassesIf'/notifications' 'notifications' 30 3600≡parms.(folder stem interval stuckAfter)
+ →T.PassesIf folder'notifications' 30 3600≡parms.(folder stem interval stuckAfter)
  →T.PassesIf(,⊂'a@b.c')≡parms.notifier.to
 
  (⊂'{folder:"/n",stateFolder:"/s",notifierFolder:"/a",intervall:30}')⎕NPUT filename 1
@@ -24,6 +24,11 @@
  (⊂'{stateFolder:"/s",notifierFolder:"/a"}')⎕NPUT filename 1
  (parms msg)←##.Morse.ReadConfig filename
  →T.PassesIf'"folder" must be a character vector that is not empty'≡msg
+
+ (⊂'{folder:"/does-not-exist",stateFolder:"/s",notifierFolder:"/a"}')⎕NPUT filename 1
+ (parms msg)←##.Morse.ReadConfig filename
+ →T.PassesIf ⍬≡parms
+ →T.PassesIf'"folder" must be an existing folder that Morse can read: /does-not-exist'≡msg
 
  (⊂'{folder:"/n",')⎕NPUT filename 1
  (parms msg)←##.Morse.ReadConfig filename

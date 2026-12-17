@@ -43,7 +43,7 @@ The ZIP file holds `morse.cfg.template`: every key below with its default, and t
 | `trapLevel` | `0` | `1` switches off the traps around the Notifier and the one at the top, so that an error suspends Morse where it happens. `2` switches off every trap, including those that turn an invalid line or configuration into a message. Use it in a session, not in a container. |
 | `notifier` | `{}` | The Notifier's own section. Morse passes it to the Notifier's `Init` and `Run` without looking inside. |
 
-Morse refuses to start with a configuration that has a key it does not know (a typo, most likely), a required key that is missing or empty, an `interval` or `stuckAfter` that is not a number greater than 0, a `reloadWS` other than 0 or 1, or a `trapLevel` other than 0, 1 or 2.
+Morse refuses to start with a configuration that has a key it does not know (a typo, most likely), a required key that is missing or empty, a `folder` that does not exist or that Morse cannot read, an `interval` or `stuckAfter` that is not a number greater than 0, a `reloadWS` other than 0 or 1, or a `trapLevel` other than 0, 1 or 2.
 
 An example, as used in the Docker container:
 

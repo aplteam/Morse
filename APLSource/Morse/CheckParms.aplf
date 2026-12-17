@@ -21,4 +21,6 @@
      msg←'"pingUrl" must be a character vector'
  :ElseIf 9≠⎕NC'parms.notifier'
      msg←'"notifier" must be an object'
+ :ElseIf ~F.IsDir parms.folder
+     msg←'"folder" must be an existing folder that Morse can read: ',parms.folder
  :EndIf
