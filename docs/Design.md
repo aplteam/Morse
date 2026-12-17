@@ -1,12 +1,10 @@
-[parm]:title = 'Morse'
-[parm]:toc   = 2 3 4
-[parm]:width = 1200
-
 # Morse
 
 Morse decouples an application from the way its notifications reach people. The application writes a record to a file and carries on. A separate program, Morse, reads the file and hands each record to a delivery function of its own configuration: one that sends an email, an SMS, a TCP message or anything else.
 
 This document records the design as it stands.
+
+Morse comes with a How-to document, `HowTo.html` in the ZIP file that `Admin.Make` creates. It describes how to set up, run, watch and update Morse, directly or in a Docker container.
 
 ## Background
 
@@ -26,7 +24,7 @@ Writing a record to a file takes milliseconds and does not depend on anything ou
 * **MorseWriter** is a Tatin package the application calls. It appends one record to the notifications file and returns. It does not know how, or whether, the record will be delivered.
 * **Morse** is a separate APL program that runs permanently (see "Running Morse"). It reads the records that have not been delivered yet and hands each one to the delivery function.
 
-![How a notification travels from the application to its recipients, and what watches Morse](Overview.svg{.landscape})
+![How a notification travels from the application to its recipients, and what watches Morse](Overview.svg)
 
 They live in two projects and two repositories: MorseWriter in `aplteam/MorseWriter`, Morse in `aplteam/Morse`. MorseWriter's README describes the file format in full, because that format is the contract between the two, and points to this document.
 
@@ -142,7 +140,7 @@ A record that keeps failing with `0` is logged when it first fails and again onl
 
 ## Configuration
 
-Morse's configuration is a JSON5 file, read with `FilesAndDirs.NGET` and `⎕JSON⍠'Dialect' 'JSON5'`. People write it by hand, so comments and trailing commas help, and it matches the other configuration files around Tatin and Cider. At start-up `LX` makes the folder of the workspace the current directory, with `FilesAndDirs.PolishCurrentDir`, and the configuration is `morse.cfg` there, so nothing has to be set. Relative names in the configuration refer to that folder as well. `MORSE_CONFIG`, on the command line or as an environment variable, names another file instead, for example to run two instances of Morse from one workspace. The keys are described in "The configuration file" in [HowTo.md](HowTo.md).
+Morse's configuration is a JSON5 file, read with `FilesAndDirs.NGET` and `⎕JSON⍠'Dialect' 'JSON5'`. People write it by hand, so comments and trailing commas help, and it matches the other configuration files around Tatin and Cider. At start-up `LX` makes the folder of the workspace the current directory, with `FilesAndDirs.PolishCurrentDir`, and the configuration is `morse.cfg` there, so nothing has to be set. Relative names in the configuration refer to that folder as well. `MORSE_CONFIG`, on the command line or as an environment variable, names another file instead, for example to run two instances of Morse from one workspace. The keys are described in "The configuration file" in the How-to.
 
 Unknown keys are rejected, so a typo does not go unnoticed.
 
@@ -208,7 +206,7 @@ The Tatin server runs in a Docker container. Morse gets a container of its own r
 * **Docker does the restarting.** A restart policy brings a dead loop back.
 * **Other applications can use Morse**, or a Morse of their own, by mounting their notifications folder.
 
-Morse follows the practice of the Tatin server. The folder `Docker/` holds a copy of Tatin's Dockerfile with an entrypoint that starts `/morse/Morse.dws`, scripts that build the image, create the container and start it, and `morse.cfg`, the configuration for the Tatin server with the addresses still to be filled in. The steps are in "Running in a Docker container" in [HowTo.md](HowTo.md). The container is created like this:
+Morse follows the practice of the Tatin server. The folder `Docker/` holds a copy of Tatin's Dockerfile with an entrypoint that starts `/morse/Morse.dws`, scripts that build the image, create the container and start it, and `morse.cfg`, the configuration for the Tatin server with the addresses still to be filled in. The steps are in "Running in a Docker container" in the How-to. The container is created like this:
 
 ```bash
 docker create --name morse --user 1001 \
@@ -237,7 +235,7 @@ Both containers run on the same Linux kernel, and a bind mount is an ordinary di
 
 The repository holds a Notifier that sends email through Postmark's HTTP API, in `Notifiers/Postmark/`. The interface to Postmark is described in "Postmark: plan, 2026-11-25". It uses `##.HttpCommand`, a dependency of Morse.
 
-Its section of Morse's configuration is described in "The Postmark Notifier's section" in [HowTo.md](HowTo.md).
+Its section of Morse's configuration is described in "The Postmark Notifier's section" in the How-to.
 
 The mail is built from the record:
 

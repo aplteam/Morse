@@ -5,9 +5,9 @@
 
 # Morse: how to run it
 
-This document describes how to set up, run, update and watch Morse, either by starting the workspace directly or in a Docker container of its own. Why Morse works the way it does is in [Design.md](Design.md).
+This document describes how to set up, run, update and watch Morse, either by starting the workspace directly or in a Docker container of its own. Why Morse works the way it does is described in the design document, `docs/Design.md` in [Morse's repository](https://github.com/aplteam/Morse).
 
-Morse runs in an endless loop. Each pass reads the records the application has added to the notifications files since the last pass and hands each one to the Notifier for delivery. Morse then waits `interval` seconds (60 by default; see "The configuration file") and starts the next pass. A notification therefore usually reaches its recipients within `interval` seconds of being written. Morse keeps running until it is stopped. "The loop" in [Design.md](Design.md) lists everything a pass does.
+Morse runs in an endless loop. Each pass reads the records the application has added to the notifications files since the last pass and hands each one to the Notifier for delivery. Morse then waits `interval` seconds (60 by default; see "The configuration file") and starts the next pass. A notification therefore usually reaches its recipients within `interval` seconds of being written. Morse keeps running until it is stopped. "The loop" in the design document lists everything a pass does.
 
 Running the workspace directly suits trying Morse out, testing it and running it on Windows. The Docker container is meant for production next to an application that runs in Docker itself, such as the Tatin server.
 
@@ -15,12 +15,12 @@ Running the workspace directly suits trying Morse out, testing it and running it
 
 ## What you need
 
-* **The workspace.** `Admin.Make` puts `Morse-<version>.zip` into `Dist/`. It holds `Morse.dws`, `LICENSE`, `NOTICE.md`, this document and the design as HTML, and the folder `Notifiers` with both Notifiers: `Notifiers/Postmark/Notifier.apln`, next to the configuration template `morse.cfg.template`, and `Notifiers/File/Notifier.apln`. `Make` runs under Dyalog 18.2, so the workspace can be loaded by 18.2 and any later version.
+* **The workspace.** `Admin.Make` puts `Morse-<version>.zip` into `Dist/`. It holds `Morse.dws`, `LICENSE`, `NOTICE.md`, this document as `HowTo.html` with its diagram `Overview.svg`, and the folder `Notifiers` with both Notifiers: `Notifiers/Postmark/Notifier.apln`, next to the configuration template `morse.cfg.template`, and `Notifiers/File/Notifier.apln`. `Make` runs under Dyalog 18.2, so the workspace can be loaded by 18.2 and any later version.
 * **A Notifier**, the namespace script `Notifier.apln` that delivers a record. There are two in the repository:
   * `Notifiers/Postmark/`: sends email through Postmark. This is the one in the ZIP file.
   * `Notifiers/File/`: writes every record to a file instead of delivering it, for testing Morse without sending anything.
 
-  What a Notifier of your own must look like is described in "The delivery mechanism" in [Design.md](Design.md).
+  What a Notifier of your own must look like is described in "The delivery mechanism" in the design document.
 * **A configuration file**, described in the next section.
 * **The folder with the notifications files** written by the application through MorseWriter. Morse only reads it.
 
@@ -74,7 +74,7 @@ An example, as used in the Docker container:
 | `routes` | Optional: a list of routes, each for one or more types of record; see "Routes" below. |
 | `fallback` | Optional: the route for every type that no route lists; see "Routes" below. |
 
-How the email is built from a record, and how Postmark's answers are treated, is described in "The Postmark Notifier" in [Design.md](Design.md).
+How the email is built from a record, and how Postmark's answers are treated, is described in "The Postmark Notifier" in the design document.
 
 #### Routes
 
@@ -101,7 +101,7 @@ Keep a `fallback`, even when every type you know of has a route of its own, for 
 
 ### The file Notifier's section
 
-It has one key, `folder`: where the Notifier writes `delivered.txt`, one line of JSON per record. The folder is created when it does not exist. Records with a `mode` let you test failures; see "The file Notifier" in [Design.md](Design.md).
+It has one key, `folder`: where the Notifier writes `delivered.txt`, one line of JSON per record. The folder is created when it does not exist. Records with a `mode` let you test failures; see "The file Notifier" in the design document.
 
 ## The state folder
 
