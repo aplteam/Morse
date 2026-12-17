@@ -1,4 +1,10 @@
 (
+ '* 0.2.0 ⋄ 2026-12-18'
+ ''
+ '  * Running as a Windows service, Morse now answers the requests of the Service Control Manager '
+ '    (stop, pause, continue, interrogate) through the Tatin package aplteam-ServiceState and logs them. '
+ '    Before, a request left the interpreter hanging while the service still showed as running.'
+ ''
  '* 0.1.0 ⋄ 2026-12-18'
  ''
  '  * First version'
