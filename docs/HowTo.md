@@ -205,9 +205,10 @@ The notifications folder is mounted at the path it has in Tatin's container, so 
    sudo chown 1001:1001 /var/morse/state/postmark-token
    ```
 5. To skip the records written so far, create `/var/morse/state/cursor.json` (see "The first start").
-6. In `Docker/`, build the image, create the container and start it:
+6. In `Docker/`, build the image, create the container and start it. When the folder was copied from Windows rather than cloned with Git, the scripts and `entrypoint` have lost their executable bit, so restore it first; without it the image builds but the container cannot start:
 
    ```bash
+   chmod +x *.sh entrypoint
    ./BuildImage.sh
    ./CreateMorseDockerContainer.sh
    ./start-morse.sh
@@ -237,9 +238,56 @@ At the start of every pass Morse checks whether the configuration file, `Notifie
 
 A changed configuration or Notifier that cannot be used is logged once, and Morse carries on with the old one. It tries again when the file changes again.
 
-### Another version of Dyalog
+### Updating the container
 
-`BuildImage.sh` builds with Dyalog 18.2. For another version, pass `--build-arg DYALOG_RELEASE=…` and `--build-arg DYALOG_VERSION=…` to `docker build`, and put the matching `.deb` file into `Docker/`. The workspace must have been saved by the same version or an earlier one.
+Changes to the configuration, the Notifier and the workspace need no new container; see "Changing things while Morse runs". A new image is needed when something inside it changes: the version of Dyalog, the `Dockerfile` or `entrypoint`. A container keeps the image it was created from, so after building the new image, the container has to be removed and created again.
+
+That loses nothing. Everything Morse keeps lives in the two folders mounted from the host, `/var/morse/morse` and `/var/morse/state`, and those stay where they are. The cursor is saved after every record, so Morse carries on with the first record it has not delivered, including those written while it was down. Only the output of `docker logs` goes away with the container; Morse's own log is in the state folder.
+
+As an example, this is how to move from Dyalog 18.2 to 19.0. Everything happens on the server, in `Docker/`.
+
+1. Put the Dyalog 19.0 installation file for Linux into `Docker/`, for example `linux_64_19.0.<build>_unicode.x86_64.deb`.
+2. Change the two lines in the `Dockerfile` that name the version:
+
+   ```
+   ARG DYALOG_RELEASE=19.0
+   ARG DYALOG_VERSION=${DYALOG_RELEASE}.<build>
+   ```
+
+   `entrypoint` needs no change: the `Dockerfile` puts `DYALOG_RELEASE` into its path to the interpreter, `/opt/mdyalog/19.0/64/unicode/`. `dpkg -c` on the `.deb` file shows whether 19.0 installs into that folder.
+3. Keep the old image under a name of its own, so that you can go back to it:
+
+   ```bash
+   docker tag morse/v1 morse/v1-18.2
+   ```
+4. Build the new image. It gets the name `morse/v1`, which the old image had until now:
+
+   ```bash
+   ./BuildImage.sh
+   ```
+5. Replace the container:
+
+   ```bash
+   docker stop morse
+   docker rm morse
+   ./CreateMorseDockerContainer.sh
+   ./start-morse.sh
+   ```
+6. Check that it works: `docker logs morse` should show Morse starting, `docker ps` should report the container as `healthy` after the first pass, and the log in `/var/morse/state` should go on where it stopped.
+
+The workspace stays as it is. `Admin.Make` saves it with Dyalog 18.2, and 19.0 can load it. The other way round does not work: a workspace saved by 19.0 cannot be loaded by 18.2. So when `Make` is moved to a later version, the image has to be updated first.
+
+To go back to 18.2, give the old image its name again and replace the container once more:
+
+```bash
+docker tag morse/v1-18.2 morse/v1
+docker stop morse
+docker rm morse
+./CreateMorseDockerContainer.sh
+./start-morse.sh
+```
+
+Once the new version has proved itself, `docker rmi morse/v1-18.2` removes the old image.
 
 ## When something goes wrong
 
@@ -248,6 +296,7 @@ A changed configuration or Notifier that cannot be used is logged once, and Mors
 * **A record is in `failed.txt`:** the Notifier gave up on it, or the line was not a valid record. Morse carries on with the next one. An invalid address in a route sends every record of that type there.
 * **The container is unhealthy:** no pass has finished for 5 minutes. Either the loop hangs, or a pass is taking very long, for example because a large backlog is being delivered. The log tells which; when it shows no progress, `docker restart morse`.
 * **A change has no effect:** look in the log for "changed but could not be established" or "changed but is invalid", or, for `folder`, `stem` and `stateFolder`, for "takes effect after a restart".
+
 
 
 
