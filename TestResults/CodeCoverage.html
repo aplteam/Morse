@@ -127,7 +127,7 @@ ul li, ol li {margin: 8pt 3pt;}
 <tr><th>Executed at</th><th>APLVersion</th><th>Memory (MB)</th></tr>
 </thead>
 <tbody>
-<tr><td>2026-12-15 17:18:07</td><td>Windows-64 ⋄ 18.2.55401.0 ⋄ W ⋄ Development</td><td>111</td></tr>
+<tr><td>2026-12-17 10:27:50</td><td>Windows-64 ⋄ 18.2.55401.0 ⋄ W ⋄ Development</td><td>111</td></tr>
 </tbody>
 </table>
 <p>Overall 86% of the testable code is covered.</p>
@@ -146,9 +146,9 @@ ul li, ol li {margin: 8pt 3pt;}
 <tr><td><a href="#listing_5" title="Link to listing">#.Morse.Morse.Ping</a></td><td>7←≢10-14,17-18</td><td>42</td><td>12</td></tr>
 <tr><td><a href="#listing_6" title="Link to listing">#.Morse.Morse.Run</a></td><td>15←≢12,29-33,46,50-57</td><td>65</td><td>43</td></tr>
 <tr><td><a href="#listing_7" title="Link to listing">#.Morse.Morse.AppendLine</a></td><td>11, 12, 13</td><td>67</td><td>9</td></tr>
-<tr><td><a href="#listing_8" title="Link to listing">#.Morse.Morse.CheckParms</a></td><td>4←≢16,18,20,22</td><td>76</td><td>17</td></tr>
-<tr><td><a href="#listing_9" title="Link to listing">#.Morse.Morse.IsLineStart</a></td><td>15, 16, 17</td><td>77</td><td>13</td></tr>
-<tr><td><a href="#listing_10" title="Link to listing">#.Morse.Morse.CheckForChanges</a></td><td>7←≢23-24,39-40,45-47</td><td>79</td><td>33</td></tr>
+<tr><td><a href="#listing_8" title="Link to listing">#.Morse.Morse.IsLineStart</a></td><td>15, 16, 17</td><td>77</td><td>13</td></tr>
+<tr><td><a href="#listing_9" title="Link to listing">#.Morse.Morse.CheckForChanges</a></td><td>7←≢23-24,39-40,45-47</td><td>79</td><td>33</td></tr>
+<tr><td><a href="#listing_10" title="Link to listing">#.Morse.Morse.CheckParms</a></td><td>4←≢16,18,20,22</td><td>79</td><td>19</td></tr>
 <tr><td><a href="#listing_11" title="Link to listing">#.Morse.Morse.ReadRawLines</a></td><td>14, 15, 16</td><td>80</td><td>15</td></tr>
 <tr><td><a href="#listing_12" title="Link to listing">#.Morse.Morse.InitNotifier</a></td><td>10</td><td>90</td><td>10</td></tr>
 <tr><td><a href="#listing_13" title="Link to listing">#.Morse.Morse.ReadConfig</a></td><td>15, 16</td><td>90</td><td>20</td></tr>
@@ -428,33 +428,7 @@ $(document).ready(function() {
 <code> [14]  :EndTrap</code>
 <code> [15]  ⎕NUNTIE tie</code>
 </div>
-<code class="header" id="listing_8">#.Morse.Morse.CheckParms &mdash; 76%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
-<div class="code-block"><code>  msg←CheckParms parms</code>
-<code> [1]  ⍝ Returns '' when `parms` (see `CreateParms`) make sense, otherwise what is wrong.</code>
-<code> [2]   msg←''</code>
-<code> [3]   :For name :In 'folder' 'stem' 'stateFolder' 'notifierFolder'</code>
-<code> [4]       :If ~IsNonEmptyText parms⍎name</code>
-<code> [5]           msg←'"',name,'" must be a character vector that is not empty'</code>
-<code> [6]           :Return</code>
-<code> [7]       :EndIf</code>
-<code> [8]   :EndFor</code>
-<code> [9]   :For name :In 'interval' 'stuckAfter'</code>
-<code> [10]      :If ~IsPositiveNumber parms⍎name</code>
-<code> [11]          msg←'"',name,'" must be a number greater than 0'</code>
-<code> [12]          :Return</code>
-<code> [13]      :EndIf</code>
-<code> [14]  :EndFor</code>
-<code> [15]  :If ~(⊂parms.reloadWS)∊0 1</code>
-<code class="emphasize">→[16]      msg←'"reloadWS" must be 0 or 1'</code>
-<code> [17]  :ElseIf ~(⊂parms.trapLevel)∊0 1 2</code>
-<code class="emphasize">→[18]      msg←'"trapLevel" must be 0, 1 or 2'</code>
-<code> [19]  :ElseIf ~(0=≢parms.pingUrl)∨IsNonEmptyText parms.pingUrl</code>
-<code class="emphasize">→[20]      msg←'"pingUrl" must be a character vector'</code>
-<code> [21]  :ElseIf 9≠⎕NC'parms.notifier'</code>
-<code class="emphasize">→[22]      msg←'"notifier" must be an object'</code>
-<code> [23]  :EndIf</code>
-</div>
-<code class="header" id="listing_9">#.Morse.Morse.IsLineStart &mdash; 77%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<code class="header" id="listing_8">#.Morse.Morse.IsLineStart &mdash; 77%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
 <div class="code-block"><code>  r←IsLineStart(filename offset)</code>
 <code> [1]  ⍝ Returns 1 when byte `offset` of the existing file `filename` starts a line: it is 0, or it follows an LF.\\</code>
 <code> [2]  ⍝ Returns 0 when the file is shorter than `offset`, or when the byte before `offset` is not an LF.</code>
@@ -476,9 +450,9 @@ $(document).ready(function() {
 <code> [18]  :EndTrap</code>
 <code> [19]  ⎕NUNTIE tie</code>
 </div>
-<code class="header" id="listing_10">#.Morse.Morse.CheckForChanges &mdash; 79%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<code class="header" id="listing_9">#.Morse.Morse.CheckForChanges &mdash; 79%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
 <div class="code-block"><code>  {r}←CheckForChanges state</code>
-<code> [1]  ⍝ Picks up a changed configuration, `Notifier.apln` or workspace; see "Changes on the fly" in docs/design.md.\\</code>
+<code> [1]  ⍝ Picks up a changed configuration, `Notifier.apln` or workspace; see "Changes on the fly" in docs/Design.md.\\</code>
 <code> [2]  ⍝ A changed configuration or Notifier is read and checked, and the Notifier is fixed and initialised again.</code>
 <code> [3]  ⍝ When that fails, Morse logs it once and carries on with what it has; it tries again only when the file changes again.</code>
 <code> [4]  ⍝ `folder`, `stem` and `stateFolder` take effect only after a restart.\\</code>
@@ -526,6 +500,34 @@ $(document).ready(function() {
 <code class="emphasize">→[46]      state Log'The workspace has changed on disk: loading it again'</code>
 <code class="emphasize">→[47]      ⎕LOAD ⎕WSID</code>
 <code> [48]  :EndIf</code>
+</div>
+<code class="header" id="listing_10">#.Morse.Morse.CheckParms &mdash; 79%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<div class="code-block"><code>  msg←CheckParms parms</code>
+<code> [1]  ⍝ Returns '' when `parms` (see `CreateParms`) make sense, otherwise what is wrong.</code>
+<code> [2]   msg←''</code>
+<code> [3]   :For name :In 'folder' 'stem' 'stateFolder' 'notifierFolder'</code>
+<code> [4]       :If ~IsNonEmptyText parms⍎name</code>
+<code> [5]           msg←'"',name,'" must be a character vector that is not empty'</code>
+<code> [6]           :Return</code>
+<code> [7]       :EndIf</code>
+<code> [8]   :EndFor</code>
+<code> [9]   :For name :In 'interval' 'stuckAfter'</code>
+<code> [10]      :If ~IsPositiveNumber parms⍎name</code>
+<code> [11]          msg←'"',name,'" must be a number greater than 0'</code>
+<code> [12]          :Return</code>
+<code> [13]      :EndIf</code>
+<code> [14]  :EndFor</code>
+<code> [15]  :If ~(⊂parms.reloadWS)∊0 1</code>
+<code class="emphasize">→[16]      msg←'"reloadWS" must be 0 or 1'</code>
+<code> [17]  :ElseIf ~(⊂parms.trapLevel)∊0 1 2</code>
+<code class="emphasize">→[18]      msg←'"trapLevel" must be 0, 1 or 2'</code>
+<code> [19]  :ElseIf ~(0=≢parms.pingUrl)∨IsNonEmptyText parms.pingUrl</code>
+<code class="emphasize">→[20]      msg←'"pingUrl" must be a character vector'</code>
+<code> [21]  :ElseIf 9≠⎕NC'parms.notifier'</code>
+<code class="emphasize">→[22]      msg←'"notifier" must be an object'</code>
+<code> [23]  :ElseIf ~F.IsDir parms.folder</code>
+<code> [24]      msg←'"folder" must be an existing folder that Morse can read: ',parms.folder</code>
+<code> [25]  :EndIf</code>
 </div>
 <code class="header" id="listing_11">#.Morse.Morse.ReadRawLines &mdash; 80%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
 <div class="code-block"><code>  (lines ends)←ReadRawLines(filename offset)</code>
@@ -718,7 +720,7 @@ $(document).ready(function() {
 </div>
 <code class="header" id="listing_19">#.Morse.Morse.CreateParms &mdash; 100%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
 <div class="code-block"><code>  parms←CreateParms</code>
-<code> [1]  ⍝ Returns Morse's parameters with their defaults; the configuration file overrides them (see docs/design.md):</code>
+<code> [1]  ⍝ Returns Morse's parameters with their defaults; the configuration file overrides them (see docs/Design.md):</code>
 <code> [2]  ⍝ * `folder`, `stem`: where the notification files are, and the first part of their names</code>
 <code> [3]  ⍝ * `stateFolder`: Morse's own folder: cursor, heartbeat, log, failed.txt</code>
 <code> [4]  ⍝ * `notifierFolder`: the folder that holds `Notifier.apln`</code>
@@ -1128,7 +1130,7 @@ $(document).ready(function() {
 <code class="header" id="listing_49">#.Morse.Morse.Version &mdash; 100%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
 <div class="code-block"><code>  r←Version</code>
 <code> [1] ⍝ Returns Morse's version; see `History`.</code>
-<code> [2]  r←'0.1.0-beta-15+16'</code>
+<code> [2]  r←'0.1.0+19'</code>
 </div>
 <code class="header" id="listing_50">#.Morse.Morse.WriteCursor &mdash; 100%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
 <div class="code-block"><code>  {r}←stateFolder WriteCursor cursor</code>
